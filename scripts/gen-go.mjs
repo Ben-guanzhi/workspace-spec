@@ -102,4 +102,8 @@ for (const [name, fields] of Object.entries(all.messages)) {
 }
 writeFileSync(join(OUT, 'spec.go'), lines.join('\n'));
 writeFileSync(join(OUT, 'go.mod'), `module github.com/Ben-guanzhi/workspace-spec/gen/go/spec\n\ngo 1.26.0\n`);
+// Keep generated Go canonical so `gofmt -l` is clean in CI.
+try {
+  execFileSync('gofmt', ['-w', join(OUT, 'spec.go')], { stdio: 'ignore' });
+} catch { /* gofmt not on PATH: generated code is still valid Go */ }
 console.log(`[gen-go] spec.go @ ${commit.slice(0, 8)}: ${Object.keys(all.messages).length} messages, ${Object.keys(all.enums).length} enums`);

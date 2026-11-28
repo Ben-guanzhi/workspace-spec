@@ -1,64 +1,69 @@
-// Code generated from workspace-spec @ 057d4e0c74738800e730244e7023cdb8b40aa63e. DO NOT EDIT.
+// Code generated from workspace-spec @ fe56b8f6c0b962fa5b13307678957cac534cdc59. DO NOT EDIT.
 package spec
 
 type Capability int32
+
 const (
-	CAPABILITY_UNSPECIFIED = 0
+	CAPABILITY_UNSPECIFIED    = 0
 	CAPABILITY_PACKAGE_READER = 1
-	CAPABILITY_JOB_READER = 2
+	CAPABILITY_JOB_READER     = 2
 	CAPABILITY_SYNONYM_READER = 3
-	CAPABILITY_KEYSET_PAGING = 4
-	CAPABILITY_SCHEMA_DIFF = 5
-	CAPABILITY_SQL_FORMAT = 6
-	CAPABILITY_SQL_RISK = 7
-	CAPABILITY_MASKING = 8
-	CAPABILITY_DATA_GEN = 9
+	CAPABILITY_KEYSET_PAGING  = 4
+	CAPABILITY_SCHEMA_DIFF    = 5
+	CAPABILITY_SQL_FORMAT     = 6
+	CAPABILITY_SQL_RISK       = 7
+	CAPABILITY_MASKING        = 8
+	CAPABILITY_DATA_GEN       = 9
 )
 
 type Code int32
+
 const (
-	CODE_UNSPECIFIED = 0
-	CODE_NOT_SUPPORTED = 1
+	CODE_UNSPECIFIED      = 0
+	CODE_NOT_SUPPORTED    = 1
 	CODE_INVALID_ARGUMENT = 2
-	CODE_CONNECTION = 3
-	CODE_RISK_REJECTED = 4
-	CODE_INTERNAL = 5
+	CODE_CONNECTION       = 3
+	CODE_RISK_REJECTED    = 4
+	CODE_INTERNAL         = 5
 )
 
 type NodeType int32
+
 const (
 	NODE_TYPE_UNSPECIFIED = 0
-	NODE_TYPE_DATABASE = 1
-	NODE_TYPE_SCHEMA = 2
-	NODE_TYPE_TABLE = 3
-	NODE_TYPE_VIEW = 4
-	NODE_TYPE_COLUMN = 5
-	NODE_TYPE_INDEX = 6
-	NODE_TYPE_PROCEDURE = 7
+	NODE_TYPE_DATABASE    = 1
+	NODE_TYPE_SCHEMA      = 2
+	NODE_TYPE_TABLE       = 3
+	NODE_TYPE_VIEW        = 4
+	NODE_TYPE_COLUMN      = 5
+	NODE_TYPE_INDEX       = 6
+	NODE_TYPE_PROCEDURE   = 7
 )
 
 type KeyKind int32
+
 const (
 	KEY_KIND_NOT_SEEKABLE = 0
-	KEY_KIND_INTEGER = 1
-	KEY_KIND_TEXT = 2
+	KEY_KIND_INTEGER      = 1
+	KEY_KIND_TEXT         = 2
 )
 
 type DatabaseKind int32
+
 const (
 	DATABASE_KIND_UNSPECIFIED = 0
-	DATABASE_KIND_MYSQL = 1
-	DATABASE_KIND_POSTGRES = 2
-	DATABASE_KIND_MSSQL = 3
-	DATABASE_KIND_ORACLE = 4
-	DATABASE_KIND_DM = 5
-	DATABASE_KIND_MONGO = 6
-	DATABASE_KIND_CLICKHOUSE = 7
-	DATABASE_KIND_DUCKDB = 8
-	DATABASE_KIND_TRINO = 9
-	DATABASE_KIND_REDIS = 10
-	DATABASE_KIND_SQLITE = 11
-	DATABASE_KIND_ORACLEDSN = 12
+	DATABASE_KIND_MYSQL       = 1
+	DATABASE_KIND_POSTGRES    = 2
+	DATABASE_KIND_MSSQL       = 3
+	DATABASE_KIND_ORACLE      = 4
+	DATABASE_KIND_DM          = 5
+	DATABASE_KIND_MONGO       = 6
+	DATABASE_KIND_CLICKHOUSE  = 7
+	DATABASE_KIND_DUCKDB      = 8
+	DATABASE_KIND_TRINO       = 9
+	DATABASE_KIND_REDIS       = 10
+	DATABASE_KIND_SQLITE      = 11
+	DATABASE_KIND_ORACLEDSN   = 12
 )
 
 type ProbeCapabilitiesRequest struct {
@@ -66,30 +71,30 @@ type ProbeCapabilitiesRequest struct {
 }
 
 type ProbeCapabilitiesResponse struct {
-	Kind DatabaseKind `json:"kind"`
+	Kind      DatabaseKind `json:"kind"`
 	Supported []Capability `json:"supported"`
 }
 
 type Error struct {
-	Code Code `json:"code"`
-	Message string `json:"message"`
+	Code         Code   `json:"code"`
+	Message      string `json:"message"`
 	FallbackHint string `json:"fallback_hint"`
 }
 
 type CatalogNode struct {
-	Name string `json:"name"`
-	Type NodeType `json:"type"`
-	QualifiedName string `json:"qualified_name"`
-	Comment string `json:"comment"`
-	Children []CatalogNode `json:"children"`
+	Name          string        `json:"name"`
+	Type          NodeType      `json:"type"`
+	QualifiedName string        `json:"qualified_name"`
+	Comment       string        `json:"comment"`
+	Children      []CatalogNode `json:"children"`
 }
 
 type CatalogSnapshot struct {
-	Id string `json:"id"`
-	CapturedAtUnix int64 `json:"captured_at_unix"`
-	Roots []CatalogNode `json:"roots"`
-	ColumnKeys map[string]ColumnKeys `json:"column_keys"`
-	Names []string `json:"names"`
+	Id             string                `json:"id"`
+	CapturedAtUnix int64                 `json:"captured_at_unix"`
+	Roots          []CatalogNode         `json:"roots"`
+	ColumnKeys     map[string]ColumnKeys `json:"column_keys"`
+	Names          []string              `json:"names"`
 }
 
 type ColumnKeys struct {
@@ -102,19 +107,19 @@ type ListSchemasRequest struct {
 
 type ListTablesRequest struct {
 	SessionId string `json:"session_id"`
-	Database string `json:"database"`
-	Schema string `json:"schema"`
+	Database  string `json:"database"`
+	Schema    string `json:"schema"`
 }
 
 type ListColumnsRequest struct {
 	SessionId string `json:"session_id"`
-	Database string `json:"database"`
-	Schema string `json:"schema"`
-	Table string `json:"table"`
+	Database  string `json:"database"`
+	Schema    string `json:"schema"`
+	Table     string `json:"table"`
 }
 
 type DiffRequest struct {
-	LeftSnapshotId string `json:"left_snapshot_id"`
+	LeftSnapshotId  string `json:"left_snapshot_id"`
 	RightSnapshotId string `json:"right_snapshot_id"`
 }
 
@@ -123,11 +128,11 @@ type DiffResponse struct {
 }
 
 type Column struct {
-	Name string `json:"name"`
-	Type string `json:"type"`
-	Nullable bool `json:"nullable"`
-	IsPrimaryKey bool `json:"is_primary_key"`
-	Comment string `json:"comment"`
+	Name         string `json:"name"`
+	Type         string `json:"type"`
+	Nullable     bool   `json:"nullable"`
+	IsPrimaryKey bool   `json:"is_primary_key"`
+	Comment      string `json:"comment"`
 }
 
 type Row struct {
@@ -135,84 +140,84 @@ type Row struct {
 }
 
 type Value struct {
-	NullValue string `json:"null_value"`
-	StringValue string `json:"string_value"`
-	IntValue int64 `json:"int_value"`
-	UintValue uint64 `json:"uint_value"`
-	DoubleValue float64 `json:"double_value"`
-	BoolValue bool `json:"bool_value"`
-	BytesValue []byte `json:"bytes_value"`
-	ValueNullValue string `json:"Value_null_value,omitempty"`
-	ValueStringValue string `json:"Value_string_value,omitempty"`
-	ValueIntValue int64 `json:"Value_int_value,omitempty"`
-	ValueUintValue uint64 `json:"Value_uint_value,omitempty"`
+	NullValue        string  `json:"null_value"`
+	StringValue      string  `json:"string_value"`
+	IntValue         int64   `json:"int_value"`
+	UintValue        uint64  `json:"uint_value"`
+	DoubleValue      float64 `json:"double_value"`
+	BoolValue        bool    `json:"bool_value"`
+	BytesValue       []byte  `json:"bytes_value"`
+	ValueNullValue   string  `json:"Value_null_value,omitempty"`
+	ValueStringValue string  `json:"Value_string_value,omitempty"`
+	ValueIntValue    int64   `json:"Value_int_value,omitempty"`
+	ValueUintValue   uint64  `json:"Value_uint_value,omitempty"`
 	ValueDoubleValue float64 `json:"Value_double_value,omitempty"`
-	ValueBoolValue bool `json:"Value_bool_value,omitempty"`
-	ValueBytesValue []byte `json:"Value_bytes_value,omitempty"`
+	ValueBoolValue   bool    `json:"Value_bool_value,omitempty"`
+	ValueBytesValue  []byte  `json:"Value_bytes_value,omitempty"`
 }
 
 type SeekKey struct {
-	Name string `json:"name"`
-	Kind KeyKind `json:"kind"`
-	Descending bool `json:"descending"`
+	Name       string  `json:"name"`
+	Kind       KeyKind `json:"kind"`
+	Descending bool    `json:"descending"`
 }
 
 type Page struct {
-	Columns []Column `json:"columns"`
-	Rows []Row `json:"rows"`
+	Columns     []Column `json:"columns"`
+	Rows        []Row    `json:"rows"`
 	StartCursor []string `json:"start_cursor"`
-	EndCursor []string `json:"end_cursor"`
-	HasMore bool `json:"has_more"`
+	EndCursor   []string `json:"end_cursor"`
+	HasMore     bool     `json:"has_more"`
 }
 
 type QueryPageRequest struct {
-	SessionId string `json:"session_id"`
-	Database string `json:"database"`
-	Sql string `json:"sql"`
-	Limit int32 `json:"limit"`
-	Cursor []string `json:"cursor"`
-	Backward bool `json:"backward"`
+	SessionId  string   `json:"session_id"`
+	Database   string   `json:"database"`
+	Sql        string   `json:"sql"`
+	Limit      int32    `json:"limit"`
+	Cursor     []string `json:"cursor"`
+	Backward   bool     `json:"backward"`
 	KeyColumns []Column `json:"key_columns"`
 }
 
 type ToolDescriptor struct {
-	Name string `json:"name"`
-	Description string `json:"description"`
-	InputSchema []byte `json:"input_schema"`
-	OutputSchema []byte `json:"output_schema"`
-	RequiresConfirm bool `json:"requires_confirm"`
+	Name            string `json:"name"`
+	Description     string `json:"description"`
+	InputSchema     []byte `json:"input_schema"`
+	OutputSchema    []byte `json:"output_schema"`
+	RequiresConfirm bool   `json:"requires_confirm"`
 }
 
 type ToolCall struct {
-	Name string `json:"name"`
-	Arguments []byte `json:"arguments"`
+	Name         string `json:"name"`
+	Arguments    []byte `json:"arguments"`
 	ConfirmToken string `json:"confirm_token"`
 }
 
 type ToolResult struct {
-	IsError bool `json:"is_error"`
+	IsError bool   `json:"is_error"`
 	Content []byte `json:"content"`
 }
 
 type ConnectionSpec struct {
-	Id string `json:"id"`
-	Kind DatabaseKind `json:"kind"`
-	Dsn string `json:"dsn"`
-	DisplayName string `json:"display_name"`
-	Options map[string]string `json:"options"`
+	Id          string            `json:"id"`
+	Kind        DatabaseKind      `json:"kind"`
+	Dsn         string            `json:"dsn"`
+	DisplayName string            `json:"display_name"`
+	Options     map[string]string `json:"options"`
 }
 
 type SessionHandle struct {
-	Id string `json:"id"`
+	Id           string `json:"id"`
 	ConnectionId string `json:"connection_id"`
-	Database string `json:"database"`
-	Schema string `json:"schema"`
+	Database     string `json:"database"`
+	Schema       string `json:"schema"`
 }
 
 type OpenSessionRequest struct {
 	Connection ConnectionSpec `json:"connection"`
-	Database string `json:"database"`
-	Schema string `json:"schema"`
+	Database   string         `json:"database"`
+	Schema     string         `json:"schema"`
 }
 
 type OpenSessionResponse struct {
