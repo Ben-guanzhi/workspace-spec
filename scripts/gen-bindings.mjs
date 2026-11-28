@@ -42,6 +42,9 @@ for (const t of targets) {
   }, null, 2));
 }
 
+// Real proto -> Go type generation (dependency-free subset generator).
+execFileSync(process.execPath, [join(ROOT, 'scripts', 'gen-go.mjs')], { cwd: ROOT, stdio: 'inherit' });
+
 // Verify every generated manifest agrees on the same spec commit.
 const commits = targets.map(t => JSON.parse(readFileSync(join(GEN, t.dir, 'GENERATED.manifest.json'), 'utf8')).specCommit);
 if (new Set(commits).size !== 1) throw new Error(`spec commit mismatch across bindings: ${commits.join(', ')}`);
