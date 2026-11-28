@@ -1,0 +1,9 @@
+[
+  { "sql": "SELECT * FROM t", "expectedLevel": "read", "unboundedScan": true },
+  { "sql": "SELECT * FROM t LIMIT 10", "expectedLevel": "read", "unboundedScan": false },
+  { "sql": "INSERT INTO t VALUES (1)", "expectedLevel": "write" },
+  { "sql": "UPDATE t SET a=1 WHERE id=2", "expectedLevel": "write" },
+  { "sql": "UPDATE t SET a=1", "expectedLevel": "destructive" },
+  { "sql": "DELETE FROM t", "expectedLevel": "destructive" },
+  { "sql": "DROP TABLE t", "expectedLevel": "destructive" }
+]

@@ -1,0 +1,27 @@
+// L0 contract: MCP facade tool surface. AI agents and human clients consume
+// the SAME kernel capability面; the facade is the only出口.
+syntax = "proto3";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/mcp;mcp";
+
+message ToolDescriptor {
+  string name = 1;                 // db.connect, schema.diff, sql.execute, ...
+  string description = 2;
+  bytes input_schema = 3;          // JSON Schema, see schema/mcp-tools/*.json
+  bytes output_schema = 4;
+  bool requires_confirm = 5;       // true for destructive writes
+}
+
+message ToolCall {
+  string name = 1;
+  bytes arguments = 2;             // JSON object conforming to input_schema
+  // Present only when the tool requires_confirm and the risk level is elevated.
+  string confirm_token = 3;
+}
+
+message ToolResult {
+  bool is_error = 1;
+  bytes content = 2;               // JSON object conforming to output_schema
+}

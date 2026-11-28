@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "catalog.tree input",
+  "type": "object",
+  "required": ["sessionId"],
+  "properties": {
+    "sessionId": { "type": "string" },
+    "database": { "type": "string" },
+    "schema": { "type": "string" },
+    "depth": { "type": "integer", "minimum": 1, "default": 3 }
+  },
+  "additionalProperties": false
+}

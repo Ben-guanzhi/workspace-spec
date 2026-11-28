@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://workspace-spec.local/schema/error.schema.json",
+  "title": "ContractError",
+  "description": "Canonical cross-language error envelope; code NOT_SUPPORTED maps to dbcore ErrNotSupported.",
+  "type": "object",
+  "required": ["code", "message"],
+  "properties": {
+    "code": {
+      "type": "string",
+      "enum": ["NOT_SUPPORTED", "INVALID_ARGUMENT", "CONNECTION", "RISK_REJECTED", "INTERNAL"]
+    },
+    "message": { "type": "string" },
+    "fallbackHint": {
+      "type": "string",
+      "description": "Tool-level fallback hint when code is NOT_SUPPORTED."
+    }
+  },
+  "additionalProperties": false
+}

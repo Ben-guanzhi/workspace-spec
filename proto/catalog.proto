@@ -1,0 +1,61 @@
+// L0 contract: catalog tree, snapshot and schema diff.
+syntax = "proto3";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/catalog;catalog";
+
+message CatalogNode {
+  string name = 1;
+  enum NodeType {
+    NODE_TYPE_UNSPECIFIED = 0;
+    NODE_TYPE_DATABASE = 1;
+    NODE_TYPE_SCHEMA = 2;
+    NODE_TYPE_TABLE = 3;
+    NODE_TYPE_VIEW = 4;
+    NODE_TYPE_COLUMN = 5;
+    NODE_TYPE_INDEX = 6;
+    NODE_TYPE_PROCEDURE = 7;
+  }
+  NodeType type = 2;
+  string qualified_name = 3;
+  string comment = 4;
+  repeated CatalogNode children = 5;
+}
+
+message CatalogSnapshot {
+  string id = 1;
+  int64 captured_at_unix = 2;
+  repeated CatalogNode roots = 3;
+  // Cached per-table primary keys, used by keyset paging without a catalog hit.
+  map<string, ColumnKeys> column_keys = 4;
+  message ColumnKeys {
+    repeated string names = 1;
+  }
+}
+
+message ListSchemasRequest {
+  string session_id = 1;
+}
+
+message ListTablesRequest {
+  string session_id = 1;
+  string database = 2;
+  string schema = 3;
+}
+
+message ListColumnsRequest {
+  string session_id = 1;
+  string database = 2;
+  string schema = 3;
+  string table = 4;
+}
+
+message DiffRequest {
+  string left_snapshot_id = 1;
+  string right_snapshot_id = 2;
+}
+
+message DiffResponse {
+  repeated string statements = 1;
+}

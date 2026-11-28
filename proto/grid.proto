@@ -1,0 +1,64 @@
+// L0 contract: result-grid model and keyset paging.
+// Mirrors dbcore/keyset + dbcore.ColumnInfo semantics; no engine-specific
+// knowledge belongs in bindings.
+syntax = "proto3";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/grid;grid";
+
+message Column {
+  string name = 1;
+  string type = 2;
+  bool nullable = 3;
+  bool is_primary_key = 4;
+  string comment = 5;
+}
+
+message Row {
+  repeated Value values = 1;
+}
+
+message Value {
+  oneof kind {
+    string null_value = 1;
+    string string_value = 2;
+    int64 int_value = 3;
+    uint64 uint_value = 4;
+    double double_value = 5;
+    bool bool_value = 6;
+    bytes bytes_value = 7;
+  }
+}
+
+enum KeyKind {
+  KEY_KIND_NOT_SEEKABLE = 0;
+  KEY_KIND_INTEGER = 1;
+  KEY_KIND_TEXT = 2;
+}
+
+message SeekKey {
+  string name = 1;
+  KeyKind kind = 2;
+  bool descending = 3;
+}
+
+message Page {
+  repeated Column columns = 1;
+  repeated Row rows = 2;
+  repeated string start_cursor = 3;
+  repeated string end_cursor = 4;
+  bool has_more = 5;
+}
+
+message QueryPageRequest {
+  string session_id = 1;
+  string database = 2;
+  string sql = 3;
+  int32 limit = 4;
+  // Keyset cursor from a previous page; empty means first page.
+  repeated string cursor = 5;
+  bool backward = 6;
+  // Primary-key columns as reported by the catalog, used to build the seek key.
+  repeated Column key_columns = 7;
+}

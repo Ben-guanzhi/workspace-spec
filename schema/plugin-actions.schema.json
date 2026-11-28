@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://workspace-spec.local/schema/plugin-actions.schema.json",
+  "title": "PluginAction",
+  "description": "Declarative form + action schema exposed by a plugin to the host.",
+  "type": "object",
+  "required": ["id", "title", "form"],
+  "properties": {
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "form": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "enum": ["string", "number", "boolean", "password", "select"] },
+          "label": { "type": "string" },
+          "required": { "type": "boolean" },
+          "options": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "method": { "type": "string", "description": "Plugin method invoked on submit." }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,57 @@
+// L0 contract: connection/session surface shared by every host.
+// Every cross-language boundary must be defined here BEFORE writing bindings.
+syntax = "proto3";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/session;session";
+
+// DatabaseKind is the engine vocabulary exposed to products. Engine-specific
+// capabilities are NEVER encoded here; they are probed through capability
+// interfaces (see capability.proto) and return NOT_SUPPORTED when absent.
+enum DatabaseKind {
+  DATABASE_KIND_UNSPECIFIED = 0;
+  DATABASE_KIND_MYSQL = 1;
+  DATABASE_KIND_POSTGRES = 2;
+  DATABASE_KIND_MSSQL = 3;
+  DATABASE_KIND_ORACLE = 4;
+  DATABASE_KIND_DM = 5;
+  DATABASE_KIND_MONGO = 6;
+  DATABASE_KIND_CLICKHOUSE = 7;
+  DATABASE_KIND_DUCKDB = 8;
+  DATABASE_KIND_TRINO = 9;
+  DATABASE_KIND_REDIS = 10;
+  DATABASE_KIND_SQLITE = 11;
+  DATABASE_KIND_ORACLEDSN = 12;
+}
+
+message ConnectionSpec {
+  string id = 1;
+  DatabaseKind kind = 2;
+  string dsn = 3;              // opaque to the contract; parsed by kernel only
+  string display_name = 4;
+  map<string, string> options = 5;
+}
+
+message SessionHandle {
+  string id = 1;
+  string connection_id = 2;
+  string database = 3;
+  string schema = 4;
+}
+
+message OpenSessionRequest {
+  ConnectionSpec connection = 1;
+  string database = 2;
+  string schema = 3;
+}
+
+message OpenSessionResponse {
+  SessionHandle session = 1;
+}
+
+message CloseSessionRequest {
+  string session_id = 1;
+}
+
+message CloseSessionResponse {}

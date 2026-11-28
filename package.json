@@ -1,0 +1,10 @@
+{
+  "name": "@workspace/spec",
+  "version": "0.1.0",
+  "private": true,
+  "description": "L0 唯一契约源：proto + JSON Schema + OpenAPI + conformance",
+  "scripts": {
+    "gen": "node scripts/gen-bindings.mjs",
+    "check": "node scripts/check-conformance.mjs"
+  }
+}

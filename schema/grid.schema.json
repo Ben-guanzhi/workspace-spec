@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://workspace-spec.local/schema/grid.schema.json",
+  "title": "QueryPage",
+  "description": "Cross-language result grid shape; keyset cursor must round-trip byte-identically.",
+  "type": "object",
+  "required": ["columns", "rows"],
+  "properties": {
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "nullable": { "type": "boolean" },
+          "isPrimaryKey": { "type": "boolean" },
+          "comment": { "type": "string" }
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string" },
+            { "type": "integer" },
+            { "type": "number" },
+            { "type": "boolean" }
+          ]
+        }
+      }
+    },
+    "startCursor": { "type": "array", "items": { "type": "string" } },
+    "endCursor": { "type": "array", "items": { "type": "string" } },
+    "hasMore": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

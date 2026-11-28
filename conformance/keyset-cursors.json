@@ -1,0 +1,18 @@
+[
+  {
+    "id": "int-key-roundtrip",
+    "description": "Integer primary key cursors must round-trip byte-identically across Go and Rust.",
+    "cases": [
+      { "kind": "postgres", "keyType": "integer", "cursor": "42" },
+      { "kind": "mysql", "keyType": "integer", "cursor": "9223372036854775807" }
+    ]
+  },
+  {
+    "id": "text-key-escaping",
+    "description": "Text keys containing quotes/backslashes must encode identically.",
+    "cases": [
+      { "kind": "postgres", "keyType": "text", "value": "O'Reilly", "expectedCursor": "O'Reilly" },
+      { "kind": "mysql", "keyType": "text", "value": "back\\slash", "expectedCursor": "back\\slash" }
+    ]
+  }
+]

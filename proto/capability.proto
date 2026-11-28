@@ -1,0 +1,46 @@
+// L0 contract: engine capability probing.
+// Hard rule #5: driver differences never leak. Products see only DatabaseKind
+// plus capability interfaces; unsupported engines return NOT_SUPPORTED.
+syntax = "proto3";
+
+import "session.proto";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/capability;capability";
+
+enum Capability {
+  CAPABILITY_UNSPECIFIED = 0;
+  CAPABILITY_PACKAGE_READER = 1;   // Oracle/DM8
+  CAPABILITY_JOB_READER = 2;       // Oracle/DM8
+  CAPABILITY_SYNONYM_READER = 3;   // Oracle/DM8
+  CAPABILITY_KEYSET_PAGING = 4;
+  CAPABILITY_SCHEMA_DIFF = 5;
+  CAPABILITY_SQL_FORMAT = 6;
+  CAPABILITY_SQL_RISK = 7;
+  CAPABILITY_MASKING = 8;
+  CAPABILITY_DATA_GEN = 9;
+}
+
+message ProbeCapabilitiesRequest {
+  DatabaseKind kind = 1;
+}
+
+message ProbeCapabilitiesResponse {
+  DatabaseKind kind = 1;
+  repeated Capability supported = 2;
+}
+
+message Error {
+  enum Code {
+    CODE_UNSPECIFIED = 0;
+    CODE_NOT_SUPPORTED = 1;   // maps to dbcore ErrNotSupported
+    CODE_INVALID_ARGUMENT = 2;
+    CODE_CONNECTION = 3;
+    CODE_RISK_REJECTED = 4;
+    CODE_INTERNAL = 5;
+  }
+  Code code = 1;
+  string message = 2;
+  string fallback_hint = 3;  // tool-level hint when NOT_SUPPORTED
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sql.execute input",
+  "description": "Write operations MUST pass sqlrisk grading first; destructive writes require a confirmToken.",
+  "type": "object",
+  "required": ["sessionId", "sql"],
+  "properties": {
+    "sessionId": { "type": "string" },
+    "database": { "type": "string" },
+    "sql": { "type": "string" },
+    "limit": { "type": "integer", "minimum": 1, "maximum": 10000, "default": 200 },
+    "confirmToken": {
+      "type": "string",
+      "description": "Required when sqlrisk level is destructive."
+    }
+  },
+  "additionalProperties": false
+}
