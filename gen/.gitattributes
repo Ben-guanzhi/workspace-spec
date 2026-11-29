@@ -1,0 +1,3 @@
+# Generated bindings: LF always, so the CI drift guard compares bytes fairly
+# on every platform and gofmt/tsc never see mixed endings.
+* text eol=lf

@@ -1,0 +1,94 @@
+name: spec-gates
+
+# L0 契约仓的四道门：生成 → 迁移同步 → 跨语言 round-trip → conformance。
+# 全部在 workspace-spec 自身的 CI 上跑（各产品仓的 CI 单独跑自己的门）。
+# polydb 与本仓目前都是私有仓库，所以 checkout 走 PAT_READ（只读 PAT 即可）。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # check-spec-sync 需要 ../polydb/spec 的字节比对；迁移期（shim 存续）
+      # 把 polydb 检出到兄弟目录，两个发布周期删除 shim 后可移除这一步。
+      - uses: actions/checkout@v4
+        with:
+          repository: Ben-guanzhi/polydb
+          ref: main
+          path: polydb
+          token: ${{ secrets.PAT_READ }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Generate bindings (go/ts/rust)
+        working-directory: workspace-spec
+        shell: bash
+        run: |
+          # gen-go 内部会调 gofmt；CI 镜像自带 Go，PATH 可用。
+          node scripts/gen-bindings.mjs
+
+      - name: Gate 1 — generated Go compiles and is gofmt-clean
+        working-directory: workspace-spec/gen/go/spec
+        run: |
+          go build ./...
+          test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - name: Gate 2 — migrated contracts byte-identical with polydb/spec
+        working-directory: workspace-spec
+        run: node scripts/check-spec-sync.mjs
+
+      - name: Gate 3 — round-trip: kernel JSON vs generated shapes
+        working-directory: workspace-spec
+        run: |
+          go test -count=1 -run TestWriteTSRoundTripFixture ./conformance/go
+          node scripts/roundtrip-ts.mjs conformance/fixtures/roundtrip.json
+
+      - name: Gate 4a — TS bindings type-check (strict)
+        working-directory: workspace-spec/gen/ts
+        run: npx -y typescript@5.6 tsc -p tsconfig.json
+
+      - name: Gate 4b — conformance cases against real dbcore
+        working-directory: workspace-spec/conformance/go
+        run: go test -count=1 ./...
+
+      - name: Gate 4c — Rust bindings compile (toolchain the dev box lacks)
+        working-directory: workspace-spec/gen/rust
+        run: |
+          cargo check --all-targets
+          cargo clippy --all-targets -- -D warnings
+
+      - name: Drift guard — regeneration must change nothing but the commit stamp
+        working-directory: workspace-spec
+        run: |
+          node scripts/gen-bindings.mjs > /dev/null
+          # 生成文件头绑定 spec commit，提交后必然换成新哈希——这是设计（绑定
+          # 版本与 spec commit 绑定），不是漂移。比较时剔除生成头里的 commit。
+          filter_stamp() { sed -E 's/@ [0-9a-f]{40}/@ STAMP/; s/0\.0\.0-[0-9a-f]{8}/0.0.0-STAMP/'; }
+          if diff <(git show HEAD:gen/go/spec/spec.go | filter_stamp) <(filter_stamp < gen/go/spec/spec.go) \
+             && diff <(git show HEAD:gen/ts/spec.ts | filter_stamp) <(filter_stamp < gen/ts/spec.ts) \
+             && diff <(git show HEAD:gen/ts/package.json | filter_stamp) <(filter_stamp < gen/ts/package.json) \
+             && diff <(git show HEAD:gen/rust/src/lib.rs | filter_stamp) <(filter_stamp < gen/rust/src/lib.rs); then
+            echo "bindings in sync with committed protos"
+          else
+            echo "::error::committed bindings are stale beyond the commit stamp: run gen-bindings and commit"
+            exit 1
+          fi
