@@ -1,0 +1,58 @@
+{
+  "pages": [
+    {
+      "columns": [
+        {
+          "isPrimaryKey": true,
+          "name": "id",
+          "nullable": false,
+          "type": "INT4"
+        },
+        {
+          "name": "name",
+          "nullable": true,
+          "type": "VARCHAR"
+        }
+      ],
+      "endCursor": [
+        "1"
+      ],
+      "hasMore": true,
+      "rows": [
+        [
+          1,
+          "alice"
+        ],
+        [
+          null,
+          "bob"
+        ]
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "level": "read",
+      "summary": "只读查询",
+      "reasons": [
+        "没有 LIMIT/TOP/FETCH：结果可能很大（执行时会按连接的行数上限截断）"
+      ],
+      "unboundedScan": true
+    },
+    {
+      "level": "write",
+      "summary": "UPDATE（带 WHERE）",
+      "reasons": [
+        "UPDATE 带 WHERE 条件，影响范围由条件决定"
+      ]
+    },
+    {
+      "level": "destructive",
+      "summary": "DELETE 没有 WHERE：整表改写",
+      "reasons": [
+        "DELETE 没有 WHERE 条件，会作用到表的每一行",
+        "这类语句通常无法撤销；建议先 SELECT 同样的条件确认范围"
+      ]
+    }
+  ]
+}

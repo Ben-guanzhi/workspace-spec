@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ 244623e8f804a862e704711e8464dae0d478837b. DO NOT EDIT.
+// Code generated from workspace-spec @ 59b2cd46d463329e3de2f5292c6949522882e248. DO NOT EDIT.
 //! Language-neutral contract types shared by every Rust host.
 #![allow(clippy::derivable_impls)]
 use serde::{Deserialize, Serialize};
@@ -74,6 +74,16 @@ pub enum KeyKind {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Level {
+	#[serde(rename = "LEVEL_READ")]
+	LevelRead = 0,
+	#[serde(rename = "LEVEL_WRITE")]
+	LevelWrite = 1,
+	#[serde(rename = "LEVEL_DESTRUCTIVE")]
+	LevelDestructive = 2,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DatabaseKind {
 	#[serde(rename = "DATABASE_KIND_UNSPECIFIED")]
 	DatabaseKindUnspecified = 0,
@@ -123,7 +133,7 @@ pub struct Error {
     pub code: Code,
     #[serde(rename = "message")]
     pub message: String,
-    #[serde(rename = "fallback_hint")]
+    #[serde(rename = "fallbackHint")]
     pub fallback_hint: String,
 }
 
@@ -133,7 +143,7 @@ pub struct CatalogNode {
     pub name: String,
     #[serde(rename = "type")]
     pub type: NodeType,
-    #[serde(rename = "qualified_name")]
+    #[serde(rename = "qualifiedName")]
     pub qualified_name: String,
     #[serde(rename = "comment")]
     pub comment: String,
@@ -145,11 +155,11 @@ pub struct CatalogNode {
 pub struct CatalogSnapshot {
     #[serde(rename = "id")]
     pub id: String,
-    #[serde(rename = "captured_at_unix")]
+    #[serde(rename = "capturedAtUnix")]
     pub captured_at_unix: String,
     #[serde(rename = "roots")]
     pub roots: Vec<CatalogNode>,
-    #[serde(rename = "column_keys")]
+    #[serde(rename = "columnKeys")]
     pub column_keys: std::collections::HashMap<String, ColumnKeys>,
     #[serde(rename = "names")]
     pub names: Vec<String>,
@@ -163,13 +173,13 @@ pub struct ColumnKeys {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ListSchemasRequest {
-    #[serde(rename = "session_id")]
+    #[serde(rename = "sessionId")]
     pub session_id: String,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ListTablesRequest {
-    #[serde(rename = "session_id")]
+    #[serde(rename = "sessionId")]
     pub session_id: String,
     #[serde(rename = "database")]
     pub database: String,
@@ -179,7 +189,7 @@ pub struct ListTablesRequest {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ListColumnsRequest {
-    #[serde(rename = "session_id")]
+    #[serde(rename = "sessionId")]
     pub session_id: String,
     #[serde(rename = "database")]
     pub database: String,
@@ -191,9 +201,9 @@ pub struct ListColumnsRequest {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct DiffRequest {
-    #[serde(rename = "left_snapshot_id")]
+    #[serde(rename = "leftSnapshotId")]
     pub left_snapshot_id: String,
-    #[serde(rename = "right_snapshot_id")]
+    #[serde(rename = "rightSnapshotId")]
     pub right_snapshot_id: String,
 }
 
@@ -211,7 +221,7 @@ pub struct Column {
     pub type: String,
     #[serde(rename = "nullable")]
     pub nullable: bool,
-    #[serde(rename = "is_primary_key")]
+    #[serde(rename = "isPrimaryKey")]
     pub is_primary_key: bool,
     #[serde(rename = "comment")]
     pub comment: String,
@@ -225,40 +235,40 @@ pub struct Row {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Value {
-    #[serde(rename = "null_value")]
+    #[serde(rename = "nullValue")]
     pub null_value: String,
-    #[serde(rename = "string_value")]
+    #[serde(rename = "stringValue")]
     pub string_value: String,
-    #[serde(rename = "int_value")]
+    #[serde(rename = "intValue")]
     pub int_value: String,
-    #[serde(rename = "uint_value")]
+    #[serde(rename = "uintValue")]
     pub uint_value: String,
-    #[serde(rename = "double_value")]
+    #[serde(rename = "doubleValue")]
     pub double_value: f64,
-    #[serde(rename = "bool_value")]
+    #[serde(rename = "boolValue")]
     pub bool_value: bool,
-    #[serde(rename = "bytes_value")]
+    #[serde(rename = "bytesValue")]
     pub bytes_value: Vec<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(rename = "Value_null_value")]
+    #[serde(rename = "ValueNullValue")]
     pub value_null_value: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(rename = "Value_string_value")]
+    #[serde(rename = "ValueStringValue")]
     pub value_string_value: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(rename = "Value_int_value")]
+    #[serde(rename = "ValueIntValue")]
     pub value_int_value: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(rename = "Value_uint_value")]
+    #[serde(rename = "ValueUintValue")]
     pub value_uint_value: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(rename = "Value_double_value")]
+    #[serde(rename = "ValueDoubleValue")]
     pub value_double_value: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(rename = "Value_bool_value")]
+    #[serde(rename = "ValueBoolValue")]
     pub value_bool_value: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(rename = "Value_bytes_value")]
+    #[serde(rename = "ValueBytesValue")]
     pub value_bytes_value: Option<Vec<u8>>,
 }
 
@@ -278,17 +288,17 @@ pub struct Page {
     pub columns: Vec<Column>,
     #[serde(rename = "rows")]
     pub rows: Vec<Row>,
-    #[serde(rename = "start_cursor")]
+    #[serde(rename = "startCursor")]
     pub start_cursor: Vec<String>,
-    #[serde(rename = "end_cursor")]
+    #[serde(rename = "endCursor")]
     pub end_cursor: Vec<String>,
-    #[serde(rename = "has_more")]
+    #[serde(rename = "hasMore")]
     pub has_more: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct QueryPageRequest {
-    #[serde(rename = "session_id")]
+    #[serde(rename = "sessionId")]
     pub session_id: String,
     #[serde(rename = "database")]
     pub database: String,
@@ -300,7 +310,7 @@ pub struct QueryPageRequest {
     pub cursor: Vec<String>,
     #[serde(rename = "backward")]
     pub backward: bool,
-    #[serde(rename = "key_columns")]
+    #[serde(rename = "keyColumns")]
     pub key_columns: Vec<Column>,
 }
 
@@ -310,11 +320,11 @@ pub struct ToolDescriptor {
     pub name: String,
     #[serde(rename = "description")]
     pub description: String,
-    #[serde(rename = "input_schema")]
+    #[serde(rename = "inputSchema")]
     pub input_schema: Vec<u8>,
-    #[serde(rename = "output_schema")]
+    #[serde(rename = "outputSchema")]
     pub output_schema: Vec<u8>,
-    #[serde(rename = "requires_confirm")]
+    #[serde(rename = "requiresConfirm")]
     pub requires_confirm: bool,
 }
 
@@ -324,16 +334,28 @@ pub struct ToolCall {
     pub name: String,
     #[serde(rename = "arguments")]
     pub arguments: Vec<u8>,
-    #[serde(rename = "confirm_token")]
+    #[serde(rename = "confirmToken")]
     pub confirm_token: String,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ToolResult {
-    #[serde(rename = "is_error")]
+    #[serde(rename = "isError")]
     pub is_error: bool,
     #[serde(rename = "content")]
     pub content: Vec<u8>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Risk {
+    #[serde(rename = "level")]
+    pub level: Level,
+    #[serde(rename = "summary")]
+    pub summary: String,
+    #[serde(rename = "reasons")]
+    pub reasons: Vec<String>,
+    #[serde(rename = "unboundedScan")]
+    pub unbounded_scan: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -344,7 +366,7 @@ pub struct ConnectionSpec {
     pub kind: DatabaseKind,
     #[serde(rename = "dsn")]
     pub dsn: String,
-    #[serde(rename = "display_name")]
+    #[serde(rename = "displayName")]
     pub display_name: String,
     #[serde(rename = "options")]
     pub options: std::collections::HashMap<String, String>,
@@ -354,7 +376,7 @@ pub struct ConnectionSpec {
 pub struct SessionHandle {
     #[serde(rename = "id")]
     pub id: String,
-    #[serde(rename = "connection_id")]
+    #[serde(rename = "connectionId")]
     pub connection_id: String,
     #[serde(rename = "database")]
     pub database: String,
@@ -380,7 +402,7 @@ pub struct OpenSessionResponse {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CloseSessionRequest {
-    #[serde(rename = "session_id")]
+    #[serde(rename = "sessionId")]
     pub session_id: String,
 }
 

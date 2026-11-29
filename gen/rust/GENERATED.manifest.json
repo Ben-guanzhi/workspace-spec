@@ -1,12 +1,13 @@
 {
-  "specCommit": "244623e8f804a862e704711e8464dae0d478837b",
+  "specCommit": "59b2cd46d463329e3de2f5292c6949522882e248",
   "protos": [
     "proto/capability.proto",
     "proto/catalog.proto",
     "proto/grid.proto",
     "proto/mcp.proto",
+    "proto/risk.proto",
     "proto/session.proto"
   ],
   "plugin": "protoc-gen-prost",
-  "generatedAt": "2026-11-29T13:12:27.255Z"
+  "generatedAt": "2026-11-29T14:25:07.448Z"
 }

@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ 244623e8f804a862e704711e8464dae0d478837b. DO NOT EDIT.
+// Code generated from workspace-spec @ 59b2cd46d463329e3de2f5292c6949522882e248. DO NOT EDIT.
 package spec
 
 type Capability int32
@@ -46,6 +46,14 @@ const (
 	KEY_KIND_NOT_SEEKABLE = 0
 	KEY_KIND_INTEGER      = 1
 	KEY_KIND_TEXT         = 2
+)
+
+type Level int32
+
+const (
+	LEVEL_READ        = 0
+	LEVEL_WRITE       = 1
+	LEVEL_DESTRUCTIVE = 2
 )
 
 type DatabaseKind int32
@@ -197,6 +205,13 @@ type ToolCall struct {
 type ToolResult struct {
 	IsError bool   `json:"is_error"`
 	Content []byte `json:"content"`
+}
+
+type Risk struct {
+	Level         Level    `json:"level"`
+	Summary       string   `json:"summary"`
+	Reasons       []string `json:"reasons"`
+	UnboundedScan bool     `json:"unboundedScan"`
 }
 
 type ConnectionSpec struct {

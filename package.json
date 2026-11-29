@@ -5,6 +5,9 @@
   "description": "L0 唯一契约源：proto + JSON Schema + OpenAPI + conformance",
   "scripts": {
     "gen": "node scripts/gen-bindings.mjs",
-    "check": "node scripts/check-conformance.mjs"
+    "check": "node scripts/check-conformance.mjs",
+    "sync": "node scripts/check-spec-sync.mjs",
+    "roundtrip": "node scripts/roundtrip-ts.mjs conformance/fixtures/roundtrip.json",
+    "verify": "npm run gen && npm run sync && npm run roundtrip && node scripts/check-conformance.mjs"
   }
 }

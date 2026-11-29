@@ -1,0 +1,22 @@
+// L0 contract: statement risk grading, mirroring dbcore/sqlrisk.Risk exactly.
+// The JSON tags here MUST match the kernel's wire spelling (camelCase);
+// the round-trip conformance case pins this byte-for-byte.
+syntax = "proto3";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/risk;risk";
+
+message Risk {
+  enum Level {
+    LEVEL_READ = 0;
+    LEVEL_WRITE = 1;
+    LEVEL_DESTRUCTIVE = 2;
+  }
+  Level level = 1;
+  string summary = 2;
+  repeated string reasons = 3;
+  // UnboundedScan marks a read with no row cap: not a write risk, but the
+  // query may pull the whole table into the result.
+  bool unboundedScan = 4;
+}

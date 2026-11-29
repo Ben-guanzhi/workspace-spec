@@ -18,6 +18,13 @@ const camel = (s) => s.split('_').map((p) => p.charAt(0).toUpperCase() + p.slice
 const pascal = (s) => camel(s.toLowerCase());
 const scream = (s) => s.split('_').map((p) => p.toUpperCase()).join('_');
 
+// jsonName converts a proto field name to the lowerCamelCase JSON spelling the
+// kernel's own json tags use (e.g. is_primary_key -> isPrimaryKey).
+const jsonName = (s) => {
+  const parts = s.split('_');
+  return parts[0] + parts.slice(1).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join('');
+};
+
 // parseProto understands the subset used by proto/: messages, enums, fields
 // (repeated/map/oneof). Returns {messages: {Name: [{name, type, json, oneof}]},
 // enums: {Name: [{name, value}]}} in a language-neutral shape.
@@ -49,7 +56,10 @@ export function parseProto(text) {
       const mapM = type.match(/^map<([\w.]+),\s*([\w.]+)>$/);
       fields.push({
         name: camel(fname),
-        json: fname,
+        // The JSON wire spelling follows the kernel's own tags: lowerCamelCase.
+        // The round-trip conformance case pins this against real kernel bytes.
+        json: fname.startsWith('map<') ? camel(fname) : jsonName(fname),
+        rawJson: fname,
         repeated: !!repeated,
         isMap: !!mapM,
         mapKey: mapM ? mapM[1] : null,
@@ -90,4 +100,4 @@ export function parseAll(protoDir) {
   return all;
 }
 
-export { camel, scream, ROOT };
+export { camel, jsonName, pascal, scream, ROOT };

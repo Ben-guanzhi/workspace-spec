@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ 244623e8f804a862e704711e8464dae0d478837b. DO NOT EDIT.
+// Code generated from workspace-spec @ 59b2cd46d463329e3de2f5292c6949522882e248. DO NOT EDIT.
 
 export enum Capability {
 	CapabilityUnspecified = 0,
@@ -39,6 +39,12 @@ export enum KeyKind {
 	KeyKindText = 2,
 }
 
+export enum Level {
+	LevelRead = 0,
+	LevelWrite = 1,
+	LevelDestructive = 2,
+}
+
 export enum DatabaseKind {
 	DatabaseKindUnspecified = 0,
 	DatabaseKindMysql = 1,
@@ -67,22 +73,22 @@ export interface ProbeCapabilitiesResponse {
 export interface Error {
 	code?: Code;
 	message?: string;
-	fallback_hint?: string;
+	fallbackHint?: string;
 }
 
 export interface CatalogNode {
 	name?: string;
 	type?: NodeType;
-	qualified_name?: string;
+	qualifiedName?: string;
 	comment?: string;
 	children: Array<CatalogNode>;
 }
 
 export interface CatalogSnapshot {
 	id?: string;
-	captured_at_unix?: string;
+	capturedAtUnix?: string;
 	roots: Array<CatalogNode>;
-	column_keys: Record<string, ColumnKeys>;
+	columnKeys: Record<string, ColumnKeys>;
 	names: Array<string>;
 }
 
@@ -91,25 +97,25 @@ export interface ColumnKeys {
 }
 
 export interface ListSchemasRequest {
-	session_id?: string;
+	sessionId?: string;
 }
 
 export interface ListTablesRequest {
-	session_id?: string;
+	sessionId?: string;
 	database?: string;
 	schema?: string;
 }
 
 export interface ListColumnsRequest {
-	session_id?: string;
+	sessionId?: string;
 	database?: string;
 	schema?: string;
 	table?: string;
 }
 
 export interface DiffRequest {
-	left_snapshot_id?: string;
-	right_snapshot_id?: string;
+	leftSnapshotId?: string;
+	rightSnapshotId?: string;
 }
 
 export interface DiffResponse {
@@ -120,7 +126,7 @@ export interface Column {
 	name?: string;
 	type?: string;
 	nullable?: boolean;
-	is_primary_key?: boolean;
+	isPrimaryKey?: boolean;
 	comment?: string;
 }
 
@@ -129,20 +135,20 @@ export interface Row {
 }
 
 export interface Value {
-	null_value?: string;
-	string_value?: string;
-	int_value?: string;
-	uint_value?: string;
-	double_value?: number;
-	bool_value?: boolean;
-	bytes_value?: Uint8Array;
-	Value_null_value?: string;
-	Value_string_value?: string;
-	Value_int_value?: string;
-	Value_uint_value?: string;
-	Value_double_value?: number;
-	Value_bool_value?: boolean;
-	Value_bytes_value?: Uint8Array;
+	nullValue?: string;
+	stringValue?: string;
+	intValue?: string;
+	uintValue?: string;
+	doubleValue?: number;
+	boolValue?: boolean;
+	bytesValue?: Uint8Array;
+	ValueNullValue?: string;
+	ValueStringValue?: string;
+	ValueIntValue?: string;
+	ValueUintValue?: string;
+	ValueDoubleValue?: number;
+	ValueBoolValue?: boolean;
+	ValueBytesValue?: Uint8Array;
 }
 
 export interface SeekKey {
@@ -154,51 +160,58 @@ export interface SeekKey {
 export interface Page {
 	columns: Array<Column>;
 	rows: Array<Row>;
-	start_cursor: Array<string>;
-	end_cursor: Array<string>;
-	has_more?: boolean;
+	startCursor: Array<string>;
+	endCursor: Array<string>;
+	hasMore?: boolean;
 }
 
 export interface QueryPageRequest {
-	session_id?: string;
+	sessionId?: string;
 	database?: string;
 	sql?: string;
 	limit?: number;
 	cursor: Array<string>;
 	backward?: boolean;
-	key_columns: Array<Column>;
+	keyColumns: Array<Column>;
 }
 
 export interface ToolDescriptor {
 	name?: string;
 	description?: string;
-	input_schema?: Uint8Array;
-	output_schema?: Uint8Array;
-	requires_confirm?: boolean;
+	inputSchema?: Uint8Array;
+	outputSchema?: Uint8Array;
+	requiresConfirm?: boolean;
 }
 
 export interface ToolCall {
 	name?: string;
 	arguments?: Uint8Array;
-	confirm_token?: string;
+	confirmToken?: string;
 }
 
 export interface ToolResult {
-	is_error?: boolean;
+	isError?: boolean;
 	content?: Uint8Array;
+}
+
+export interface Risk {
+	level?: Level;
+	summary?: string;
+	reasons: Array<string>;
+	unboundedScan?: boolean;
 }
 
 export interface ConnectionSpec {
 	id?: string;
 	kind?: DatabaseKind;
 	dsn?: string;
-	display_name?: string;
+	displayName?: string;
 	options: Record<string, string>;
 }
 
 export interface SessionHandle {
 	id?: string;
-	connection_id?: string;
+	connectionId?: string;
 	database?: string;
 	schema?: string;
 }
@@ -214,7 +227,7 @@ export interface OpenSessionResponse {
 }
 
 export interface CloseSessionRequest {
-	session_id?: string;
+	sessionId?: string;
 }
 
 export interface CloseSessionResponse {
