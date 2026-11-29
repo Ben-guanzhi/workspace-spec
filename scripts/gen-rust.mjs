@@ -1,0 +1,77 @@
+#!/usr/bin/env node
+// proto -> Rust bindings for workspace-spec. Emits a struct/enum crate that
+// mirrors the Go binding's serde representation (camelCase JSON, int64 as
+// string) so a payload byte-identical in Go is byte-identical here. Compile
+// verification needs rustc, which this machine does not have: CI compiles
+// gen/rust as part of the conformance matrix.
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { parseAll, specCommit, ROOT } from './proto-common.mjs';
+
+const OUT = join(ROOT, 'gen', 'rust');
+const commit = specCommit();
+
+const RustPrim = {
+  string: 'String', bytes: 'Vec<u8>', bool: 'bool',
+  int32: 'i32', int64: 'String',    // int64 crosses JSON as text (64-bit exact)
+  uint32: 'u32', uint64: 'String',
+  double: 'f64', float: 'f32',
+};
+
+function rustType(f, all) {
+  if (f.isMap) {
+    const k = RustPrim[f.mapKey] || 'String';
+    const v = RustPrim[f.mapValue] || f.mapValue;
+    return `std::collections::HashMap<${k}, ${v}>`;
+  }
+  let t = RustPrim[f.type] || f.type;
+  if (f.repeated) t = `Vec<${t}>`;
+  return t;
+}
+
+// camelCase in snake_case for Rust field names.
+const snake = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+
+mkdirSync(join(OUT, 'src'), { recursive: true });
+const all = parseAll(join(ROOT, 'proto'));
+const lines = [
+  `// Code generated from workspace-spec @ ${commit}. DO NOT EDIT.`,
+  '//! Language-neutral contract types shared by every Rust host.',
+  '#![allow(clippy::derivable_impls)]',
+  'use serde::{Deserialize, Serialize};',
+  '',
+];
+
+for (const [name, vals] of Object.entries(all.enums)) {
+  lines.push('#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]');
+  lines.push(`pub enum ${name} {`);
+  for (const v of vals) {
+    // JSON mirrors the Go binding's SCREAMING spelling so bytes stay identical.
+    lines.push(`\t#[serde(rename = "${v.raw}")]\n\t${v.pascal} = ${v.value},`);
+  }
+  lines.push('}', '');
+}
+
+for (const [name, fields] of Object.entries(all.messages)) {
+  lines.push('#[derive(Debug, Clone, Default, Serialize, Deserialize)]');
+  lines.push(`pub struct ${name} {`);
+  for (const f of fields) {
+    const attr = f.oneof ? '    #[serde(default, skip_serializing_if = "Option::is_none")]\n' : '';
+    const t = f.oneof ? `Option<${rustType(f, all)}>` : rustType(f, all);
+    lines.push(`${attr}    #[serde(rename = "${f.json}")]\n    pub ${snake(f.name)}: ${t},`);
+  }
+  lines.push('}', '');
+}
+
+writeFileSync(join(OUT, 'src', 'lib.rs'), lines.join('\n'));
+writeFileSync(join(OUT, 'Cargo.toml'), [
+  '[package]',
+  `name = "workspace-spec"`,
+  'version = "0.1.0"',
+  'edition = "2021"',
+  '',
+  '[dependencies]',
+  'serde = { version = "1", features = ["derive"] }',
+  '',
+].join('\n'));
+console.log(`[gen-rust] lib.rs @ ${commit.slice(0, 8)}: ${Object.keys(all.messages).length} structs, ${Object.keys(all.enums).length} enums`);

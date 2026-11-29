@@ -1,0 +1,93 @@
+// Shared proto-subset parser for the workspace-spec generators (go/ts/rust).
+// Single source so all three bindings see the same message/enum shape.
+import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+
+export function specCommit() {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  } catch {
+    return process.env.WORKSPACE_SPEC_COMMIT || 'unknown';
+  }
+}
+
+const camel = (s) => s.split('_').map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join('');
+const pascal = (s) => camel(s.toLowerCase());
+const scream = (s) => s.split('_').map((p) => p.toUpperCase()).join('_');
+
+// parseProto understands the subset used by proto/: messages, enums, fields
+// (repeated/map/oneof). Returns {messages: {Name: [{name, type, json, oneof}]},
+// enums: {Name: [{name, value}]}} in a language-neutral shape.
+export function parseProto(text) {
+  const out = { messages: {}, enums: {} };
+  const src = text.replace(/\/\/[^\n]*/g, '');
+  let m;
+  const enumRe = /enum\s+(\w+)\s*\{([^}]*)\}/g;
+  while ((m = enumRe.exec(src))) {
+    const vals = [];
+    for (const line of m[2].split('\n')) {
+      const v = line.trim().match(/^(\w+)\s*=\s*(\d+)\s*;?/);
+      // Go keeps the proto SCREAMING name; TS/Rust use the PascalCase form.
+      if (v) vals.push({ name: camel(v[1]), pascal: pascal(v[1]), value: Number(v[2]), raw: v[1] });
+    }
+    out.enums[m[1]] = vals;
+  }
+  const msgRe = /message\s+(\w+)\s*\{/g;
+  while ((m = msgRe.exec(src))) {
+    const name = m[1];
+    let depth = 1, i = msgRe.lastIndex;
+    for (; i < src.length && depth > 0; i++) {
+      if (src[i] === '{') depth++;
+      else if (src[i] === '}') depth--;
+    }
+    const body = src.slice(msgRe.lastIndex, i - 1);
+    const fields = [];
+    const pushField = (repeated, type, fname, oneof) => {
+      const mapM = type.match(/^map<([\w.]+),\s*([\w.]+)>$/);
+      fields.push({
+        name: camel(fname),
+        json: fname,
+        repeated: !!repeated,
+        isMap: !!mapM,
+        mapKey: mapM ? mapM[1] : null,
+        mapValue: mapM ? mapM[2] : null,
+        type,
+        oneof,
+      });
+    };
+    for (const raw of body.split('\n')) {
+      const line = raw.trim();
+      if (!line || line.startsWith('option') || line.startsWith('reserved') || line.startsWith('oneof')) continue;
+      const mm = line.match(/^map<[^>]+>\s+(\w+)\s*=\s*(\d+)\s*;/);
+      if (mm) { pushField(false, line.match(/^(map<[^>]+>)/)[1], mm[1]); continue; }
+      const f = line.match(/^(repeated\s+)?([\w.]+)\s+(\w+)\s*=\s*(\d+)\s*;/);
+      if (f) pushField(f[1], f[2], f[3]);
+    }
+    const oneofRe = /oneof\s+(\w+)\s*\{([^}]*)\}/g;
+    let o;
+    while ((o = oneofRe.exec(body))) {
+      for (const raw of o[2].split('\n')) {
+        const f = raw.trim().match(/^([\w.]+)\s+(\w+)\s*=\s*(\d+)\s*;/);
+        if (f) pushField(false, f[1], `${name}_${f[2]}`, o[1]);
+      }
+    }
+    out.messages[name] = fields;
+  }
+  return out;
+}
+
+// parseAll reads every .proto in dir and merges into one shape.
+export function parseAll(protoDir) {
+  const all = { messages: {}, enums: {} };
+  for (const file of readdirSync(protoDir).filter((f) => f.endsWith('.proto')).sort()) {
+    const parsed = parseProto(readFileSync(join(protoDir, file), 'utf8'));
+    Object.assign(all.messages, parsed.messages);
+    Object.assign(all.enums, parsed.enums);
+  }
+  return all;
+}
+
+export { camel, scream, ROOT };

@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ fe56b8f6c0b962fa5b13307678957cac534cdc59. DO NOT EDIT.
+// Code generated from workspace-spec @ 244623e8f804a862e704711e8464dae0d478837b. DO NOT EDIT.
 package spec
 
 type Capability int32

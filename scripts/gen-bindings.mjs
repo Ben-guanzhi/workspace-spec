@@ -44,6 +44,10 @@ for (const t of targets) {
 
 // Real proto -> Go type generation (dependency-free subset generator).
 execFileSync(process.execPath, [join(ROOT, 'scripts', 'gen-go.mjs')], { cwd: ROOT, stdio: 'inherit' });
+// TypeScript bindings (tsc-verifiable; strict mode).
+execFileSync(process.execPath, [join(ROOT, 'scripts', 'gen-ts.mjs')], { cwd: ROOT, stdio: 'inherit' });
+// Rust bindings (compile verification needs rustc in CI).
+execFileSync(process.execPath, [join(ROOT, 'scripts', 'gen-rust.mjs')], { cwd: ROOT, stdio: 'inherit' });
 
 // Verify every generated manifest agrees on the same spec commit.
 const commits = targets.map(t => JSON.parse(readFileSync(join(GEN, t.dir, 'GENERATED.manifest.json'), 'utf8')).specCommit);
