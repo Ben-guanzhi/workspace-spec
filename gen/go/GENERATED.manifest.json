@@ -1,5 +1,5 @@
 {
-  "specCommit": "ef5e33e998a23477425044ded0c54b98294d0a14",
+  "specCommit": "65e933d9500cd3af0ce65330e6b4c9ab7f16b24a",
   "protos": [
     "proto/capability.proto",
     "proto/catalog.proto",
@@ -9,5 +9,5 @@
     "proto/session.proto"
   ],
   "plugin": "protoc-gen-go",
-  "generatedAt": "2026-11-29T23:33:26.981Z"
+  "generatedAt": "2026-11-30T00:43:05.026Z"
 }

@@ -29,8 +29,20 @@ function rustType(f, all) {
   return t;
 }
 
-// camelCase in snake_case for Rust field names.
+// camelCase in snake_case for Rust field names, escaping Rust keywords with
+// the raw identifier syntax (type -> r#type) — the CI compile gate caught this.
+const RUST_KEYWORDS = new Set([
+  'type', 'fn', 'let', 'match', 'mod', 'move', 'mut', 'pub', 'ref', 'self',
+  'static', 'struct', 'super', 'trait', 'true', 'false', 'unsafe', 'use',
+  'where', 'while', 'async', 'await', 'box', 'dyn', 'impl', 'in', 'as',
+  'break', 'const', 'continue', 'crate', 'do', 'else', 'enum', 'extern',
+  'for', 'if', 'loop', 'try',
+]);
 const snake = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+const rustField = (s) => {
+  const n = snake(s);
+  return RUST_KEYWORDS.has(n) ? `r#${n}` : n;
+};
 
 mkdirSync(join(OUT, 'src'), { recursive: true });
 const all = parseAll(join(ROOT, 'proto'));
@@ -58,7 +70,7 @@ for (const [name, fields] of Object.entries(all.messages)) {
   for (const f of fields) {
     const attr = f.oneof ? '    #[serde(default, skip_serializing_if = "Option::is_none")]\n' : '';
     const t = f.oneof ? `Option<${rustType(f, all)}>` : rustType(f, all);
-    lines.push(`${attr}    #[serde(rename = "${f.json}")]\n    pub ${snake(f.name)}: ${t},`);
+    lines.push(`${attr}    #[serde(rename = "${f.json}")]\n    pub ${rustField(f.name)}: ${t},`);
   }
   lines.push('}', '');
 }

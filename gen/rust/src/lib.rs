@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ ef5e33e998a23477425044ded0c54b98294d0a14. DO NOT EDIT.
+// Code generated from workspace-spec @ 65e933d9500cd3af0ce65330e6b4c9ab7f16b24a. DO NOT EDIT.
 //! Language-neutral contract types shared by every Rust host.
 #![allow(clippy::derivable_impls)]
 use serde::{Deserialize, Serialize};
@@ -142,7 +142,7 @@ pub struct CatalogNode {
     #[serde(rename = "name")]
     pub name: String,
     #[serde(rename = "type")]
-    pub type: NodeType,
+    pub r#type: NodeType,
     #[serde(rename = "qualifiedName")]
     pub qualified_name: String,
     #[serde(rename = "comment")]
@@ -218,7 +218,7 @@ pub struct Column {
     #[serde(rename = "name")]
     pub name: String,
     #[serde(rename = "type")]
-    pub type: String,
+    pub r#type: String,
     #[serde(rename = "nullable")]
     pub nullable: bool,
     #[serde(rename = "isPrimaryKey")]
