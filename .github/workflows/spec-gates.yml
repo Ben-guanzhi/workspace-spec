@@ -81,7 +81,7 @@ jobs:
 
       - name: Gate 4a — TS bindings type-check (strict)
         working-directory: workspace-spec/gen/ts
-        run: npx -y typescript@5.6 tsc -p tsconfig.json
+        run: npx -y -p typescript@5.6 tsc -p tsconfig.json
 
       - name: Gate 4b — conformance cases against real dbcore
         working-directory: workspace-spec/conformance/go
