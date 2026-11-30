@@ -55,11 +55,16 @@ const lines = [
 ];
 
 for (const [name, vals] of Object.entries(all.enums)) {
-  lines.push('#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]');
+  // Default: struct fields of enum type derive Default, so the enum must too;
+  // the zero value (proto field 0) is the default variant.
+  lines.push('#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]');
   lines.push(`pub enum ${name} {`);
+  let first = true;
   for (const v of vals) {
+    const dflt = first ? '\t#[default]\n' : '';
+    first = false;
     // JSON mirrors the Go binding's SCREAMING spelling so bytes stay identical.
-    lines.push(`\t#[serde(rename = "${v.raw}")]\n\t${v.pascal} = ${v.value},`);
+    lines.push(`${dflt}\t#[serde(rename = "${v.raw}")]\n\t${v.pascal} = ${v.value},`);
   }
   lines.push('}', '');
 }

@@ -1,10 +1,11 @@
-// Code generated from workspace-spec @ 65e933d9500cd3af0ce65330e6b4c9ab7f16b24a. DO NOT EDIT.
+// Code generated from workspace-spec @ 1076943a070e07d36e8fe24e8bfe052cab87fe92. DO NOT EDIT.
 //! Language-neutral contract types shared by every Rust host.
 #![allow(clippy::derivable_impls)]
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Capability {
+	#[default]
 	#[serde(rename = "CAPABILITY_UNSPECIFIED")]
 	CapabilityUnspecified = 0,
 	#[serde(rename = "CAPABILITY_PACKAGE_READER")]
@@ -27,8 +28,9 @@ pub enum Capability {
 	CapabilityDataGen = 9,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Code {
+	#[default]
 	#[serde(rename = "CODE_UNSPECIFIED")]
 	CodeUnspecified = 0,
 	#[serde(rename = "CODE_NOT_SUPPORTED")]
@@ -43,8 +45,9 @@ pub enum Code {
 	CodeInternal = 5,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum NodeType {
+	#[default]
 	#[serde(rename = "NODE_TYPE_UNSPECIFIED")]
 	NodeTypeUnspecified = 0,
 	#[serde(rename = "NODE_TYPE_DATABASE")]
@@ -63,8 +66,9 @@ pub enum NodeType {
 	NodeTypeProcedure = 7,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum KeyKind {
+	#[default]
 	#[serde(rename = "KEY_KIND_NOT_SEEKABLE")]
 	KeyKindNotSeekable = 0,
 	#[serde(rename = "KEY_KIND_INTEGER")]
@@ -73,8 +77,9 @@ pub enum KeyKind {
 	KeyKindText = 2,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Level {
+	#[default]
 	#[serde(rename = "LEVEL_READ")]
 	LevelRead = 0,
 	#[serde(rename = "LEVEL_WRITE")]
@@ -83,8 +88,9 @@ pub enum Level {
 	LevelDestructive = 2,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DatabaseKind {
+	#[default]
 	#[serde(rename = "DATABASE_KIND_UNSPECIFIED")]
 	DatabaseKindUnspecified = 0,
 	#[serde(rename = "DATABASE_KIND_MYSQL")]

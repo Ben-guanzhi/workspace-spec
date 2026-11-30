@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ 65e933d9500cd3af0ce65330e6b4c9ab7f16b24a. DO NOT EDIT.
+// Code generated from workspace-spec @ 1076943a070e07d36e8fe24e8bfe052cab87fe92. DO NOT EDIT.
 
 export enum Capability {
 	CapabilityUnspecified = 0,
