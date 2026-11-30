@@ -17,6 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 本仓检出为 workspace-spec/ 子目录，与 polydb 成兄弟目录：
+          # check-spec-sync 按 ../polydb/spec 相对定位。
+          path: workspace-spec
 
       # check-spec-sync 需要 ../polydb/spec 的字节比对；迁移期（shim 存续）
       # 把 polydb 检出到兄弟目录，两个发布周期删除 shim 后可移除这一步。
@@ -56,7 +60,7 @@ jobs:
         working-directory: workspace-spec
         run: node scripts/check-spec-sync.mjs
 
-      - name: Gate 3 — round-trip: kernel JSON vs generated shapes
+      - name: "Gate 3 — round-trip: kernel JSON vs generated shapes"
         working-directory: workspace-spec
         run: |
           go test -count=1 -run TestWriteTSRoundTripFixture ./conformance/go
