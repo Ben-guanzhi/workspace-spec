@@ -71,11 +71,13 @@ jobs:
             echo "::warning::polydb not checked out (PAT_READ secret missing): sync gate SKIPPED, not green-guaranteed"
           fi
 
-      - name: "Gate 3 — round-trip: kernel JSON vs generated shapes"
+      - name: "Gate 3a — fixture from real kernel output"
+        working-directory: workspace-spec/conformance/go
+        run: go test -count=1 -run TestWriteTSRoundTripFixture ./...
+
+      - name: "Gate 3b — round-trip: kernel JSON vs generated shapes"
         working-directory: workspace-spec
-        run: |
-          go test -count=1 -run TestWriteTSRoundTripFixture ./conformance/go
-          node scripts/roundtrip-ts.mjs conformance/fixtures/roundtrip.json
+        run: node scripts/roundtrip-ts.mjs conformance/fixtures/roundtrip.json
 
       - name: Gate 4a — TS bindings type-check (strict)
         working-directory: workspace-spec/gen/ts
