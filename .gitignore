@@ -1,0 +1,6 @@
+# Rust build artifacts from gen/rust (cargo test/check). Generated locally by
+# the round-trip conformance gate; never part of the contract.
+gen/rust/target/
+
+# Node modules if a consumer installs inside this module.
+node_modules/
