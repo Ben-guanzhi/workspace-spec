@@ -4,7 +4,7 @@
 
 use serde::Deserialize;
 use serde_json::{json, Value};
-use workspace_spec::{Column, Level, Page, Risk};
+use workspace_spec::{Column, Level, Risk};
 
 // fixture 的稳定字段断言结构（level 是字符串 wire 形式）。
 #[derive(Deserialize)]
@@ -12,19 +12,21 @@ struct FixtureRisk {
     level: String,
     summary: String,
     reasons: Vec<String>,
-    unboundedScan: bool,
+    // wire 键是驼峰；字段用 snake_case 以通过 CI 的 -D warnings。
+    #[serde(rename = "unboundedScan")]
+    unbounded_scan: bool,
 }
 
 const FIXTURE_PATH: &str = "../../conformance/fixtures/roundtrip.json";
 
-fn loadFixture() -> Value {
+fn load_fixture() -> Value {
     let raw = std::fs::read_to_string(FIXTURE_PATH).unwrap_or_default();
     serde_json::from_str(&raw).unwrap()
 }
 
 #[test]
 fn generated_page_and_column_consume_shared_fixture() {
-    let doc = loadFixture();
+    let doc = load_fixture();
     let pages = doc["pages"].as_array().unwrap();
     assert_eq!(pages.len(), 1, "one page in fixture");
     let page = &pages[0];
@@ -49,7 +51,7 @@ fn generated_page_and_column_consume_shared_fixture() {
 
 #[test]
 fn generated_risk_consume_shared_fixture_stable_fields() {
-    let doc = loadFixture();
+    let doc = load_fixture();
     let risks = doc["risks"].as_array().unwrap();
     assert_eq!(risks.len(), 3, "three risks in fixture");
 
@@ -58,7 +60,7 @@ fn generated_risk_consume_shared_fixture_stable_fields() {
         let risk: Risk = serde_json::from_value(r.clone()).expect("risk contract parse");
         assert_eq!(risk.summary, fx.summary, "summary");
         assert_eq!(risk.reasons, fx.reasons, "reasons");
-        assert_eq!(risk.unbounded_scan, fx.unboundedScan, "unboundedScan");
+        assert_eq!(risk.unbounded_scan, fx.unbounded_scan, "unboundedScan");
         if fx.level == "LEVEL_READ" {
             assert_eq!(risk.level, Level::LevelRead, "read maps to LevelRead");
         }
