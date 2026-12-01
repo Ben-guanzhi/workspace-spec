@@ -37,6 +37,7 @@ const lines = [
 // TS interface field names use lowerCamelCase (matching Go interface fields);
 // the JSON wire spelling stays the proto name via f.json — JSON tags are the
 // wire contract, interface names are ergonomic.
+const camel = (s) => s.split('_').map((p, i) => (i === 0 ? p : p.charAt(0).toUpperCase() + p.slice(1))).join('');
 const tsFieldName = (f) => camel(f.json);
 
 for (const [name, vals] of Object.entries(all.enums)) {

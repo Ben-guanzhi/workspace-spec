@@ -11,6 +11,7 @@
         },
         {
           "comment": "",
+          "is_primary_key": false,
           "name": "name",
           "nullable": true,
           "type": "VARCHAR"

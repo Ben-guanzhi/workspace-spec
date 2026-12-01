@@ -90,5 +90,11 @@ writeFileSync(join(OUT, 'Cargo.toml'), [
   '[dependencies]',
   'serde = { version = "1", features = ["derive"] }',
   '',
+  // The integration tests under tests/ consume the cross-language conformance
+  // fixture, so serde_json belongs to dev-dependencies only (it must not leak
+  // into the crate's public dependency surface).
+  '[dev-dependencies]',
+  'serde_json = "1"',
+  '',
 ].join('\n'));
 console.log(`[gen-rust] lib.rs @ ${commit.slice(0, 8)}: ${Object.keys(all.messages).length} structs, ${Object.keys(all.enums).length} enums`);

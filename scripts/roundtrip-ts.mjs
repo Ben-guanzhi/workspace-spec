@@ -51,14 +51,17 @@ if (!fixturePath) {
 const fixture = JSON.parse(readFileSync(fixturePath, 'utf8'));
 
 // Cross-check the fixture against the generated TS source: every JSON key the
-// kernel emits must appear as a field of the generated interface.
+// kernel emits must appear as a field of the generated interface. The wire key
+// is the proto spelling (snake_case); the interface field is lowerCamelCase.
 const ts = readFileSync(join(ROOT, 'gen', 'ts', 'spec.ts'), 'utf8');
+const camel = (s) => s.split('_').map((p, i) => (i === 0 ? p : p.charAt(0).toUpperCase() + p.slice(1))).join('');
 function assertInterfaceHas(iface, keys) {
   const m = ts.match(new RegExp(`export interface ${iface} \\{([\\s\\S]*?)\\n\\}`));
   if (!m) return [`gen/ts/spec.ts has no interface ${iface}`];
   const errs = [];
   for (const k of keys) {
-    if (!m[1].includes(k)) errs.push(`interface ${iface} lacks field ${k}`);
+    const field = camel(k);
+    if (!m[1].includes(field)) errs.push(`interface ${iface} lacks field ${field} (wire ${k})`);
   }
   return errs;
 }
