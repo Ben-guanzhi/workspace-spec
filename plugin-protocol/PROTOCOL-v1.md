@@ -35,7 +35,7 @@ Request / Response:
 ## 3. 能力协商握手
 
 1. 宿主启动子进程，读取 Banner 校验 `proto`/`version`/`kind`。
-2. 宿主发送 `ping`，插件回 `pong` 与其支持的方法列表。
+2. 宿主发送 `ping`，插件回 `pong` 与其支持的方法列表：`{"id":n,"result":{"methods":["ping","close","execute",...]}}`。
 3. 宿主按方法列表裁剪可用能力；调用未声明的方法时插件须返回
    `ERR_NOT_SUPPORTED`。
 
@@ -49,6 +49,25 @@ Request / Response:
 
 见 `schema/plugin-manifest.schema.json` 与 `schema/plugin-actions.schema.json`。
 manifest 在 marketplace 上架时校验。
+
+### 5.1 声明式动作方法（dbcore-bridge sidecar，2026-12-01 加法式补入）
+
+`dbcore-bridge` 是内核能力 sidecar：无状态、每个请求自带连接参数、现场拨号后关闭。
+除永久方法外，它额外提供两个**可选方法**（v1「只加不改」，不 bump 版本）：
+
+| 方法 | 请求 | 响应 |
+| --- | --- | --- |
+| `connListActions` | `{"id":n,"method":"connListActions","params":{"connId":"..."}}` | `{"id":n,"result":[...actions]}` |
+| `connRunAction` | `{"id":n,"method":"connRunAction","params":{"connId":"...","action":"datagen","args":{...}}}` | `{"id":n,"result":{"columns":[...],"rows":[...]}}` |
+| `execute` | `{"id":n,"method":"execute","params":{"kind":"sqlite","database":"...","sql":"..."}}` | `{"id":n,"result":{"columns":[...],"rows":[...]}}` |
+
+- 不实现这些方法的插件回 `ERR_NOT_SUPPORTED` 即为合规；宿主据此裁剪能力面。
+- `execute` 是 v1 唯一执行口，sidecar 版本现场拨号执行、不持有常驻连接；
+  `params` 平铺连接字段（kind/host/port/user/password/database/file）与 `sql`。
+- `connQueryResult` 形状：`{"columns":[{"name":"..."}],"rows":[[...]]}`；
+  `columns` 可带 `type`/`nullable`，旧插件忽略未知字段。
+- 旧 Rust 宿主硬编码了 action 名与参数形状（`connRunAction` + `datagen_args`），
+  这两个方法及其参数名在 v1 内永不移除。
 
 ## 6. 向后兼容承诺
 
