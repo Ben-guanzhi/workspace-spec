@@ -1,6 +1,6 @@
 {
   "name": "@workspace/spec-bindings",
-  "version": "0.0.0-60e74b88",
+  "version": "0.0.0-212b9c2f",
   "private": true,
   "type": "module",
   "main": "spec.ts",
