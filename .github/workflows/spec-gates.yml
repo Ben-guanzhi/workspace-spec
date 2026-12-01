@@ -93,6 +93,10 @@ jobs:
           cargo check --all-targets
           cargo clippy --all-targets -- -D warnings
 
+      - name: "Gate 4d — Rust semantic round-trip (shared fixture)"
+        working-directory: workspace-spec/gen/rust
+        run: cargo test --all-targets
+
       - name: Drift guard — regeneration must change nothing but the commit stamp
         working-directory: workspace-spec
         run: |
