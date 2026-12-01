@@ -56,9 +56,11 @@ export function parseProto(text) {
       const mapM = type.match(/^map<([\w.]+),\s*([\w.]+)>$/);
       fields.push({
         name: camel(fname),
-        // The JSON wire spelling follows the kernel's own tags: lowerCamelCase.
-        // The round-trip conformance case pins this against real kernel bytes.
-        json: fname.startsWith('map<') ? camel(fname) : jsonName(fname),
+        // JSON wire spelling follows the kernel's own tags and the proto field
+        // names (lowerCamelCase only for field access names; JSON tags use the
+        // proto spelling, matching dbcore). The round-trip conformance case pins
+        // this against real kernel bytes across all three bindings.
+        json: fname,
         rawJson: fname,
         repeated: !!repeated,
         isMap: !!mapM,

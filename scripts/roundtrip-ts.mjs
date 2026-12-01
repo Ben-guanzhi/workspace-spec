@@ -34,6 +34,8 @@ function checkPagePayload(p) {
   for (const c of p.columns) {
     need(typeof c.name === 'string', 'column.name must be string');
     need(typeof c.type === 'string', 'column.type must be string');
+    // JSON 键两种拼写（snake/proto 或 camel）由生成器保持；这里只要求字段存在。
+    need(typeof c.is_primary_key === 'boolean' || typeof c.isPrimaryKey === 'boolean', 'column.is_primary_key must be boolean');
   }
   need(Array.isArray(p.rows), 'page.rows must be array');
   for (const row of p.rows) need(Array.isArray(row), 'row must be an array of values');

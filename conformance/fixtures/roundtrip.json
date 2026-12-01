@@ -3,12 +3,14 @@
     {
       "columns": [
         {
-          "isPrimaryKey": true,
+          "comment": "",
+          "is_primary_key": true,
           "name": "id",
           "nullable": false,
           "type": "INT4"
         },
         {
+          "comment": "",
           "name": "name",
           "nullable": true,
           "type": "VARCHAR"
@@ -32,27 +34,29 @@
   ],
   "risks": [
     {
-      "level": "read",
-      "summary": "只读查询",
+      "level": "LEVEL_READ",
       "reasons": [
         "没有 LIMIT/TOP/FETCH：结果可能很大（执行时会按连接的行数上限截断）"
       ],
+      "summary": "只读查询",
       "unboundedScan": true
     },
     {
-      "level": "write",
-      "summary": "UPDATE（带 WHERE）",
+      "level": "LEVEL_WRITE",
       "reasons": [
         "UPDATE 带 WHERE 条件，影响范围由条件决定"
-      ]
+      ],
+      "summary": "UPDATE（带 WHERE）",
+      "unboundedScan": false
     },
     {
-      "level": "destructive",
-      "summary": "DELETE 没有 WHERE：整表改写",
+      "level": "LEVEL_DESTRUCTIVE",
       "reasons": [
         "DELETE 没有 WHERE 条件，会作用到表的每一行",
         "这类语句通常无法撤销；建议先 SELECT 同样的条件确认范围"
-      ]
+      ],
+      "summary": "DELETE 没有 WHERE：整表改写",
+      "unboundedScan": false
     }
   ]
 }

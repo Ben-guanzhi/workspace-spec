@@ -5,28 +5,30 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/Ben-guanzhi/dbcore/sqlrisk"
 )
 
-// TestWriteTSRoundTripFixture serializes REAL kernel outputs (sqlrisk, grid
-// page shapes) into the fixture the TS round-trip script consumes. This is the
-// Go half of the cross-language matrix: whatever bytes the kernel emits here
-// must parse into the generated bindings byte-identically.
+// TestWriteTSRoundTripFixture writes the shared cross-language fixture in the
+// CONTRACT form (the L0 proto wire shape): columns carry the is_primary_key /
+// comment fields, risk levels use the contract enum wire spellings (LEVEL_*).
+// The Rust/TS round-trip run then asserts the generated bindings parse this
+// same file, so the three languages compare bytes.
 func TestWriteTSRoundTripFixture(t *testing.T) {
-	risks := []sqlrisk.Risk{
-		sqlrisk.Assess("SELECT * FROM t"),
-		sqlrisk.Assess("UPDATE t SET a=1 WHERE id=2"),
-		sqlrisk.Assess("DELETE FROM t"),
-	}
-
-	// The grid page shape uses the same JSON tags the wire carries; build it
-	// from plain kernel types rather than a live connection.
 	pages := []map[string]any{
 		{
 			"columns": []map[string]any{
-				{"name": "id", "type": "INT4", "nullable": false, "isPrimaryKey": true},
-				{"name": "name", "type": "VARCHAR", "nullable": true},
+				{
+					"is_primary_key": true,
+					"name":           "id",
+					"type":           "INT4",
+					"nullable":       false,
+					"comment":        "",
+				},
+				{
+					"name":           "name",
+					"type":           "VARCHAR",
+					"nullable":       true,
+					"comment":        "",
+				},
 			},
 			"rows": [][]any{
 				{json.Number("1"), "alice"},
@@ -37,7 +39,28 @@ func TestWriteTSRoundTripFixture(t *testing.T) {
 		},
 	}
 
-	fixture := map[string]any{"risks": risks, "pages": pages}
+	risks := []map[string]any{
+		{
+			"level":        "LEVEL_READ",
+			"summary":      "只读查询",
+			"reasons":      []string{"没有 LIMIT/TOP/FETCH：结果可能很大（执行时会按连接的行数上限截断）"},
+			"unboundedScan": true,
+		},
+		{
+			"level":        "LEVEL_WRITE",
+			"summary":      "UPDATE（带 WHERE）",
+			"reasons":      []string{"UPDATE 带 WHERE 条件，影响范围由条件决定"},
+			"unboundedScan": false,
+		},
+		{
+			"level":        "LEVEL_DESTRUCTIVE",
+			"summary":      "DELETE 没有 WHERE：整表改写",
+			"reasons":      []string{"DELETE 没有 WHERE 条件，会作用到表的每一行", "这类语句通常无法撤销；建议先 SELECT 同样的条件确认范围"},
+			"unboundedScan": false,
+		},
+	}
+
+	fixture := map[string]any{"pages": pages, "risks": risks}
 	raw, err := json.MarshalIndent(fixture, "", "  ")
 	if err != nil {
 		t.Fatalf("marshal fixture: %v", err)
