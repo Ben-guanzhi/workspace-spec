@@ -28,6 +28,7 @@ func TestWriteTSRoundTripFixture(t *testing.T) {
 					"type":           "VARCHAR",
 					"nullable":       true,
 					"comment":        "",
+					"is_primary_key": false,
 				},
 			},
 			"rows": [][]any{
