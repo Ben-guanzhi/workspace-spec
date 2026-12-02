@@ -1,87 +1,92 @@
 [
-    {
-        "path":  "arrow/result_set.json",
-        "sha256":  "8baee13ca1a0f2da4d7131194ca4d7b3095562555af15ba6b9e2feb99a8b9b28",
-        "polydbSpecSha256":  "8baee13ca1a0f2da4d7131194ca4d7b3095562555af15ba6b9e2feb99a8b9b28"
-    },
-    {
-        "path":  "asyncapi.yaml",
-        "sha256":  "3dea28fe8ced88932d9b2f09f07156927297de9c578abd8fbd66a51703fbcb8a",
-        "polydbSpecSha256":  "3dea28fe8ced88932d9b2f09f07156927297de9c578abd8fbd66a51703fbcb8a"
-    },
-    {
-        "path":  "behavior.md",
-        "sha256":  "e677c8cabdeb80538f12cd2f1e4769bb028b3f0e8722ef01b152c24ac4c7c1cc",
-        "polydbSpecSha256":  "e677c8cabdeb80538f12cd2f1e4769bb028b3f0e8722ef01b152c24ac4c7c1cc"
-    },
-    {
-        "path":  "encoding.md",
-        "sha256":  "de7800a3608c7ea9f6f49aff37723cfddf284f42844e9b275e6a6cc703842aee",
-        "polydbSpecSha256":  "de7800a3608c7ea9f6f49aff37723cfddf284f42844e9b275e6a6cc703842aee"
-    },
-    {
-        "path":  "openapi.yaml",
-        "sha256":  "a9e5472e3ffda6bd1b3e05c417c7ede8e47c7e85f2c91964d761cb0701c5f5c5",
-        "polydbSpecSha256":  "a9e5472e3ffda6bd1b3e05c417c7ede8e47c7e85f2c91964d761cb0701c5f5c5"
-    },
-    {
-        "path":  "schemas/common.json",
-        "sha256":  "e6bf22bc2ff6bc2788a9c2224e647625a6556c8cb6c5101482fc62deb85b48d1",
-        "polydbSpecSha256":  "e6bf22bc2ff6bc2788a9c2224e647625a6556c8cb6c5101482fc62deb85b48d1"
-    },
-    {
-        "path":  "schemas/connection.json",
-        "sha256":  "66a22d30ab1c9fe195dac1972cd4951d4bd499311992f24ceb0b8ffdb5b4d2cd",
-        "polydbSpecSha256":  "66a22d30ab1c9fe195dac1972cd4951d4bd499311992f24ceb0b8ffdb5b4d2cd"
-    },
-    {
-        "path":  "schemas/driver-broker.json",
-        "sha256":  "0be3ef8dba67746a9d4f2f78afd1f7a66deb504bbc9a0b7f9ec23b9ee09fa10d",
-        "polydbSpecSha256":  "0be3ef8dba67746a9d4f2f78afd1f7a66deb504bbc9a0b7f9ec23b9ee09fa10d"
-    },
-    {
-        "path":  "schemas/error.json",
-        "sha256":  "84980eb03edc2f9c95ac09e5d974d84aecd8a3c0a9cfe71a357f2fc9731532c1",
-        "polydbSpecSha256":  "84980eb03edc2f9c95ac09e5d974d84aecd8a3c0a9cfe71a357f2fc9731532c1"
-    },
-    {
-        "path":  "schemas/metadata.json",
-        "sha256":  "aa8917d4e58592dbfe140e2a415427a37aa6ffde6cdd52b737c1f94e17c90481",
-        "polydbSpecSha256":  "aa8917d4e58592dbfe140e2a415427a37aa6ffde6cdd52b737c1f94e17c90481"
-    },
-    {
-        "path":  "schemas/query.json",
-        "sha256":  "597b7e58bd21baf7a6249eb57c1f460d591895f388beb7811e48183b8735c9d6",
-        "polydbSpecSha256":  "597b7e58bd21baf7a6249eb57c1f460d591895f388beb7811e48183b8735c9d6"
-    },
-    {
-        "path":  "schemas/redis.json",
-        "sha256":  "7bd2dd09789416ba6747049621390a39e1621954c63833557af787026cc90214",
-        "polydbSpecSha256":  "7bd2dd09789416ba6747049621390a39e1621954c63833557af787026cc90214"
-    },
-    {
-        "path":  "schemas/schemadiff-ops.json",
-        "sha256":  "0c2b0be5759f67f1c9d0fd64b6a92891b272b5e824d548efec51021b60d712b7",
-        "polydbSpecSha256":  "0c2b0be5759f67f1c9d0fd64b6a92891b272b5e824d548efec51021b60d712b7"
-    },
-    {
-        "path":  "schemas/transaction.json",
-        "sha256":  "a0d729f5af86382adf90494affce529a5c5d57254d9d5b6fb74b57161e4f56d4",
-        "polydbSpecSha256":  "a0d729f5af86382adf90494affce529a5c5d57254d9d5b6fb74b57161e4f56d4"
-    },
-    {
-        "path":  "schemas/ws.json",
-        "sha256":  "c3acd1a6ede1d71b2b4647a5e6fd92c2d84b835b46f778fc4b9c3acac0aba2e0",
-        "polydbSpecSha256":  "c3acd1a6ede1d71b2b4647a5e6fd92c2d84b835b46f778fc4b9c3acac0aba2e0"
-    },
-    {
-        "path":  "vectors/zero-row-guard.json",
-        "sha256":  "4cfd94310555803b7847d4f8066e45d6e04f2f27d79e1fc5273526f8d9dd1ef7",
-        "polydbSpecSha256":  "4cfd94310555803b7847d4f8066e45d6e04f2f27d79e1fc5273526f8d9dd1ef7"
-    },
-    {
-        "path":  "zero-row-guard.md",
-        "sha256":  "68ad99d8d7b1531c4343905904893f921e7456c41c031a8dd39294b20b18893e",
-        "polydbSpecSha256":  "68ad99d8d7b1531c4343905904893f921e7456c41c031a8dd39294b20b18893e"
-    }
+  {
+    "path": "arrow/result_set.json",
+    "sha256": "8baee13ca1a0f2da4d7131194ca4d7b3095562555af15ba6b9e2feb99a8b9b28",
+    "polydbSpecSha256": "8baee13ca1a0f2da4d7131194ca4d7b3095562555af15ba6b9e2feb99a8b9b28"
+  },
+  {
+    "path": "asyncapi.yaml",
+    "sha256": "3dea28fe8ced88932d9b2f09f07156927297de9c578abd8fbd66a51703fbcb8a",
+    "polydbSpecSha256": "3dea28fe8ced88932d9b2f09f07156927297de9c578abd8fbd66a51703fbcb8a"
+  },
+  {
+    "path": "behavior.md",
+    "sha256": "e677c8cabdeb80538f12cd2f1e4769bb028b3f0e8722ef01b152c24ac4c7c1cc",
+    "polydbSpecSha256": "e677c8cabdeb80538f12cd2f1e4769bb028b3f0e8722ef01b152c24ac4c7c1cc"
+  },
+  {
+    "path": "encoding.md",
+    "sha256": "de7800a3608c7ea9f6f49aff37723cfddf284f42844e9b275e6a6cc703842aee",
+    "polydbSpecSha256": "de7800a3608c7ea9f6f49aff37723cfddf284f42844e9b275e6a6cc703842aee"
+  },
+  {
+    "path": "openapi.yaml",
+    "sha256": "a9e5472e3ffda6bd1b3e05c417c7ede8e47c7e85f2c91964d761cb0701c5f5c5",
+    "polydbSpecSha256": "a9e5472e3ffda6bd1b3e05c417c7ede8e47c7e85f2c91964d761cb0701c5f5c5"
+  },
+  {
+    "path": "schemas/common.json",
+    "sha256": "e6bf22bc2ff6bc2788a9c2224e647625a6556c8cb6c5101482fc62deb85b48d1",
+    "polydbSpecSha256": "e6bf22bc2ff6bc2788a9c2224e647625a6556c8cb6c5101482fc62deb85b48d1"
+  },
+  {
+    "path": "schemas/connection.json",
+    "sha256": "66a22d30ab1c9fe195dac1972cd4951d4bd499311992f24ceb0b8ffdb5b4d2cd",
+    "polydbSpecSha256": "66a22d30ab1c9fe195dac1972cd4951d4bd499311992f24ceb0b8ffdb5b4d2cd"
+  },
+  {
+    "path": "schemas/driver-broker.json",
+    "sha256": "0be3ef8dba67746a9d4f2f78afd1f7a66deb504bbc9a0b7f9ec23b9ee09fa10d",
+    "polydbSpecSha256": "0be3ef8dba67746a9d4f2f78afd1f7a66deb504bbc9a0b7f9ec23b9ee09fa10d"
+  },
+  {
+    "path": "schemas/error.json",
+    "sha256": "84980eb03edc2f9c95ac09e5d974d84aecd8a3c0a9cfe71a357f2fc9731532c1",
+    "polydbSpecSha256": "84980eb03edc2f9c95ac09e5d974d84aecd8a3c0a9cfe71a357f2fc9731532c1"
+  },
+  {
+    "path": "schemas/metadata.json",
+    "sha256": "aa8917d4e58592dbfe140e2a415427a37aa6ffde6cdd52b737c1f94e17c90481",
+    "polydbSpecSha256": "aa8917d4e58592dbfe140e2a415427a37aa6ffde6cdd52b737c1f94e17c90481"
+  },
+  {
+    "path": "schemas/query.json",
+    "sha256": "597b7e58bd21baf7a6249eb57c1f460d591895f388beb7811e48183b8735c9d6",
+    "polydbSpecSha256": "597b7e58bd21baf7a6249eb57c1f460d591895f388beb7811e48183b8735c9d6"
+  },
+  {
+    "path": "schemas/redis.json",
+    "sha256": "7bd2dd09789416ba6747049621390a39e1621954c63833557af787026cc90214",
+    "polydbSpecSha256": "7bd2dd09789416ba6747049621390a39e1621954c63833557af787026cc90214"
+  },
+  {
+    "path": "schemas/schemadiff-ops.json",
+    "sha256": "0c2b0be5759f67f1c9d0fd64b6a92891b272b5e824d548efec51021b60d712b7",
+    "polydbSpecSha256": "0c2b0be5759f67f1c9d0fd64b6a92891b272b5e824d548efec51021b60d712b7"
+  },
+  {
+    "path": "schemas/transaction.json",
+    "sha256": "a0d729f5af86382adf90494affce529a5c5d57254d9d5b6fb74b57161e4f56d4",
+    "polydbSpecSha256": "a0d729f5af86382adf90494affce529a5c5d57254d9d5b6fb74b57161e4f56d4"
+  },
+  {
+    "path": "schemas/ws.json",
+    "sha256": "c3acd1a6ede1d71b2b4647a5e6fd92c2d84b835b46f778fc4b9c3acac0aba2e0",
+    "polydbSpecSha256": "c3acd1a6ede1d71b2b4647a5e6fd92c2d84b835b46f778fc4b9c3acac0aba2e0"
+  },
+  {
+    "path": "vectors/zero-row-guard.json",
+    "sha256": "4cfd94310555803b7847d4f8066e45d6e04f2f27d79e1fc5273526f8d9dd1ef7",
+    "polydbSpecSha256": "4cfd94310555803b7847d4f8066e45d6e04f2f27d79e1fc5273526f8d9dd1ef7"
+  },
+  {
+    "path": "zero-row-guard.md",
+    "sha256": "68ad99d8d7b1531c4343905904893f921e7456c41c031a8dd39294b20b18893e",
+    "polydbSpecSha256": "68ad99d8d7b1531c4343905904893f921e7456c41c031a8dd39294b20b18893e"
+  },
+  {
+    "path": "schemas/ops.json",
+    "sha256": "3f0bc96180d2a7b259a2d9a7d6dc1be85929715908c8c49e62e979c19d6f79b7",
+    "polydbSpecSha256": "3f0bc96180d2a7b259a2d9a7d6dc1be85929715908c8c49e62e979c19d6f79b7"
+  }
 ]
