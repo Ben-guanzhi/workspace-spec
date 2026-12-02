@@ -1,8 +1,9 @@
 name: spec-gates
 
-# L0 契约仓的四道门：生成 → 迁移同步 → 跨语言 round-trip → conformance。
+# L0 契约仓的四道门：生成 → 迁移自校验 → 跨语言 round-trip → conformance。
 # 全部在 workspace-spec 自身的 CI 上跑（各产品仓的 CI 单独跑自己的门）。
-# polydb 与本仓目前都是私有仓库，所以 checkout 走 PAT_READ（只读 PAT 即可）。
+# polydb 与本仓目前都是私有仓库，曾 checkout 走 PAT_READ（只读 PAT 即可），
+# 但 2026-12-02 解耦后 sync 门改为自校验，不再需要 polydb 检出。
 
 on:
   push:
@@ -22,20 +23,8 @@ jobs:
           # check-spec-sync 按 ../polydb/spec 相对定位。
           path: workspace-spec
 
-      # check-spec-sync 需要 ../polydb/spec 的字节比对；迁移期（shim 存续）
-      # 把 polydb 检出到兄弟目录，两个发布周期删除 shim 后可移除这一步。
-      # PAT_READ 未配置时此步会失败——polydb 是私有仓，匿名 checkout 拿不到。
-      # continue-on-error 让缺凭据不挡其余门；sync 门自己检测目录存在与否。
-      - name: Checkout polydb (sync gate's counterpart; needs PAT_READ)
-        id: polydb
-        uses: actions/checkout@v4
-        continue-on-error: true
-        with:
-          repository: Ben-guanzhi/polydb
-          ref: main
-          path: polydb
-          token: ${{ secrets.PAT_READ }}
-
+      # 迁移期（shim 存续）曾把 polydb 检出到兄弟目录做跨仓字节比对；2026-12-02 解耦
+      # 后 sync 门改为 workspace-spec 自校验（MANIFEST 与本地契约一致），不再需要 polydb 检出。
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -61,15 +50,10 @@ jobs:
           go build ./...
           test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
 
-      - name: "Gate 2 — migrated contracts byte-identical with polydb/spec"
+      - name: "Gate 2 — migrated contracts self-consistent (MANIFEST sha256)"
         working-directory: workspace-spec
         shell: bash
-        run: |
-          if [ -d ../polydb/spec ]; then
-            node scripts/check-spec-sync.mjs
-          else
-            echo "::warning::polydb not checked out (PAT_READ secret missing): sync gate SKIPPED, not green-guaranteed"
-          fi
+        run: node scripts/check-spec-sync.mjs
 
       - name: "Gate 3a — fixture from real kernel output"
         working-directory: workspace-spec/conformance/go
