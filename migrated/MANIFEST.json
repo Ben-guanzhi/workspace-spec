@@ -86,7 +86,7 @@
   },
   {
     "path": "schemas/ops.json",
-    "sha256": "3f0bc96180d2a7b259a2d9a7d6dc1be85929715908c8c49e62e979c19d6f79b7",
-    "polydbSpecSha256": "3f0bc96180d2a7b259a2d9a7d6dc1be85929715908c8c49e62e979c19d6f79b7"
+    "sha256": "8c00deaf9e9ca8594b0b218b88857fd70c2cb8251a1bc6b7dae1c20de767ae16",
+    "polydbSpecSha256": "8c00deaf9e9ca8594b0b218b88857fd70c2cb8251a1bc6b7dae1c20de767ae16"
   }
 ]
