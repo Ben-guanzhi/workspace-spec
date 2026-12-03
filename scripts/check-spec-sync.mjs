@@ -13,7 +13,12 @@ import { fileURLToPath } from 'node:url';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const MIGRATED = join(ROOT, 'migrated');
 
-const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
+// sha256 按 LF 行尾规范化后计算：CI（Linux checkout 为 LF）与本地 Windows
+// （工作区 CRLF）必须得到同一哈希，否则门禁会因行尾差异假漂移（2026-12-03）。
+// 契约语义与行尾无关，规范化消除平台差异。
+const sha = (p) => createHash('sha256')
+  .update(readFileSync(p, 'utf8').replace(/\r\n/g, '\n'))
+  .digest('hex');
 const manifest = JSON.parse(readFileSync(join(MIGRATED, 'MANIFEST.json'), 'utf8'));
 
 let drifts = 0;
