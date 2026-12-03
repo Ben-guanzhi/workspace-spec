@@ -1,0 +1,12 @@
+# workspace-spec 的 Cargo workspace：让 `gen/rust` 生成产物 crate 能通过
+# git 依赖（`workspace-spec = { git = "...", tag = "vX.Y.Z" }`）被定位与消费，
+# 替代跨仓 path 依赖（`../../workspace-spec/gen/rust`）。
+#
+# 硬性规则 4：Rust 侧只允许依赖生成产物，禁止手工对齐语义。发布 tag 必须包含
+# 已生成的 gen/rust 产物（lib.rs + Cargo.toml），消费者才能用 versioned git 依赖。
+[workspace]
+resolver = "2"
+members = ["gen/rust"]
+
+# 排除 gen/rust 下被 .gitignore 或本不该进 workspace 的目录，避免意外纳入。
+exclude = []
