@@ -91,6 +91,24 @@ jobs:
         working-directory: workspace-spec/gen/rust
         run: cargo test --all-targets
 
+      - name: "Gate 6 — MCP catalog is generated from index.json"
+        working-directory: workspace-spec
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const idx = JSON.parse(fs.readFileSync("schema/mcp-tools/index.json", "utf8"));
+            const go = fs.readFileSync("gen/go/spec/mcp_tools.go", "utf8");
+            const ts = fs.readFileSync("gen/ts/mcp-tools.ts", "utf8");
+            const rs = fs.readFileSync("gen/rust/src/mcp_tools.rs", "utf8");
+            if (idx.tools.length !== 9) throw new Error(`expected 9 tools, got ${idx.tools.length}`);
+            for (const t of idx.tools) {
+              for (const [lang, body] of [["go", go], ["ts", ts], ["rust", rs]]) {
+                if (!body.includes(JSON.stringify(t.name))) throw new Error(`${t.name} missing from ${lang}`);
+              }
+            }
+            console.log(`[mcp] ${idx.tools.length} tools present in go/ts/rust`);
+          '
+
       - name: Drift guard — regeneration must change nothing but the commit stamp
         working-directory: workspace-spec
         run: |
@@ -101,7 +119,10 @@ jobs:
           if diff <(git show HEAD:gen/go/spec/spec.go | filter_stamp) <(filter_stamp < gen/go/spec/spec.go) \
              && diff <(git show HEAD:gen/ts/spec.ts | filter_stamp) <(filter_stamp < gen/ts/spec.ts) \
              && diff <(git show HEAD:gen/ts/package.json | filter_stamp) <(filter_stamp < gen/ts/package.json) \
-             && diff <(git show HEAD:gen/rust/src/lib.rs | filter_stamp) <(filter_stamp < gen/rust/src/lib.rs); then
+             && diff <(git show HEAD:gen/rust/src/lib.rs | filter_stamp) <(filter_stamp < gen/rust/src/lib.rs) \
+             && diff <(git show HEAD:gen/go/spec/mcp_tools.go) <(gen/go/spec/mcp_tools.go) \
+             && diff <(git show HEAD:gen/ts/mcp-tools.ts) <(gen/ts/mcp-tools.ts) \
+             && diff <(git show HEAD:gen/rust/src/mcp_tools.rs) <(gen/rust/src/mcp_tools.rs); then
             echo "bindings in sync with committed protos"
           else
             echo "::error::committed bindings are stale beyond the commit stamp: run gen-bindings and commit"
