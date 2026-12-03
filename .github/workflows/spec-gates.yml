@@ -120,9 +120,9 @@ jobs:
              && diff <(git show HEAD:gen/ts/spec.ts | filter_stamp) <(filter_stamp < gen/ts/spec.ts) \
              && diff <(git show HEAD:gen/ts/package.json | filter_stamp) <(filter_stamp < gen/ts/package.json) \
              && diff <(git show HEAD:gen/rust/src/lib.rs | filter_stamp) <(filter_stamp < gen/rust/src/lib.rs) \
-             && diff <(git show HEAD:gen/go/spec/mcp_tools.go) <(gen/go/spec/mcp_tools.go) \
-             && diff <(git show HEAD:gen/ts/mcp-tools.ts) <(gen/ts/mcp-tools.ts) \
-             && diff <(git show HEAD:gen/rust/src/mcp_tools.rs) <(gen/rust/src/mcp_tools.rs); then
+             && diff <(git show HEAD:gen/go/spec/mcp_tools.go) <(cat gen/go/spec/mcp_tools.go) \
+             && diff <(git show HEAD:gen/ts/mcp-tools.ts) <(cat gen/ts/mcp-tools.ts) \
+             && diff <(git show HEAD:gen/rust/src/mcp_tools.rs) <(cat gen/rust/src/mcp_tools.rs); then
             echo "bindings in sync with committed protos"
           else
             echo "::error::committed bindings are stale beyond the commit stamp: run gen-bindings and commit"
