@@ -166,15 +166,45 @@ func runPropagate(o options) (any, error) {
 	if o.spec == "" || o.bindings == "" {
 		return nil, &releaseError{Code: "usage", Hint: "propagate requires --spec vX.Y.Z and --bindings vX.Y.Z"}
 	}
-	r := propagateResult{SpecVersion: o.spec, BindingsVersion: o.bindings, Blocked: []string{
-		"CNB_GITHUB_READ_CREDENTIAL: cnb.cool cannot clone private GitHub repos without GH_PAT",
-		"bindings repo tag must exist before consumers can require it",
-	}}
-	r.Steps = []map[string]any{
-		{"consumer": "bindings/gpui", "from": "path ../../workspace-spec/gen/rust", "to": "git+tag " + o.spec, "state": "planned"},
-		{"consumer": "sqlgpui/tabula", "from": "path siblings", "to": "git+tag " + o.spec + " and git+tag " + o.bindings, "state": "planned, fallback prepare-siblings.sh retained"},
-		{"consumer": "sqltui-main", "from": "bindings v0.2.0", "to": o.bindings, "state": "planned"},
-		{"consumer": "polydb", "from": "vendored contracts/spec", "to": "manual sync from migrated/", "state": "report-only"},
+	r := propagateResult{SpecVersion: o.spec, BindingsVersion: o.bindings, Applied: o.apply}
+	root := filepath.Dir(o.root)
+	r.Blocked = []string{
+		"tabula: CNB_GITHUB_READ_CREDENTIAL (GH_PAT) is not configured; keep path deps + prepare-siblings.sh",
+		"polydb: vendored contracts/spec is synced manually by design",
+	}
+	if o.apply {
+		cargo := filepath.Join(root, "bindings", "gpui", "Cargo.toml")
+		if raw, err := os.ReadFile(cargo); err == nil {
+			want := `workspace-spec = { git = "https://github.com/Ben-guanzhi/workspace-spec.git", tag = "` + o.spec + `" }`
+			next := strings.ReplaceAll(string(raw), `workspace-spec = { path = "../../workspace-spec/gen/rust" }`, want)
+			if next != string(raw) {
+				if err := os.WriteFile(cargo, []byte(next), 0o644); err != nil {
+					return nil, err
+				}
+				r.Steps = append(r.Steps, map[string]any{"consumer": "bindings/gpui", "state": "applied", "to": o.spec})
+			}
+		}
+		for _, rel := range []string{"sqltui-main", "dbstudio"} {
+			dir := filepath.Join(root, rel)
+			if _, err := os.Stat(filepath.Join(dir, "go.mod")); err != nil {
+				continue
+			}
+			cmd := exec.Command("go", "get", "github.com/Ben-guanzhi/bindings@"+o.bindings)
+			cmd.Dir = dir
+			cmd.Env = append(os.Environ(), "GOWORK=off", "GOPRIVATE=github.com/Ben-guanzhi/*", "GONOSUMDB=github.com/Ben-guanzhi/*")
+			if out, err := cmd.CombinedOutput(); err != nil {
+				return nil, fmt.Errorf("%s go get: %w: %s", rel, err, strings.TrimSpace(string(out)))
+			}
+			r.Steps = append(r.Steps, map[string]any{"consumer": rel, "state": "applied", "to": o.bindings})
+		}
+	} else {
+		r.Steps = []map[string]any{
+			{"consumer": "bindings/gpui", "from": "path ../../workspace-spec/gen/rust", "to": "git+tag " + o.spec, "state": "planned"},
+			{"consumer": "sqltui-main", "to": o.bindings, "state": "planned"},
+			{"consumer": "dbstudio", "to": o.bindings, "state": "planned"},
+			{"consumer": "tabula", "to": "git+tag " + o.spec + " and " + o.bindings, "state": "blocked"},
+			{"consumer": "polydb", "to": "vendored contracts/spec", "state": "report-only"},
+		}
 	}
 	return r, nil
 }

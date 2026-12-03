@@ -26,6 +26,7 @@ type options struct {
 	out        string
 	allowDirty bool
 	push       bool
+	apply      bool
 	dryRun     bool
 }
 
@@ -176,10 +177,12 @@ func parseArgs(args []string) (options, error) {
 			o.allowDirty = true
 		case "push":
 			o.push = true
+		case "apply":
+			o.apply = true
 		case "dry-run":
 			o.dryRun = true
 		case "help", "h":
-			fmt.Printf("usage: ws-release <%s> [--from REF] [--to REF] [--bump patch|minor|major] [--spec TAG] [--bindings TAG] [--root DIR] [--json] [--out FILE]\n", strings.Join([]string{"diff", "plan", "regen", "propagate", "gate", "doctor", "tag", "report"}, "|"))
+			fmt.Printf("usage: ws-release <%s> [--from REF] [--to REF] [--bump patch|minor|major] [--spec TAG] [--bindings TAG] [--root DIR] [--json] [--out FILE] [--apply]\n", strings.Join([]string{"diff", "plan", "regen", "propagate", "gate", "doctor", "tag", "report"}, "|"))
 			os.Exit(0)
 		default:
 			return o, &releaseError{Code: "usage", Hint: "unknown option --" + name}

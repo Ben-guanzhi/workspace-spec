@@ -29,6 +29,19 @@ GOWORK=off go run . gate --root ../..
 7. `tag` creates local annotated tags only. Push tags explicitly after CI is
    green and consumers have been updated.
 
+## Propagation
+
+```sh
+# plan only (default)
+GOWORK=off go run . propagate --spec v0.5.0 --bindings v0.6.0
+# apply to known, unblocked consumers (bindings/gpui, sqltui-main, dbstudio)
+GOWORK=off go run . propagate --spec v0.5.0 --bindings v0.6.0 --apply
+```
+
+`tabula` remains blocked on cnb.cool `GH_PAT`; `polydb` syncs its vendored
+`contracts/spec` manually. The command reports both instead of pretending to
+update them.
+
 ## MVP boundaries
 
 - `propagate` emits a dependency-update plan; it does not rewrite consumer
