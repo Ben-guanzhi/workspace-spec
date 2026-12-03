@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "db.session input",
+  "type": "object",
+  "properties": {
+    "sessionId": { "type": "string" },
+    "action": { "type": "string", "enum": ["get", "list", "close"], "default": "get" },
+    "topology": { "type": "string", "enum": ["fast", "deep"], "description": "deep selects the kernel pool" }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,14 @@
+{
+  "tools": [
+    { "name": "db.connect", "description": "Connect to a database and reuse a kernel connection.", "input": "db.connect.schema.json", "requiresConfirm": false },
+    { "name": "db.session", "description": "Inspect or close a kernel session.", "input": "db.session.schema.json", "requiresConfirm": false },
+    { "name": "schema.tree", "description": "List database, schema, table and column catalog nodes.", "input": "catalog.tree.schema.json", "requiresConfirm": false },
+    { "name": "schema.diff", "description": "Diff two database schemas.", "input": "schema.diff.schema.json", "requiresConfirm": false },
+    { "name": "sql.format", "description": "Format SQL without executing it.", "input": "sql.format.schema.json", "requiresConfirm": false },
+    { "name": "sql.risk", "description": "Grade SQL risk without executing it.", "input": "sql.risk.schema.json", "requiresConfirm": false },
+    { "name": "sql.execute", "description": "Execute SQL in a session; destructive writes require confirmToken.", "input": "sql.execute.schema.json", "requiresConfirm": true },
+    { "name": "data.gen", "description": "Generate test data.", "input": "data.gen.schema.json", "requiresConfirm": false },
+    { "name": "data.mask", "description": "Mask sensitive columns in a result.", "input": "data.mask.schema.json", "requiresConfirm": false }
+  ],
+  "output": { "type": "object" }
+}

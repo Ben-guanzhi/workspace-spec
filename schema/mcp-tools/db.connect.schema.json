@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "db.connect input",
+  "type": "object",
+  "required": ["dsn"],
+  "properties": {
+    "dsn": { "type": "string", "description": "Connection string or file path; the facade never logs it." },
+    "name": { "type": "string", "description": "Display name for the session." },
+    "kind": { "type": "string", "description": "database kind; inferred from dsn when omitted" },
+    "topology": {
+      "type": "string",
+      "enum": ["fast", "deep"],
+      "default": "fast",
+      "description": "fast = one kernel session; deep = kernel pool across topologies."
+    }
+  },
+  "additionalProperties": false
+}

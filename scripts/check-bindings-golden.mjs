@@ -52,6 +52,7 @@ const generated = [
   'gen/go/spec/spec.go', 'gen/go/spec/go.mod',
   'gen/rust/src/lib.rs', 'gen/rust/Cargo.toml',
   'gen/ts/spec.ts', 'gen/ts/package.json', 'gen/ts/tsconfig.json',
+  'gen/go/spec/mcp_tools.go', 'gen/ts/mcp-tools.ts', 'gen/rust/src/mcp_tools.rs',
   'gen/go/GENERATED.manifest.json', 'gen/rust/GENERATED.manifest.json', 'gen/ts/GENERATED.manifest.json',
 ];
 let failed = 0;

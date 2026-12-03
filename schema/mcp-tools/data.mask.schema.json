@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "data.mask input",
+  "type": "object",
+  "required": ["sql"],
+  "properties": {
+    "sql": { "type": "string", "description": "SQL whose result cells are masked before leaving the host" },
+    "sessionId": { "type": "string" },
+    "limit": { "type": "integer", "minimum": 1, "maximum": 10000 }
+  },
+  "additionalProperties": false
+}

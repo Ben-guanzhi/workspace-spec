@@ -48,6 +48,8 @@ execFileSync(process.execPath, [join(ROOT, 'scripts', 'gen-go.mjs')], { cwd: ROO
 execFileSync(process.execPath, [join(ROOT, 'scripts', 'gen-ts.mjs')], { cwd: ROOT, stdio: 'inherit' });
 // Rust bindings (compile verification needs rustc in CI).
 execFileSync(process.execPath, [join(ROOT, 'scripts', 'gen-rust.mjs')], { cwd: ROOT, stdio: 'inherit' });
+// MCP tool catalog (L0 schema/mcp-tools -> Go/TS/Rust descriptors).
+execFileSync(process.execPath, [join(ROOT, 'scripts', 'gen-mcp-tools.mjs')], { cwd: ROOT, stdio: 'inherit' });
 
 // Verify every generated manifest agrees on the same spec commit.
 const commits = targets.map(t => JSON.parse(readFileSync(join(GEN, t.dir, 'GENERATED.manifest.json'), 'utf8')).specCommit);

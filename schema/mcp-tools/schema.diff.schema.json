@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "schema.diff input",
+  "type": "object",
+  "required": ["sessionId", "left", "right"],
+  "properties": {
+    "sessionId": { "type": "string" },
+    "left": { "$ref": "#/$defs/side" },
+    "right": { "$ref": "#/$defs/side" }
+  },
+  "$defs": {
+    "side": {
+      "type": "object",
+      "required": ["database"],
+      "properties": {
+        "database": { "type": "string" },
+        "schema": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

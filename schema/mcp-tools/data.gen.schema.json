@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "data.gen input",
+  "type": "object",
+  "required": ["sessionId", "table", "rows"],
+  "properties": {
+    "sessionId": { "type": "string" },
+    "database": { "type": "string" },
+    "table": { "type": "string" },
+    "rows": { "type": "integer", "minimum": 1, "maximum": 10000 },
+    "seed": { "type": "integer" }
+  },
+  "additionalProperties": false
+}

@@ -1,13 +1,27 @@
 # OpenAPI / AsyncAPI ownership
 
-`polydb/spec/openapi.yaml` and `polydb/spec/asyncapi.yaml` are migrated here as
-product-owned contracts:
+`openapi/` is the authoritative HTTP/WS contract surface for the independent
+Web product:
 
-- **Owner:** `polydb-web` (L4 Web 线)
-- **Scope:** HTTP/WS surface of the independent Web product only.
+- **Owner:** `polydb-web` (L4).
+- **Scope:** HTTP/WS surface of the Web product only.
 - **Kernel surface:** MUST NOT duplicate kernel contracts; it consumes the
   generated Go binding from `gen/go` and the MCP facade from `mcp-facade`.
+- **Migration status:** the former `polydb/spec/` shim has been deleted. Do not
+  recreate a second contract root; changes land here first and generated
+  bindings / vendored copies follow in the same reviewed change.
 
-Migration policy: `polydb/spec/` remains a shim pointing here for two release
-cycles, then is deleted. Until then, this directory is authoritative: any change
-to `polydb/spec/*.yaml` must be mirrored here in the same PR.
+## Versioning rule
+
+OpenAPI/AsyncAPI follow the workspace-spec semver policy:
+
+- **major**: remove/rename paths, operations, fields, response codes, or change
+  a field/parameter from optional to required; incompatible status/error
+  semantics.
+- **minor**: add optional fields, optional parameters, operations, response
+  examples, or new endpoints that old consumers can ignore.
+- **patch**: description, example, formatting, generator/tooling fixes, or
+  metadata where the wire shape is unchanged.
+
+The same policy is enforced by `cmd/ws-release plan`; unclassified changes fail
+closed until a human passes `--bump`.

@@ -3,6 +3,9 @@
 #![allow(clippy::derivable_impls)]
 use serde::{Deserialize, Serialize};
 
+mod mcp_tools;
+pub use mcp_tools::mcp_tools;
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Capability {
 	#[default]

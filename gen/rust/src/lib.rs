@@ -1,7 +1,10 @@
-// Code generated from workspace-spec @ da9ef503c516eda2b7ac78130cca1319d85a7a8d. DO NOT EDIT.
+// Code generated from workspace-spec @ 7056bd03b44120856de78a61acc752d626f86e86. DO NOT EDIT.
 //! Language-neutral contract types shared by every Rust host.
 #![allow(clippy::derivable_impls)]
 use serde::{Deserialize, Serialize};
+
+mod mcp_tools;
+pub use mcp_tools::mcp_tools;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Capability {

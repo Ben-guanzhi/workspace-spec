@@ -12,32 +12,25 @@ workspace-spec/
 ├── schema/            # JSON Schema（参数/结果/错误码/声明式 UI）
 ├── openapi/           # OpenAPI 3.1（HTTP/WS 出口，迁移自 polydb/spec）
 ├── plugin-protocol/   # 插件协议 v1 版本化规范（规范—测试—分发闭环）
-├── gen/               # 生成产物（go/rust/ts），不入库，CI 生成
+├── golden/             # Gate 0 生成器黄金快照（按 proto 内容寻址）
+├── gen/               # 生成产物（go/rust/ts），入库并受 drift/golden 门禁约束
 ├── conformance/       # 跨语言一致性测试用例（同输入必须逐字节一致）
 └── scripts/           # 代码生成与一致性校验脚本
 ```
 
-## 契约所有权（来自 polydb/spec 盘点）
+## 契约所有权（历史盘点）
 
-| 分类 | 来源 | 处置 |
-| --- | --- | --- |
-| a) 内核已有等价物 | polydb/spec/schemas/query.json 等 | 合并去重，以 dbcore 公开接口为准 |
-| b) Rust 方言层私有契约 | polydb/rust/ dialect | 评估后升格通用契约，见 `proto/dialect.proto` |
-| c) Web 专用契约 | polydb/spec/openapi.yaml、asyncapi.yaml | 保留并标注归属产品 `owner: polydb-web` |
-
-## 已上移的契约（非破坏式）
-
-`migrated/` 是 `polydb/spec/` 全部 17 份契约的权威副本（含 SHA-256 哈希锁定）。
-`polydb/spec/README.md` 是指针 shim；`scripts/check-spec-sync.mjs` 保证两侧字节一致。
-两个发布周期后删除 shim，并把 polydb 的 `genprotocol` 输入改到这里。
-分类与归属见 `migrated/README.md`。
+`migrated/` 保留了 polydb 拆仓前契约的分类与 SHA-256 归属记录；polydb 的运行时
+输入已通过 vendored `contracts/spec` 或 `POLYDB_SPEC_ROOT` 指向本仓。本仓是唯一
+契约源，`polydb/spec/` 已删除。
 
 ## 可运行的一致性门禁
 
 - `conformance/go/`：Go 直连真实 dbcore 的 conformance runner，消费
   `conformance/sqlrisk-levels.json` 与 `conformance/keyset-cursors.json`，
   `GOWORK=off && go test ./...` 全绿；Rust 生成绑定须输出相同字节。
-- `scripts/check-spec-sync.mjs`：迁移期契约同步门禁，17/17 一致。
+- `scripts/check-spec-sync.mjs`：migrated 18 契约自校验（LF 规范化 SHA-256）。
+- `scripts/check-bindings-golden.mjs`：Gate 0 生成器黄金快照，regen diff 非空即红。
 
 ## 生成链
 
@@ -59,6 +52,16 @@ proto/*.proto ──protoc──▶ gen/go/     (Go module, versioned require)
 Go 直连 dbcore 与 Rust 绑定读取同一份用例，输出必须逐字节一致。
 CI 矩阵强制执行；任何不一致阻断合并。
 
-## 迁移期策略
+## 版本策略
 
-`polydb/spec/` 保留为 shim，README 指向本仓；两个发布周期后删除。
+- Tag 格式：`vMAJOR.MINOR.PATCH`；Go 子模块发布另打 `gen/go/spec/vX.Y.Z`。
+- semver：删除/重命名/类型变化/字段必选化为 major；新增可选字段、message、
+  enum、工具或 conformance 用例为 minor；文档、生成器修复、MANIFEST 元数据为
+  patch。生成器无法可靠判类时 fail-closed，由 `ws-release plan --bump` 人工裁定。
+- 生成产物入库是正式策略：CI 用 golden/drift 门禁保证 regen 与 HEAD 一致。
+
+## 发布编排
+
+`cmd/ws-release` 提供 diff / plan / doctor / gate / report 只读命令，以及显式
+`regen` 和本地 annotated `tag`（远端推送仍需显式 `git push --tags`）。凭据矩阵
+与外部 blockers 见 `docs/release/CREDENTIALS.md`。
