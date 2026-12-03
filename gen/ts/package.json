@@ -1,8 +1,9 @@
 {
   "name": "@workspace/spec-bindings",
-  "version": "0.0.0-277a4b87",
+  "version": "0.0.0-da9ef503",
   "private": true,
   "type": "module",
   "main": "spec.ts",
-  "types": "spec.ts"
+  "types": "spec.ts",
+  "description": "Generated TypeScript bindings for workspace-spec (L0 contract)"
 }

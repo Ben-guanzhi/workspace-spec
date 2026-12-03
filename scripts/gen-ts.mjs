@@ -57,13 +57,19 @@ for (const [name, fields] of Object.entries(all.messages)) {
 }
 
 writeFileSync(join(OUT, 'spec.ts'), lines.join('\n'));
+// TS 包版本与 spec 发布 tag 对齐（WORKSPACE_SPEC_VERSION 由发布流程注入，
+// 如 v0.3.0 → 0.3.0）；未注入时用 0.0.0-<commit8> 明确标记「未发布的快照」。
+// private 由发布流程决定是否移除：进 registry 前必须去掉 private。
+const publishedVersion = process.env.WORKSPACE_SPEC_VERSION?.replace(/^v/, '');
+const pkgVersion = publishedVersion || `0.0.0-${commit.slice(0, 8)}`;
 writeFileSync(join(OUT, 'package.json'), JSON.stringify({
   name: '@workspace/spec-bindings',
-  version: `0.0.0-${commit.slice(0, 8)}`,
-  private: true,
+  version: pkgVersion,
+  private: !publishedVersion,
   type: 'module',
   main: 'spec.ts',
   types: 'spec.ts',
+  description: 'Generated TypeScript bindings for workspace-spec (L0 contract)',
 }, null, 2));
 writeFileSync(join(OUT, 'tsconfig.json'), JSON.stringify({
   compilerOptions: {
