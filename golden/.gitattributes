@@ -1,0 +1,2 @@
+# Generator snapshots are reviewed source. Keep byte-stable LF in every checkout.
+* text eol=lf

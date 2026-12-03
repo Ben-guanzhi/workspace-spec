@@ -1,0 +1,12 @@
+{
+  "specCommit": "<COMMIT>",
+  "protos": [
+    "proto/capability.proto",
+    "proto/catalog.proto",
+    "proto/grid.proto",
+    "proto/mcp.proto",
+    "proto/risk.proto",
+    "proto/session.proto"
+  ],
+  "plugin": "protoc-gen-prost"
+}

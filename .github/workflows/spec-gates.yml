@@ -37,6 +37,16 @@ jobs:
         with:
           components: clippy
 
+      - name: Gate 0 — generator golden snapshots
+        working-directory: workspace-spec
+        shell: bash
+        # Read-only gate: regenerates with a fixed package version, normalizes
+        # stamps/generatedAt, and compares against golden/. --update is never
+        # run in CI; snapshot changes must arrive in the same reviewed PR.
+        env:
+          WORKSPACE_SPEC_VERSION: ""
+        run: node scripts/check-bindings-golden.mjs
+
       - name: Generate bindings (go/ts/rust)
         working-directory: workspace-spec
         shell: bash

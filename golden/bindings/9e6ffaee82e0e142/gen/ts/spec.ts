@@ -1,0 +1,234 @@
+// Code generated from workspace-spec @ <COMMIT>. DO NOT EDIT.
+
+export enum Capability {
+	CapabilityUnspecified = 0,
+	CapabilityPackageReader = 1,
+	CapabilityJobReader = 2,
+	CapabilitySynonymReader = 3,
+	CapabilityKeysetPaging = 4,
+	CapabilitySchemaDiff = 5,
+	CapabilitySqlFormat = 6,
+	CapabilitySqlRisk = 7,
+	CapabilityMasking = 8,
+	CapabilityDataGen = 9,
+}
+
+export enum Code {
+	CodeUnspecified = 0,
+	CodeNotSupported = 1,
+	CodeInvalidArgument = 2,
+	CodeConnection = 3,
+	CodeRiskRejected = 4,
+	CodeInternal = 5,
+}
+
+export enum NodeType {
+	NodeTypeUnspecified = 0,
+	NodeTypeDatabase = 1,
+	NodeTypeSchema = 2,
+	NodeTypeTable = 3,
+	NodeTypeView = 4,
+	NodeTypeColumn = 5,
+	NodeTypeIndex = 6,
+	NodeTypeProcedure = 7,
+}
+
+export enum KeyKind {
+	KeyKindNotSeekable = 0,
+	KeyKindInteger = 1,
+	KeyKindText = 2,
+}
+
+export enum Level {
+	LevelRead = 0,
+	LevelWrite = 1,
+	LevelDestructive = 2,
+}
+
+export enum DatabaseKind {
+	DatabaseKindUnspecified = 0,
+	DatabaseKindMysql = 1,
+	DatabaseKindPostgres = 2,
+	DatabaseKindMssql = 3,
+	DatabaseKindOracle = 4,
+	DatabaseKindDm = 5,
+	DatabaseKindMongo = 6,
+	DatabaseKindClickhouse = 7,
+	DatabaseKindDuckdb = 8,
+	DatabaseKindTrino = 9,
+	DatabaseKindRedis = 10,
+	DatabaseKindSqlite = 11,
+	DatabaseKindOracledsn = 12,
+}
+
+export interface ProbeCapabilitiesRequest {
+	kind?: DatabaseKind;
+}
+
+export interface ProbeCapabilitiesResponse {
+	kind?: DatabaseKind;
+	supported: Array<Capability>;
+}
+
+export interface Error {
+	code?: Code;
+	message?: string;
+	fallbackHint?: string;
+}
+
+export interface CatalogNode {
+	name?: string;
+	type?: NodeType;
+	qualifiedName?: string;
+	comment?: string;
+	children: Array<CatalogNode>;
+}
+
+export interface CatalogSnapshot {
+	id?: string;
+	capturedAtUnix?: string;
+	roots: Array<CatalogNode>;
+	columnKeys: Record<string, ColumnKeys>;
+	names: Array<string>;
+}
+
+export interface ColumnKeys {
+	names: Array<string>;
+}
+
+export interface ListSchemasRequest {
+	sessionId?: string;
+}
+
+export interface ListTablesRequest {
+	sessionId?: string;
+	database?: string;
+	schema?: string;
+}
+
+export interface ListColumnsRequest {
+	sessionId?: string;
+	database?: string;
+	schema?: string;
+	table?: string;
+}
+
+export interface DiffRequest {
+	leftSnapshotId?: string;
+	rightSnapshotId?: string;
+}
+
+export interface DiffResponse {
+	statements: Array<string>;
+}
+
+export interface Column {
+	name?: string;
+	type?: string;
+	nullable?: boolean;
+	isPrimaryKey?: boolean;
+	comment?: string;
+}
+
+export interface Row {
+	values: Array<Value>;
+}
+
+export interface Value {
+	nullValue?: string;
+	stringValue?: string;
+	intValue?: string;
+	uintValue?: string;
+	doubleValue?: number;
+	boolValue?: boolean;
+	bytesValue?: Uint8Array;
+	ValueNullValue?: string;
+	ValueStringValue?: string;
+	ValueIntValue?: string;
+	ValueUintValue?: string;
+	ValueDoubleValue?: number;
+	ValueBoolValue?: boolean;
+	ValueBytesValue?: Uint8Array;
+}
+
+export interface SeekKey {
+	name?: string;
+	kind?: KeyKind;
+	descending?: boolean;
+}
+
+export interface Page {
+	columns: Array<Column>;
+	rows: Array<Row>;
+	startCursor: Array<string>;
+	endCursor: Array<string>;
+	hasMore?: boolean;
+}
+
+export interface QueryPageRequest {
+	sessionId?: string;
+	database?: string;
+	sql?: string;
+	limit?: number;
+	cursor: Array<string>;
+	backward?: boolean;
+	keyColumns: Array<Column>;
+}
+
+export interface ToolDescriptor {
+	name?: string;
+	description?: string;
+	inputSchema?: Uint8Array;
+	outputSchema?: Uint8Array;
+	requiresConfirm?: boolean;
+}
+
+export interface ToolCall {
+	name?: string;
+	arguments?: Uint8Array;
+	confirmToken?: string;
+}
+
+export interface ToolResult {
+	isError?: boolean;
+	content?: Uint8Array;
+}
+
+export interface Risk {
+	level?: Level;
+	summary?: string;
+	reasons: Array<string>;
+	unboundedScan?: boolean;
+}
+
+export interface ConnectionSpec {
+	id?: string;
+	kind?: DatabaseKind;
+	dsn?: string;
+	displayName?: string;
+	options: Record<string, string>;
+}
+
+export interface SessionHandle {
+	id?: string;
+	connectionId?: string;
+	database?: string;
+	schema?: string;
+}
+
+export interface OpenSessionRequest {
+	connection?: ConnectionSpec;
+	database?: string;
+	schema?: string;
+}
+
+export interface OpenSessionResponse {
+	session?: SessionHandle;
+}
+
+export interface CloseSessionRequest {
+	sessionId?: string;
+}
+
+export interface CloseSessionResponse {
+}
