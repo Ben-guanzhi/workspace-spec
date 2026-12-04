@@ -100,12 +100,12 @@ func defaultRef(value, fallback string) string {
 func parseArgs(args []string) (options, error) {
 	var o options
 	if len(args) == 0 {
-		return o, &releaseError{Code: "usage", Hint: "expected diff, plan, regen, propagate, gate, doctor, tag or report"}
+		return o, &releaseError{Code: "usage", Hint: "expected diff, plan, regen, propagate, gate, doctor, tag, report or train"}
 	}
 	o.root = "."
 	command := args[0]
 	switch command {
-	case "diff", "plan", "regen", "propagate", "gate", "doctor", "tag", "report":
+	case "diff", "plan", "regen", "propagate", "gate", "doctor", "tag", "report", "train":
 	default:
 		return o, &releaseError{Code: "usage", Hint: "unknown command " + command}
 	}
@@ -182,7 +182,7 @@ func parseArgs(args []string) (options, error) {
 		case "dry-run":
 			o.dryRun = true
 		case "help", "h":
-			fmt.Printf("usage: ws-release <%s> [--from REF] [--to REF] [--bump patch|minor|major] [--spec TAG] [--bindings TAG] [--root DIR] [--json] [--out FILE] [--apply]\n", strings.Join([]string{"diff", "plan", "regen", "propagate", "gate", "doctor", "tag", "report"}, "|"))
+			fmt.Printf("usage: ws-release <%s> [--from REF] [--to REF] [--bump patch|minor|major] [--spec TAG] [--bindings TAG] [--root DIR] [--json] [--out FILE] [--apply]\n", strings.Join([]string{"diff", "plan", "regen", "propagate", "gate", "doctor", "tag", "report", "train"}, "|"))
 			os.Exit(0)
 		default:
 			return o, &releaseError{Code: "usage", Hint: "unknown option --" + name}
@@ -238,6 +238,8 @@ func run(o options) (any, error) {
 		return runTag(o)
 	case "report":
 		return runReport(o)
+	case "train":
+		return runTrain(o)
 	}
 	return nil, &releaseError{Code: "usage", Hint: "unsupported command"}
 }

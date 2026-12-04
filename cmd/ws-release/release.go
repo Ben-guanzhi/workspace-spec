@@ -8,7 +8,9 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
+	"time"
 )
 
 var versionRe = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)
@@ -210,19 +212,35 @@ func runPropagate(o options) (any, error) {
 }
 
 type gateResult struct {
-	Checks []map[string]string `json:"checks"`
-	Passed bool                `json:"passed"`
+	Checks      []map[string]string `json:"checks"`
+	Passed      bool                `json:"passed"`
+	DurationMs  int64               `json:"durationMs"`
+	SuccessRate float64             `json:"successRate"`
+	PassedCount int                 `json:"passedCount"`
+	FailedCount int                 `json:"failedCount"`
 }
 
 func runGate(o options) (any, error) {
 	r := gateResult{Checks: []map[string]string{}, Passed: true}
+	start := time.Now()
 	check := func(name string, fn func() error) {
-		if err := fn(); err != nil {
+		checkStart := time.Now()
+		err := fn()
+		elapsed := time.Since(checkStart).Milliseconds()
+		if err != nil {
 			r.Passed = false
-			r.Checks = append(r.Checks, map[string]string{"name": name, "state": "failed", "detail": err.Error()})
+			r.FailedCount++
+			r.Checks = append(r.Checks, map[string]string{
+				"name": name, "state": "failed", "detail": err.Error(),
+				"durationMs": strconv.FormatInt(elapsed, 10),
+			})
 			return
 		}
-		r.Checks = append(r.Checks, map[string]string{"name": name, "state": "passed"})
+		r.PassedCount++
+		r.Checks = append(r.Checks, map[string]string{
+			"name": name, "state": "passed",
+			"durationMs": strconv.FormatInt(elapsed, 10),
+		})
 	}
 	check("worktree-clean", func() error {
 		out, err := git(o.root, "status", "--porcelain")
@@ -250,6 +268,11 @@ func runGate(o options) (any, error) {
 		}
 		return nil
 	})
+	r.DurationMs = time.Since(start).Milliseconds()
+	total := r.PassedCount + r.FailedCount
+	if total > 0 {
+		r.SuccessRate = float64(r.PassedCount) / float64(total)
+	}
 	return r, nil
 }
 
@@ -312,4 +335,102 @@ func runReport(o options) (any, error) {
 		return nil, err
 	}
 	return map[string]any{"diff": d, "note": "read-only report; remote publish and credential setup remain external"}, nil
+}
+
+// ===== release train（v3 #15）=====
+//
+// 按产品线分组协调 tag/push，并输出门禁耗时与成功率统计。
+// 默认 dry-run：train 是编排器，不是「一键发布到生产」——tag/push 是显式动作，
+// 需要人看过 plan 与 gate 报告后再执行。这与 ws-release 一贯的
+// 「read-only by default」原则一致（见 cmd/ws-release/main.go 文件头）。
+
+// trainGroup 是一条产品线的发布分组。
+type trainGroup struct {
+	Name  string   `json:"name"`
+	Repos []string `json:"repos"`
+	Tag   string   `json:"tag,omitempty"`
+	Mode  string   `json:"mode"` // tag | report-only | blocked
+	Note  string   `json:"note,omitempty"`
+}
+
+// trainResult 是一次 train 演练的结构化结果。
+type trainResult struct {
+	DryRun      bool         `json:"dryRun"`
+	Groups      []trainGroup `json:"groups"`
+	Gate        gateResult   `json:"gate"`
+	DurationMs  int64        `json:"durationMs"`
+	GeneratedAt string       `json:"generatedAt"`
+	Summary     trainSummary `json:"summary"`
+}
+
+type trainSummary struct {
+	GroupsTotal     int     `json:"groupsTotal"`
+	GroupsTaggable  int     `json:"groupsTaggable"`
+	GateSuccessRate float64 `json:"gateSuccessRate"`
+	AllGreen        bool    `json:"allGreen"`
+}
+
+// trainGroups 是 v3 的默认产品线分组。
+//
+// 分组依据：共享同一 L0/L2 契约面、需要协调 tag 次序的产品放一组；
+// 独立网格栈（fynequery，v2 #11 裁定）不进 train；tabula 走 CNB 自包含
+// vendored，polydb 的 contracts/spec 按设计人工同步——这两组如实标注。
+func trainGroups() []trainGroup {
+	return []trainGroup{
+		{Name: "kernel-contract", Repos: []string{"workspace-spec", "dbcore"}, Mode: "tag", Note: "L0 契约 + L1 内核，先打 tag"},
+		{Name: "platform", Repos: []string{"bindings", "host-sdk", "mcp-facade", "plugin-runtime"}, Mode: "tag", Note: "L2/L3 平台服务，依赖 kernel-contract"},
+		{Name: "flagship", Repos: []string{"TableProGo", "dbstudio"}, Mode: "tag", Note: "L4 旗舰线，依赖 platform"},
+		{Name: "secondary", Repos: []string{"sqltui-main", "polydb"}, Mode: "tag", Note: "L4 其余产品，polydb contracts/spec 人工同步"},
+		{Name: "tabula", Repos: []string{"sqlgpui/tabula"}, Mode: "report-only", Note: "CNB vendored 自包含，不走 workspace train tag"},
+	}
+}
+
+func runTrain(o options) (any, error) {
+	start := time.Now()
+	root := filepath.Dir(o.root) // workspace 根（workspace-spec 的父目录）
+
+	// 门禁：复用 runGate 的统计（耗时/成功率），train 演练必须先绿。
+	gateAny, err := runGate(o)
+	if err != nil {
+		return nil, err
+	}
+	gate := gateAny.(gateResult)
+
+	r := trainResult{
+		DryRun:      !o.apply,
+		Groups:      trainGroups(),
+		Gate:        gate,
+		GeneratedAt: time.Now().UTC().Format(time.RFC3339),
+	}
+	taggable := 0
+	for i := range r.Groups {
+		g := &r.Groups[i]
+		if g.Mode == "tag" {
+			taggable++
+			if o.spec != "" && g.Name == "kernel-contract" {
+				g.Tag = o.spec
+			}
+			if o.bindings != "" && g.Name == "platform" {
+				g.Tag = o.bindings
+			}
+		}
+		// --apply 时校验每组仓库目录存在且是 git 仓库（不实际 tag/push：
+		// 显式 tag/push 仍由 `ws-release tag --push` 与人工 git push 完成）。
+		if o.apply && g.Mode == "tag" {
+			for _, repo := range g.Repos {
+				dir := filepath.Join(root, repo)
+				if _, err := os.Stat(filepath.Join(dir, ".git")); err != nil {
+					return nil, fmt.Errorf("train group %s: repo %s missing: %w", g.Name, repo, err)
+				}
+			}
+		}
+	}
+	r.DurationMs = time.Since(start).Milliseconds()
+	r.Summary = trainSummary{
+		GroupsTotal:     len(r.Groups),
+		GroupsTaggable:  taggable,
+		GateSuccessRate: gate.SuccessRate,
+		AllGreen:        gate.Passed,
+	}
+	return r, nil
 }
