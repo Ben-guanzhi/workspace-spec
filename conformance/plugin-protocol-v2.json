@@ -1,0 +1,295 @@
+{
+  "note": "插件协议 v2 conformance 用例（PROTOCOL-v2.md §7）。语言中立：Go 与 Rust 的 runner 读同一份文件，必须对每个 case 得出相同的 accept/reject 判定。判据全部来自 PROTOCOL-v2.md 的规则条文，不得由任一端实现回写。",
+  "groups": [
+    {
+      "id": "v1-compat",
+      "description": "v1 插件在 v2 宿主上零改动继续工作（兼容是硬承诺，非尽力而为）",
+      "cases": [
+        {
+          "name": "v1-compat-banner",
+          "rule": "§1.1 Banner version 为插件实现的最高版本；v1 插件报 1 是合法的，宿主不得拒绝",
+          "banner": {"proto": "dbcore-plugin", "version": 1, "kind": "postgres", "name": "pg-plugin"},
+          "expect": "accept"
+        },
+        {
+          "name": "v1-compat-banner-legacy-proto",
+          "rule": "§1.1 fynequery-plugin 作为 legacy 名继续接受",
+          "banner": {"proto": "fynequery-plugin", "version": 1, "kind": "sqlite", "name": "legacy"},
+          "expect": "accept"
+        },
+        {
+          "name": "v1-compat-banner-future-version",
+          "rule": "§1.1 宿主拒绝 version 高于自身支持的插件（启动阶段拒绝）",
+          "banner": {"proto": "dbcore-plugin", "version": 3, "kind": "mysql", "name": "future"},
+          "expect": "reject"
+        },
+        {
+          "name": "v1-compat-negotiate",
+          "rule": "§3 第 4 条：v1 插件（version=1，无 supports）在 v2 宿主上协商结果为 v1 语义",
+          "banner": {"proto": "dbcore-plugin", "version": 1, "kind": "postgres", "name": "pg"},
+          "pong": {"methods": ["ping", "close", "execute"]},
+          "expect_negotiated": 1
+        },
+        {
+          "name": "v1-compat-execute-frames",
+          "rule": "§1.1 v1 execute 一问一答：单帧 done=true，无 chunk",
+          "frames": [
+            {"id": 1, "result": {"columns": [{"name": "v"}], "rows": [[1]]}, "done": true}
+          ],
+          "expect": "accept"
+        }
+      ]
+    },
+    {
+      "id": "v2-negotiation",
+      "description": "能力协商只在双方都声明时启用 v2（§3）",
+      "cases": [
+        {
+          "name": "v2-negotiate-streaming",
+          "rule": "§3 第 4 条：插件 version>=2 且 supports.streaming，宿主也支持 → 协商到 v2",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "postgres", "name": "pg2"},
+          "pong": {"methods": ["ping", "execute", "streamExecute"], "supports": {"streaming": true}},
+          "expect_negotiated": 2
+        },
+        {
+          "name": "v2-negotiate-fallback-plugin-silent",
+          "rule": "§3 第 4 条：插件报 version=2 但未声明 supports.streaming → 回退 v1",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "postgres", "name": "pg2-quiet"},
+          "pong": {"methods": ["ping", "execute"]},
+          "expect_negotiated": 1
+        },
+        {
+          "name": "v2-negotiate-fallback-streaming-false",
+          "rule": "§3 第 4 条：supports.streaming 显式为 false 时不启用",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "postgres", "name": "pg2-off"},
+          "pong": {"methods": ["ping", "execute"], "supports": {"streaming": false}},
+          "expect_negotiated": 1
+        },
+        {
+          "name": "v2-negotiate-fallback-host-v1",
+          "rule": "§3 第 4 条：宿主自身只支持 v1 时，即使插件声明 v2 也按 v1 通信",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "postgres", "name": "pg2"},
+          "pong": {"methods": ["ping", "execute", "streamExecute"], "supports": {"streaming": true}},
+          "host_max_version": 1,
+          "expect_negotiated": 1
+        },
+        {
+          "name": "v2-negotiate-fixed-lifetime",
+          "rule": "§3 第 5 条：协商结果在连接生命周期内固定，不得中途改变",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "postgres", "name": "pg2"},
+          "pong": {"methods": ["ping", "execute", "streamExecute"], "supports": {"streaming": true}},
+          "expect_negotiated": 2,
+          "expect_locked": true
+        }
+      ]
+    },
+    {
+      "id": "v2-chunk",
+      "description": "chunk 帧规则（§1.2）——流式正确性的核心",
+      "cases": [
+        {
+          "name": "v2-chunk-happy",
+          "rule": "§1.2 seq 从 0 单调递增，首帧带 columns，末帧 done=true",
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "id", "type": "INT4"}]}},
+            {"id": 7, "chunk": {"seq": 1, "rows": [[1], [2]]}},
+            {"id": 7, "chunk": {"seq": 2, "rows": [[3]]}, "done": true}
+          ],
+          "expect": "accept"
+        },
+        {
+          "name": "v2-chunk-seq-starts-at-one",
+          "rule": "§1.2 seq 必须从 0 开始；从 1 开始即违规",
+          "frames": [
+            {"id": 7, "chunk": {"seq": 1, "columns": [{"name": "id"}], "rows": []}, "done": true}
+          ],
+          "expect": "reject"
+        },
+        {
+          "name": "v2-chunk-seq-gap",
+          "rule": "§1.2 seq 不得跳号",
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "id"}]}},
+            {"id": 7, "chunk": {"seq": 2, "rows": [[1]]}, "done": true}
+          ],
+          "expect": "reject"
+        },
+        {
+          "name": "v2-chunk-seq-duplicate",
+          "rule": "§1.2 seq 不得重复",
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "id"}]}},
+            {"id": 7, "chunk": {"seq": 0, "rows": [[1]]}, "done": true}
+          ],
+          "expect": "reject"
+        },
+        {
+          "name": "v2-chunk-columns-missing-first",
+          "rule": "§1.2 首个 chunk 必须携带 columns",
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "rows": [[1]]}, "done": true}
+          ],
+          "expect": "reject"
+        },
+        {
+          "name": "v2-chunk-columns-repeated",
+          "rule": "§1.2 后续 chunk 再带 columns 视为违规（列形状一旦固定不得改）",
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "id"}]}},
+            {"id": 7, "chunk": {"seq": 1, "columns": [{"name": "id2"}], "rows": [[1]]}, "done": true}
+          ],
+          "expect": "reject"
+        },
+        {
+          "name": "v2-chunk-done-missing",
+          "rule": "§1.2 未收到 done=true 即断流视为调用失败，不得当空结果集",
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "id"}]}},
+            {"id": 7, "chunk": {"seq": 1, "rows": [[1]]}}
+          ],
+          "stream_ends_without_done": true,
+          "expect": "reject"
+        },
+        {
+          "name": "v2-chunk-done-not-last",
+          "rule": "§1.2 done=true 只能出现在最后一个 chunk 上",
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "id"}]}, "done": true},
+            {"id": 7, "chunk": {"seq": 1, "rows": [[1]]}}
+          ],
+          "expect": "reject"
+        },
+        {
+          "name": "v2-chunk-empty-result",
+          "rule": "§1.2 空结果集仍须发至少一帧（带 columns 与空 rows）并置 done=true",
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "id"}], "rows": []}, "done": true}
+          ],
+          "expect": "accept"
+        },
+        {
+          "name": "v2-chunk-wrong-id",
+          "rule": "§1.2 同一调用的所有 chunk 共用同一 id",
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "id"}]}},
+            {"id": 8, "chunk": {"seq": 1, "rows": [[1]]}, "done": true}
+          ],
+          "expect": "reject"
+        }
+      ]
+    },
+    {
+      "id": "v2-stream-abort",
+      "description": "流式中途出错保留已收行并标记不完整（§2）",
+      "cases": [
+        {
+          "name": "v2-stream-abort-mid",
+          "rule": "§2 错误帧不带 done；宿主保留已收到的行，标记不完整，不重试",
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "id"}]}},
+            {"id": 7, "chunk": {"seq": 1, "rows": [[1], [2]]}},
+            {"id": 7, "error": "connection reset", "code": "ERR_STREAM_ABORTED"}
+          ],
+          "expect": "abort",
+          "expect_rows_kept": 2
+        },
+        {
+          "name": "v2-stream-abort-before-any-row",
+          "rule": "§2 首个 chunk 前即出错：保留 0 行，仍标记不完整（不是空成功）",
+          "frames": [
+            {"id": 7, "error": "boom", "code": "ERR_INTERNAL"}
+          ],
+          "expect": "abort",
+          "expect_rows_kept": 0
+        },
+        {
+          "name": "v2-stream-abort-after-done",
+          "rule": "§1.2 done=true 之后再出现错误帧即违规（该调用已结束）",
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "id"}], "rows": []}, "done": true},
+            {"id": 7, "error": "late", "code": "ERR_INTERNAL"}
+          ],
+          "expect": "reject"
+        }
+      ]
+    },
+    {
+      "id": "v2-binary",
+      "description": "二进制载荷帧（§1.3）",
+      "cases": [
+        {
+          "name": "v2-binary-happy",
+          "rule": "§1.3 声明 binary 后，chunk 中放 $bin 占位符，随后跟二进制帧与原始字节。bin 帧自带独立 seq 编号，不占用 chunk 的 seq 计数器",
+          "supports": {"streaming": true, "binary": true},
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "blob"}]}},
+            {"id": 7, "chunk": {"seq": 1, "rows": [[{"$bin": "$bin:7:1"}]]}},
+            {"id": 7, "bin": {"seq": 2, "ref": "$bin:7:1", "bytes": 4}},
+            {"id": 7, "chunk": {"seq": 2, "rows": []}, "done": true}
+          ],
+          "actual_binary_bytes": 4,
+          "expect": "accept"
+        },
+        {
+          "name": "v2-binary-without-negotiation",
+          "rule": "§1.3 未协商 binary 却发二进制帧即协议违规",
+          "supports": {"streaming": true, "binary": false},
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "blob"}]}},
+            {"id": 7, "bin": {"seq": 1, "ref": "$bin:7:1", "bytes": 4}}
+          ],
+          "expect": "reject"
+        },
+        {
+          "name": "v2-binary-length-mismatch",
+          "rule": "§1.3 bytes 必须与实际字节数一致",
+          "supports": {"streaming": true, "binary": true},
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "blob"}]}},
+            {"id": 7, "bin": {"seq": 1, "ref": "$bin:7:1", "bytes": 8}}
+          ],
+          "actual_binary_bytes": 4,
+          "expect": "reject"
+        },
+        {
+          "name": "v2-binary-fallback-base64",
+          "rule": "§1.3 未声明 binary 时插件必须回退 base64 内联",
+          "supports": {"streaming": true},
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "blob"}]}},
+            {"id": 7, "chunk": {"seq": 1, "rows": [["AAECAw=="]]}, "done": true}
+          ],
+          "expect": "accept"
+        }
+      ]
+    },
+    {
+      "id": "v2-backpressure",
+      "description": "背压提示（§1.4）——建议性，宿主必须有兜底",
+      "cases": [
+        {
+          "name": "v2-backpressure-credit",
+          "rule": "§1.4 flow 帧的 credit 是宿主可再接收的行数配额",
+          "supports": {"streaming": true, "backpressure": true},
+          "flows": [{"id": 7, "credit": 2}],
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "id"}]}},
+            {"id": 7, "chunk": {"seq": 1, "rows": [[1], [2]]}, "done": true}
+          ],
+          "expect": "accept"
+        },
+        {
+          "name": "v2-backpressure-ignored-by-plugin",
+          "rule": "§1.4 插件可以不理会 flow；宿主不得依赖插件遵守（必须有兜底缓冲）",
+          "supports": {"streaming": true},
+          "flows": [{"id": 7, "credit": 1}],
+          "frames": [
+            {"id": 7, "chunk": {"seq": 0, "columns": [{"name": "id"}]}},
+            {"id": 7, "chunk": {"seq": 1, "rows": [[1], [2], [3], [4]]}, "done": true}
+          ],
+          "expect": "accept"
+        }
+      ]
+    }
+  ]
+}
