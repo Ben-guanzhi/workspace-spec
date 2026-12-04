@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ a0121693de085cce2192409da59acf36ef1755a1. DO NOT EDIT.
+// Code generated from workspace-spec @ b89711ac3c7edb3dd05a2ea14cd5875c455511ec. DO NOT EDIT.
 //! Language-neutral contract types shared by every Rust host.
 #![allow(clippy::derivable_impls)]
 use serde::{Deserialize, Serialize};
@@ -67,6 +67,34 @@ pub enum NodeType {
 	NodeTypeIndex = 6,
 	#[serde(rename = "NODE_TYPE_PROCEDURE")]
 	NodeTypeProcedure = 7,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum TablePriority {
+	#[default]
+	#[serde(rename = "TABLE_PRIORITY_UNSPECIFIED")]
+	TablePriorityUnspecified = 0,
+	#[serde(rename = "TABLE_PRIORITY_CORE")]
+	TablePriorityCore = 1,
+	#[serde(rename = "TABLE_PRIORITY_NORMAL")]
+	TablePriorityNormal = 2,
+	#[serde(rename = "TABLE_PRIORITY_AUXILIARY")]
+	TablePriorityAuxiliary = 3,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum TruncationReason {
+	#[default]
+	#[serde(rename = "TRUNCATION_REASON_UNSPECIFIED")]
+	TruncationReasonUnspecified = 0,
+	#[serde(rename = "TRUNCATION_REASON_TABLES")]
+	TruncationReasonTables = 1,
+	#[serde(rename = "TRUNCATION_REASON_COLUMNS")]
+	TruncationReasonColumns = 2,
+	#[serde(rename = "TRUNCATION_REASON_COMMENTS")]
+	TruncationReasonComments = 3,
+	#[serde(rename = "TRUNCATION_REASON_FOREIGN_KEYS")]
+	TruncationReasonForeignKeys = 4,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -220,6 +248,110 @@ pub struct DiffRequest {
 pub struct DiffResponse {
     #[serde(rename = "statements")]
     pub statements: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ColumnSummary {
+    #[serde(rename = "name")]
+    pub name: String,
+    #[serde(rename = "type_name")]
+    pub type_name: String,
+    #[serde(rename = "nullable")]
+    pub nullable: bool,
+    #[serde(rename = "primary_key")]
+    pub primary_key: bool,
+    #[serde(rename = "comment")]
+    pub comment: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ForeignKeySummary {
+    #[serde(rename = "name")]
+    pub name: String,
+    #[serde(rename = "columns")]
+    pub columns: Vec<String>,
+    #[serde(rename = "ref_table")]
+    pub ref_table: String,
+    #[serde(rename = "ref_columns")]
+    pub ref_columns: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TableSummary {
+    #[serde(rename = "name")]
+    pub name: String,
+    #[serde(rename = "schema")]
+    pub schema: String,
+    #[serde(rename = "columns")]
+    pub columns: Vec<ColumnSummary>,
+    #[serde(rename = "foreign_keys")]
+    pub foreign_keys: Vec<ForeignKeySummary>,
+    #[serde(rename = "priority")]
+    pub priority: TablePriority,
+    #[serde(rename = "truncated_columns")]
+    pub truncated_columns: u32,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SampleConstraint {
+    #[serde(rename = "max_rows")]
+    pub max_rows: u32,
+    #[serde(rename = "max_cell_bytes")]
+    pub max_cell_bytes: u32,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ContextRequest {
+    #[serde(rename = "connection_id")]
+    pub connection_id: String,
+    #[serde(rename = "schema")]
+    pub schema: String,
+    #[serde(rename = "tables")]
+    pub tables: Vec<String>,
+    #[serde(rename = "token_budget")]
+    pub token_budget: u32,
+    #[serde(rename = "include_comments")]
+    pub include_comments: bool,
+    #[serde(rename = "sample")]
+    pub sample: SampleConstraint,
+    #[serde(rename = "priority_overrides")]
+    pub priority_overrides: std::collections::HashMap<String, TablePriority>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Truncation {
+    #[serde(rename = "reason")]
+    pub reason: TruncationReason,
+    #[serde(rename = "detail")]
+    pub detail: String,
+    #[serde(rename = "affected")]
+    pub affected: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ContextPack {
+    #[serde(rename = "tables")]
+    pub tables: Vec<TableSummary>,
+    #[serde(rename = "estimated_tokens")]
+    pub estimated_tokens: u32,
+    #[serde(rename = "truncations")]
+    pub truncations: Vec<Truncation>,
+    #[serde(rename = "schema_fingerprint")]
+    pub schema_fingerprint: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BuildContextRequest {
+    #[serde(rename = "request")]
+    pub request: ContextRequest,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BuildContextResponse {
+    #[serde(rename = "pack")]
+    pub pack: ContextPack,
+    #[serde(rename = "error")]
+    pub error: Error,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

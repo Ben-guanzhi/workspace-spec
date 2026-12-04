@@ -1,0 +1,145 @@
+// L0 contract: context pack——把 schema 事实压成「agent 可消费的 token 预算内上下文」。
+//
+// 为什么需要这个契约（v3 张力 3）：agent 做跨库迁移/大结果集分析时，第一件事是
+// 理解目标库的结构。把整库 schema 原样塞进 prompt 会瞬间耗尽预算，而「截断到
+// 前 N 个表」又会让 agent 对结构产生错误认知（它不知道自己看到的是残缺的）。
+//
+// 所以契约的核心不是「怎么取 schema」，而是**预算与裁断的语义**：
+//   - 调用方给出 token 预算；
+//   - 内核按确定性优先级裁断，并**如实报告裁掉了什么**；
+//   - agent 因此知道「我看到的是全部，还是被裁剪过的」。
+//
+// 这条「裁断必须可观测」是契约的硬要求：静默截断会让 agent 自信地给出错误结论，
+// 比不给上下文更糟。
+//
+// 规则 2：本文件是 L0 先行契约；L1 dbcore 的 ContextBuilder 按它实现，
+// L2 mcp-facade 按它暴露。生成产物由 workspace-spec 的 gen 链产出。
+syntax = "proto3";
+
+import "session.proto";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/context;context";
+
+// TablePriority 是裁断时表之间的相对优先级。裁断按「优先级高的先留」进行，
+// 同优先级内按名称排序（保证确定性——同一输入必须产出同一上下文，否则
+// agent 的行为不可复现，评测集也失去意义）。
+enum TablePriority {
+  TABLE_PRIORITY_UNSPECIFIED = 0;
+  TABLE_PRIORITY_CORE = 1;       // 迁移目标/核心业务表
+  TABLE_PRIORITY_NORMAL = 2;     // 缺省
+  TABLE_PRIORITY_AUXILIARY = 3;  // 日志/临时/归档表，最容易被裁
+}
+
+// ColumnSummary 是列的上下文形态。刻意不含默认值/校验约束等长字段：
+// 它们在多数分析场景下无用，却占用可观预算。
+message ColumnSummary {
+  string name = 1;
+  // type_name 是数据库自己的 SQL 类型名（全大写，不含长度/精度），
+  // 与 ResultColumn.type 的口径一致（见 AGENTS.md §7）。
+  string type_name = 2;
+  bool nullable = 3;
+  bool primary_key = 4;
+  // comment 是列注释。空字符串表示无注释，不是「未读取」——未读取时
+  // 整个 column 不应出现在包里。
+  string comment = 5;
+}
+
+// ForeignKeySummary 是外键的上下文形态。只保留「指向谁」这一个事实，
+// 因为跨表关系是 agent 推断业务语义的主要线索。
+message ForeignKeySummary {
+  string name = 1;
+  repeated string columns = 2;
+  string ref_table = 3;
+  repeated string ref_columns = 4;
+}
+
+// TableSummary 是表的上下文形态。
+message TableSummary {
+  string name = 1;
+  // schema 为空表示该引擎无 schema 概念（SQLite）或已归一。
+  string schema = 2;
+  repeated ColumnSummary columns = 3;
+  repeated ForeignKeySummary foreign_keys = 4;
+  TablePriority priority = 5;
+  // truncated_columns 是**因预算被裁掉的列数**。>0 时 agent 必须知道
+  // 这张表的列不完整，否则会对「表里只有这几列」产生错误确信。
+  uint32 truncated_columns = 6;
+}
+
+// SampleConstraint 描述「允许采多少样本行」。采样本身不在此契约内实现，
+// 这里只固定预算与裁断语义，避免各产品自行发明采样规则。
+message SampleConstraint {
+  // max_rows 是允许采样的最大行数；0 表示不允许采样。
+  uint32 max_rows = 1;
+  // max_cell_bytes 是单格内容的最大字节数，超出按 encoding.md §5.1 的
+  // $blob 阈值策略处理（不在本契约重复定义）。
+  uint32 max_cell_bytes = 2;
+}
+
+// ContextRequest 是构造上下文包的输入。
+message ContextRequest {
+  string connection_id = 1;
+  // schema 为空表示「全部 schema」。
+  string schema = 2;
+  // tables 为空表示「该 schema 下全部表」；非空时只包含列出的表。
+  repeated string tables = 3;
+  // token_budget 是本次上下文的 token 上限。必须 > 0；= 0 是非法参数
+  // （不是「无限制」——无限制会让调用方以为有保护而实际没有）。
+  uint32 token_budget = 4;
+  // include_comments 控制是否携带列注释（注释常常是业务语义的主要来源，
+  // 但也是预算大户，所以给调用方开关）。
+  bool include_comments = 5;
+  // sample 是采样约束；未设置表示不采样。
+  SampleConstraint sample = 6;
+  // priority_overrides 允许调用方把特定表提到更高/更低优先级。
+  map<string, TablePriority> priority_overrides = 7;
+}
+
+// TruncationReason 说明「为什么这个包是不完整的」。
+enum TruncationReason {
+  TRUNCATION_REASON_UNSPECIFIED = 0;
+  // 表数超预算：整表被裁（表根本不在 tables 里）。
+  TRUNCATION_REASON_TABLES = 1;
+  // 列数超预算：表在，但列被裁（见 TableSummary.truncated_columns）。
+  TRUNCATION_REASON_COLUMNS = 2;
+  // 注释超预算：注释被清空（column 仍在，comment 为空）。
+  TRUNCATION_REASON_COMMENTS = 3;
+  // 外键超预算：外键列表被裁。
+  TRUNCATION_REASON_FOREIGN_KEYS = 4;
+}
+
+// Truncation 如实记录一处裁断。空列表表示包完整覆盖了请求范围。
+message Truncation {
+  TruncationReason reason = 1;
+  // detail 是人类可读说明（如「裁掉 12 张表：优先级 AUXILIARY」）。
+  // 文案不参与机器判定，仅用于诊断与向用户解释。
+  string detail = 2;
+  // affected 是被影响的对象名（表名/列名），便于 agent 精确定位缺口。
+  repeated string affected = 3;
+}
+
+// ContextPack 是构造结果。
+message ContextPack {
+  repeated TableSummary tables = 1;
+  // estimated_tokens 是内核自己估算的 token 数。它必然 <= token_budget，
+  // 但**不保证**与调用方所用 tokenizer 的计数一致——估算口径在
+  // behavior 文档中固定，各产品不得自行换算后宣称精确。
+  uint32 estimated_tokens = 2;
+  // truncations 非空表示包不完整。这是契约的硬要求：裁断必须可观测。
+  repeated Truncation truncations = 3;
+  // schema_fingerprint 是 schema 结构的稳定摘要（表名/列名/类型的有序哈希）。
+  // agent 可据此判断「两次调用之间结构是否变了」，而不必重读全量上下文。
+  string schema_fingerprint = 4;
+}
+
+// BuildContextRequest / Response 是能力调用面。
+message BuildContextRequest {
+  ContextRequest request = 1;
+}
+
+message BuildContextResponse {
+  ContextPack pack = 1;
+  Error error = 2;
+}

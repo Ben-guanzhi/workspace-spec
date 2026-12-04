@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ a0121693de085cce2192409da59acf36ef1755a1. DO NOT EDIT.
+// Code generated from workspace-spec @ b89711ac3c7edb3dd05a2ea14cd5875c455511ec. DO NOT EDIT.
 package spec
 
 type Capability int32
@@ -38,6 +38,25 @@ const (
 	NODE_TYPE_COLUMN      = 5
 	NODE_TYPE_INDEX       = 6
 	NODE_TYPE_PROCEDURE   = 7
+)
+
+type TablePriority int32
+
+const (
+	TABLE_PRIORITY_UNSPECIFIED = 0
+	TABLE_PRIORITY_CORE        = 1
+	TABLE_PRIORITY_NORMAL      = 2
+	TABLE_PRIORITY_AUXILIARY   = 3
+)
+
+type TruncationReason int32
+
+const (
+	TRUNCATION_REASON_UNSPECIFIED  = 0
+	TRUNCATION_REASON_TABLES       = 1
+	TRUNCATION_REASON_COLUMNS      = 2
+	TRUNCATION_REASON_COMMENTS     = 3
+	TRUNCATION_REASON_FOREIGN_KEYS = 4
 )
 
 type KeyKind int32
@@ -133,6 +152,67 @@ type DiffRequest struct {
 
 type DiffResponse struct {
 	Statements []string `json:"statements"`
+}
+
+type ColumnSummary struct {
+	Name       string `json:"name"`
+	TypeName   string `json:"type_name"`
+	Nullable   bool   `json:"nullable"`
+	PrimaryKey bool   `json:"primary_key"`
+	Comment    string `json:"comment"`
+}
+
+type ForeignKeySummary struct {
+	Name       string   `json:"name"`
+	Columns    []string `json:"columns"`
+	RefTable   string   `json:"ref_table"`
+	RefColumns []string `json:"ref_columns"`
+}
+
+type TableSummary struct {
+	Name             string              `json:"name"`
+	Schema           string              `json:"schema"`
+	Columns          []ColumnSummary     `json:"columns"`
+	ForeignKeys      []ForeignKeySummary `json:"foreign_keys"`
+	Priority         TablePriority       `json:"priority"`
+	TruncatedColumns uint32              `json:"truncated_columns"`
+}
+
+type SampleConstraint struct {
+	MaxRows      uint32 `json:"max_rows"`
+	MaxCellBytes uint32 `json:"max_cell_bytes"`
+}
+
+type ContextRequest struct {
+	ConnectionId      string                   `json:"connection_id"`
+	Schema            string                   `json:"schema"`
+	Tables            []string                 `json:"tables"`
+	TokenBudget       uint32                   `json:"token_budget"`
+	IncludeComments   bool                     `json:"include_comments"`
+	Sample            SampleConstraint         `json:"sample"`
+	PriorityOverrides map[string]TablePriority `json:"priority_overrides"`
+}
+
+type Truncation struct {
+	Reason   TruncationReason `json:"reason"`
+	Detail   string           `json:"detail"`
+	Affected []string         `json:"affected"`
+}
+
+type ContextPack struct {
+	Tables            []TableSummary `json:"tables"`
+	EstimatedTokens   uint32         `json:"estimated_tokens"`
+	Truncations       []Truncation   `json:"truncations"`
+	SchemaFingerprint string         `json:"schema_fingerprint"`
+}
+
+type BuildContextRequest struct {
+	Request ContextRequest `json:"request"`
+}
+
+type BuildContextResponse struct {
+	Pack  ContextPack `json:"pack"`
+	Error Error       `json:"error"`
 }
 
 type Column struct {

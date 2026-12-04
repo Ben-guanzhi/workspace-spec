@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ a0121693de085cce2192409da59acf36ef1755a1. DO NOT EDIT.
+// Code generated from workspace-spec @ b89711ac3c7edb3dd05a2ea14cd5875c455511ec. DO NOT EDIT.
 
 export enum Capability {
 	CapabilityUnspecified = 0,
@@ -31,6 +31,21 @@ export enum NodeType {
 	NodeTypeColumn = 5,
 	NodeTypeIndex = 6,
 	NodeTypeProcedure = 7,
+}
+
+export enum TablePriority {
+	TablePriorityUnspecified = 0,
+	TablePriorityCore = 1,
+	TablePriorityNormal = 2,
+	TablePriorityAuxiliary = 3,
+}
+
+export enum TruncationReason {
+	TruncationReasonUnspecified = 0,
+	TruncationReasonTables = 1,
+	TruncationReasonColumns = 2,
+	TruncationReasonComments = 3,
+	TruncationReasonForeignKeys = 4,
 }
 
 export enum KeyKind {
@@ -120,6 +135,67 @@ export interface DiffRequest {
 
 export interface DiffResponse {
 	statements: Array<string>;
+}
+
+export interface ColumnSummary {
+	name?: string;
+	typeName?: string;
+	nullable?: boolean;
+	primaryKey?: boolean;
+	comment?: string;
+}
+
+export interface ForeignKeySummary {
+	name?: string;
+	columns: Array<string>;
+	refTable?: string;
+	refColumns: Array<string>;
+}
+
+export interface TableSummary {
+	name?: string;
+	schema?: string;
+	columns: Array<ColumnSummary>;
+	foreignKeys: Array<ForeignKeySummary>;
+	priority?: TablePriority;
+	truncatedColumns?: number;
+}
+
+export interface SampleConstraint {
+	maxRows?: number;
+	maxCellBytes?: number;
+}
+
+export interface ContextRequest {
+	connectionId?: string;
+	schema?: string;
+	tables: Array<string>;
+	tokenBudget?: number;
+	includeComments?: boolean;
+	sample?: SampleConstraint;
+	priorityOverrides: Record<string, TablePriority>;
+}
+
+export interface Truncation {
+	reason?: TruncationReason;
+	detail?: string;
+	affected: Array<string>;
+}
+
+export interface ContextPack {
+	tables: Array<TableSummary>;
+	estimatedTokens?: number;
+	truncations: Array<Truncation>;
+	schemaFingerprint?: string;
+}
+
+export interface BuildContextRequest {
+	request?: ContextRequest;
+}
+
+export interface BuildContextResponse {
+	pack?: ContextPack;
+	error?: Error;
 }
 
 export interface Column {

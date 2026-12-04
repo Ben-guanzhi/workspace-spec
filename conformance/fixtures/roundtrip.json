@@ -59,5 +59,88 @@
       "summary": "DELETE 没有 WHERE：整表改写",
       "unboundedScan": false
     }
+  ],
+  "contexts": [
+    {
+      "tables": [
+        {
+          "name": "users",
+          "schema": "public",
+          "priority": "TABLE_PRIORITY_CORE",
+          "columns": [
+            {
+              "name": "id",
+              "type_name": "INT4",
+              "nullable": false,
+              "primary_key": true,
+              "comment": "主键"
+            },
+            {
+              "name": "email",
+              "type_name": "VARCHAR",
+              "nullable": false,
+              "primary_key": false,
+              "comment": "登录邮箱"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "name": "fk_users_org",
+              "columns": [
+                "org_id"
+              ],
+              "ref_table": "orgs",
+              "ref_columns": [
+                "id"
+              ]
+            }
+          ],
+          "truncated_columns": 0
+        }
+      ],
+      "estimated_tokens": 128,
+      "truncations": [],
+      "schema_fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "tables": [
+        {
+          "name": "orders",
+          "schema": "public",
+          "priority": "TABLE_PRIORITY_NORMAL",
+          "columns": [
+            {
+              "name": "id",
+              "type_name": "INT8",
+              "nullable": false,
+              "primary_key": true,
+              "comment": ""
+            }
+          ],
+          "foreign_keys": [],
+          "truncated_columns": 12
+        }
+      ],
+      "estimated_tokens": 64,
+      "truncations": [
+        {
+          "reason": "TRUNCATION_REASON_TABLES",
+          "detail": "裁掉 8 张表：优先级 AUXILIARY",
+          "affected": [
+            "audit_log",
+            "session_trace",
+            "tmp_import_1"
+          ]
+        },
+        {
+          "reason": "TRUNCATION_REASON_COLUMNS",
+          "detail": "orders 裁掉 12 列（预算不足）",
+          "affected": [
+            "orders"
+          ]
+        }
+      ],
+      "schema_fingerprint": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    }
   ]
 }
