@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "job.status input",
+  "description": "Inspect one kernel job's state. Read-only: this never starts, stops or alters a job.",
+  "type": "object",
+  "required": ["sessionId", "jobName"],
+  "properties": {
+    "sessionId": { "type": "string" },
+    "jobName": { "type": "string" },
+    "schema": {
+      "type": "string",
+      "description": "Empty means the connection's default schema."
+    }
+  },
+  "additionalProperties": false
+}

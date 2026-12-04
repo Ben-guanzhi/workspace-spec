@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "db.stats input",
+  "description": "Read aggregated runtime telemetry (per driver / session / query). Read-only. Counters are cumulative since the process started and are NOT reset by this call — an agent that needs a delta must sample twice and subtract.",
+  "type": "object",
+  "required": [],
+  "properties": {
+    "sessionId": {
+      "type": "string",
+      "description": "Empty means all sessions."
+    },
+    "groupBy": {
+      "type": "string",
+      "enum": ["driver", "session", "query"],
+      "default": "driver"
+    }
+  },
+  "additionalProperties": false
+}

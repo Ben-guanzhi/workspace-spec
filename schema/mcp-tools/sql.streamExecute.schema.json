@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sql.streamExecute input",
+  "description": "Execute a read query and stream the rows in chunks instead of materialising the whole page. Requires the session's transport to support streaming (protocol v2 capability negotiation); when it does not, the facade MUST fall back to sql.execute rather than failing.",
+  "type": "object",
+  "required": ["sessionId", "sql"],
+  "properties": {
+    "sessionId": { "type": "string" },
+    "database": { "type": "string" },
+    "sql": { "type": "string" },
+    "chunkRows": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65536,
+      "default": 1024,
+      "description": "Rows per chunk. Larger chunks cut per-chunk overhead but raise peak memory."
+    },
+    "maxRows": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000000,
+      "description": "Hard cap on total rows streamed. Omitted means the connection's row limit applies."
+    }
+  },
+  "additionalProperties": false
+}

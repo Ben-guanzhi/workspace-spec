@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "job.list input",
+  "description": "List kernel jobs (Oracle/DM8 JobReader). Engines without job support return NOT_SUPPORTED rather than an empty list — an empty list would read as 'this database has no jobs', which is a different (and wrong) fact.",
+  "type": "object",
+  "required": ["sessionId"],
+  "properties": {
+    "sessionId": { "type": "string" },
+    "schema": {
+      "type": "string",
+      "description": "Empty means all schemas visible to the connection."
+    },
+    "limit": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 200 }
+  },
+  "additionalProperties": false
+}
