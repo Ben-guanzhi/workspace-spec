@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "db.advice.index input",
+  "type": "object",
+  "required": ["sessionId"],
+  "properties": {
+    "sessionId": { "type": "string" },
+    "database": { "type": "string" },
+    "schema": { "type": "string" },
+    "maxResults": { "type": "integer", "minimum": 1, "default": 10 }
+  },
+  "additionalProperties": false
+}

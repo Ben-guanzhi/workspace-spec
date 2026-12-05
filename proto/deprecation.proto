@@ -1,0 +1,44 @@
+// L0 contract: v6 #1 契约退役流程的元契约（deprecation 生命周期）。
+//
+// 张力（v6 §二 1）：五代积累只有「出生证明」，没有「死亡证明」。本契约给
+// 契约面建立生命周期：active → deprecated（标注）→ sunset（到期）→ retired（移除）。
+//
+// 宪法红线：
+//   - 退役同样 spec 先行：先标注、再警告一周期、下周期才移除；
+//   - 旧契约无标注不受影响（字段全可选，零行为变化）；
+//   - 退役 ≠ 销毁：已移除契约从 git 历史可恢复。
+syntax = "proto3";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/spec;spec";
+
+// 契约生命周期阶段。
+enum RetirementPhase {
+  RETIREMENT_PHASE_UNSPECIFIED = 0;
+  RETIREMENT_PHASE_ACTIVE = 1;      // 正常
+  RETIREMENT_PHASE_DEPRECATED = 2;  // 已标注，仍可用，警告期
+  RETIREMENT_PHASE_SUNSET = 3;      // 到期，应移除；门禁拦截
+  RETIREMENT_PHASE_RETIRED = 4;     // 已移除（历史记录保留）
+}
+
+// DeprecationInfo 是任一契约（proto message / schema / 协议）的退役标注。
+// 该标注挂在契约注册表（schema/deprecations.json），不逐字段侵入旧契约。
+message DeprecationInfo {
+  string contract = 1;              // 契约标识，例：workspace.v1.EmbeddedAbiDescriptor
+  RetirementPhase phase = 2;
+  string deprecated_in = 3;         // 标注版本，例：v6.0
+  string sunset_version = 4;        // 计划移除版本，例：v7.0
+  string successor = 5;             // 替代契约；空 = 无替代（退役即消失）
+  string reason = 6;                // 退役理由（写给人看）
+  string migration = 7;             // 迁移指引
+  // 消费方扫描结果（空 = 未扫描）；退役前必须扫描，防误裁仍被消费的契约。
+  repeated string consumers = 8;
+}
+
+// RetirementReport 是生命周期合规门（Gate 19）的输出形状。
+message RetirementReport {
+  repeated DeprecationInfo entries = 1;
+  bool compliant = 2;               // 是否全部合规（无到期未迁移）
+  repeated string violations = 3;   // 违规说明（到期未迁移 / 标注不规范）
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "db.advice.mask input",
+  "type": "object",
+  "required": ["sql"],
+  "properties": {
+    "sql": {
+      "type": "string",
+      "description": "SQL whose result columns are masked; advice references the masking policy, does not embed it."
+    },
+    "sessionId": { "type": "string" },
+    "profileId": { "type": "string", "description": "semantic profile reference (optional)" },
+    "maxResults": { "type": "integer", "minimum": 1, "default": 5 }
+  },
+  "additionalProperties": false
+}

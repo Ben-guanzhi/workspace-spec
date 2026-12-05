@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "db.advice.query input",
+  "type": "object",
+  "required": ["sql"],
+  "properties": {
+    "sql": {
+      "type": "string",
+      "description": "Statement to be advice-gated; advice never auto-executes it."
+    },
+    "sessionId": { "type": "string" },
+    "profileId": { "type": "string", "description": "semantic profile reference (optional)" },
+    "maxResults": { "type": "integer", "minimum": 1, "default": 5 }
+  },
+  "additionalProperties": false
+}

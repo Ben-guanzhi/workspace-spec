@@ -6,3 +6,6 @@ cmd/ws-release/target/
 
 # Node modules if a consumer installs inside this module.
 node_modules/
+
+# 脚本生成的审计报告（dependency-health / gate-health / purity-audit）：CI 现场重建，不入库。
+reports/

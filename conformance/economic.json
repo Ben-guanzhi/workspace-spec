@@ -1,0 +1,19 @@
+{
+  "groups": [
+    {
+      "name": "license-parse",
+      "cases": [
+        { "id": "spdx-or", "spdx": "Apache-2.0 OR MIT", "expected": "ok" },
+        { "id": "per-seat-limit", "kind": "per-seat", "seatLimit": 5, "expected": "ok" },
+        { "id": "trial-expired", "kind": "trial", "trialEndsAt": "2026-01-01T00:00:00Z", "expected": "expired" }
+      ]
+    },
+    {
+      "name": "metering-roundtrip",
+      "cases": [
+        { "id": "event-minimal", "pluginId": "navop-ai", "version": "1.0.0", "feature": "sqlrisk", "count": 3, "period": "2026-12", "deviceHash": "sha256:abc", "expected": "ok" },
+        { "id": "event-no-query-text", "assertNoFields": ["sql", "query", "params", "text"], "expected": "ok" }
+      ]
+    }
+  ]
+}

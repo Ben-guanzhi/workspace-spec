@@ -61,16 +61,27 @@ func TestWriteTSRoundTripFixture(t *testing.T) {
 		},
 	}
 
+	// 保留既有 contexts：上下文包是独立 fixture（由 context round-trip 用例消费），
+	// writer 只负责刷新 pages/risks。此前版本整体覆盖文件，导致 contexts 丢失——
+	// 每次跑 go test ./... 都会无声抹掉契约数据（v9 提交前修复）。
+	out := filepath.Join("..", "fixtures", "roundtrip.json")
 	fixture := map[string]any{"pages": pages, "risks": risks}
+	if existing, err := os.ReadFile(out); err == nil {
+		var prev map[string]any
+		if json.Unmarshal(existing, &prev) == nil {
+			if ctx, ok := prev["contexts"]; ok {
+				fixture["contexts"] = ctx
+			}
+		}
+	}
 	raw, err := json.MarshalIndent(fixture, "", "  ")
 	if err != nil {
 		t.Fatalf("marshal fixture: %v", err)
 	}
-	out := filepath.Join("..", "fixtures", "roundtrip.json")
 	if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(out, raw, 0o644); err != nil {
+	if err := os.WriteFile(out, append(raw, '\n'), 0o644); err != nil {
 		t.Fatalf("write fixture: %v", err)
 	}
 	t.Logf("wrote %s (%d bytes)", out, len(raw))

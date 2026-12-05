@@ -1,15 +1,20 @@
 {
-  "specCommit": "8acf62be490e60ada1b12d4fdcf3b1419b40629b",
+  "specCommit": "bceff4deeb10d0fd8f2a50ac15849ba2318ad24d",
   "protos": [
+    "proto/advice.proto",
     "proto/attestation.proto",
     "proto/capability.proto",
     "proto/catalog.proto",
     "proto/context.proto",
+    "proto/deprecation.proto",
+    "proto/economic.proto",
+    "proto/embedded.proto",
     "proto/grid.proto",
     "proto/mcp.proto",
     "proto/risk.proto",
+    "proto/semantic.proto",
     "proto/session.proto"
   ],
   "plugin": "protoc-gen-ts",
-  "generatedAt": "2026-12-05T00:38:00.446Z"
+  "generatedAt": "2026-12-05T09:25:58.742Z"
 }

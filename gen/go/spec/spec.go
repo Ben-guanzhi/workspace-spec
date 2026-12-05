@@ -1,5 +1,28 @@
-// Code generated from workspace-spec @ 8acf62be490e60ada1b12d4fdcf3b1419b40629b. DO NOT EDIT.
+// Code generated from workspace-spec @ bceff4deeb10d0fd8f2a50ac15849ba2318ad24d. DO NOT EDIT.
 package spec
+
+type AdviceKind int32
+
+const (
+	ADVICE_KIND_UNSPECIFIED = 0
+	ADVICE_KIND_QUERY       = 1
+	ADVICE_KIND_MASK        = 2
+	ADVICE_KIND_INDEX       = 3
+)
+
+type AdviceIntent int32
+
+const (
+	ADVICE_INTENT_UNSPECIFIED = 0
+	ADVICE_INTENT_SUGGEST     = 1
+)
+
+type ExecutionMode int32
+
+const (
+	ADVICE_EXECUTION_SUGGEST = 0
+	ADVICE_EXECUTION_CONFIRM = 1
+)
 
 type SignatureAlgorithm int32
 
@@ -78,6 +101,85 @@ const (
 	TRUNCATION_REASON_FOREIGN_KEYS = 4
 )
 
+type RetirementPhase int32
+
+const (
+	RETIREMENT_PHASE_UNSPECIFIED = 0
+	RETIREMENT_PHASE_ACTIVE      = 1
+	RETIREMENT_PHASE_DEPRECATED  = 2
+	RETIREMENT_PHASE_SUNSET      = 3
+	RETIREMENT_PHASE_RETIRED     = 4
+)
+
+type LicenseKind int32
+
+const (
+	LICENSE_KIND_UNSPECIFIED = 0
+	LICENSE_KIND_PER_SEAT    = 1
+	LICENSE_KIND_SITE        = 2
+	LICENSE_KIND_OEM         = 3
+	LICENSE_KIND_TRIAL       = 4
+)
+
+type LicenseCheckStage int32
+
+const (
+	LICENSE_CHECK_STAGE_UNSPECIFIED = 0
+	LICENSE_CHECK_STAGE_INSTALL     = 1
+	LICENSE_CHECK_STAGE_RUNTIME     = 2
+	LICENSE_CHECK_STAGE_GRACE       = 3
+)
+
+type SettlementStatus int32
+
+const (
+	SETTLEMENT_STATUS_UNSPECIFIED = 0
+	SETTLEMENT_STATUS_PENDING     = 1
+	SETTLEMENT_STATUS_SETTLED     = 2
+	SETTLEMENT_STATUS_DISPUTED    = 3
+)
+
+type Currency int32
+
+const (
+	CURRENCY_UNSPECIFIED = 0
+	CURRENCY_CNY         = 1
+	CURRENCY_USD         = 2
+	CURRENCY_EUR         = 3
+	CURRENCY_JPY         = 4
+	CURRENCY_GBP         = 5
+)
+
+type DeliveryMode int32
+
+const (
+	DELIVERY_MODE_UNSPECIFIED = 0
+	DELIVERY_MODE_ELECTRONIC  = 1
+	DELIVERY_MODE_PAPER       = 2
+	DELIVERY_MODE_NONE        = 3
+)
+
+type EmbeddedTarget int32
+
+const (
+	EMBEDDED_TARGET_UNSPECIFIED = 0
+	EMBEDDED_TARGET_IN_TREE     = 1
+	EMBEDDED_TARGET_SIDECAR     = 2
+	EMBEDDED_TARGET_CGO         = 3
+	EMBEDDED_TARGET_WASM        = 4
+)
+
+type EmbeddedAbiError int32
+
+const (
+	EMBEDDED_ERR_UNSPECIFIED         = 0
+	EMBEDDED_ERR_ABI_MISMATCH        = 1
+	EMBEDDED_ERR_UNKNOWN_SYMBOL      = 2
+	EMBEDDED_ERR_TOO_LARGE           = 3
+	EMBEDDED_ERR_CAPABILITY_NOT_PURE = 4
+	EMBEDDED_ERR_INTERNAL            = 5
+)
+
 type KeyKind int32
 
 const (
@@ -92,6 +194,16 @@ const (
 	LEVEL_READ        = 0
 	LEVEL_WRITE       = 1
 	LEVEL_DESTRUCTIVE = 2
+)
+
+type SensitivityLevel int32
+
+const (
+	SENSITIVITY_LEVEL_UNSPECIFIED  = 0
+	SENSITIVITY_LEVEL_PUBLIC       = 1
+	SENSITIVITY_LEVEL_INTERNAL     = 2
+	SENSITIVITY_LEVEL_CONFIDENTIAL = 3
+	SENSITIVITY_LEVEL_RESTRICTED   = 4
 )
 
 type DatabaseKind int32
@@ -111,6 +223,73 @@ const (
 	DATABASE_KIND_SQLITE      = 11
 	DATABASE_KIND_ORACLEDSN   = 12
 )
+
+type AdviceEvidence struct {
+	Source string `json:"source"`
+	Field  string `json:"field"`
+	Detail string `json:"detail"`
+}
+
+type Advice struct {
+	AdviceId        string           `json:"advice_id"`
+	Kind            AdviceKind       `json:"kind"`
+	Intent          AdviceIntent     `json:"intent"`
+	Summary         string           `json:"summary"`
+	Rationale       string           `json:"rationale"`
+	Confidence      float64          `json:"confidence"`
+	Evidence        []AdviceEvidence `json:"evidence"`
+	ExpiresAt       string           `json:"expires_at"`
+	MaskingPolicyId string           `json:"masking_policy_id"`
+	SuggestedSql    string           `json:"suggested_sql"`
+	ExecutionMode   ExecutionMode    `json:"execution_mode"`
+}
+
+type AdviceRequest struct {
+	SessionId     string        `json:"session_id"`
+	Kinds         []AdviceKind  `json:"kinds"`
+	Sql           string        `json:"sql"`
+	ProfileId     string        `json:"profile_id"`
+	ExecutionMode ExecutionMode `json:"execution_mode"`
+	MaxResults    int32         `json:"max_results"`
+}
+
+type AdviceResponse struct {
+	Advices    []Advice `json:"advices"`
+	Executable bool     `json:"executable"`
+	Note       string   `json:"note"`
+}
+
+type AdviceSafetyCheck struct {
+	CheckId    string `json:"check_id"`
+	Executable bool   `json:"executable"`
+	AllSuggest bool   `json:"all_suggest"`
+	Compliant  bool   `json:"compliant"`
+}
+
+type ConfirmCredential struct {
+	CredentialId string `json:"credential_id"`
+	IssuedAt     string `json:"issued_at"`
+	ExpireAt     string `json:"expire_at"`
+	Source       string `json:"source"`
+}
+
+type AdviceAudit struct {
+	AdviceId   string `json:"advice_id"`
+	ExecutedAt string `json:"executed_at"`
+	Executor   string `json:"executor"`
+	Executed   bool   `json:"executed"`
+	Result     string `json:"result"`
+	WasConfirm bool   `json:"was_confirm"`
+}
+
+type AdviceExecutionCheck struct {
+	CheckId                     string `json:"check_id"`
+	Executable                  bool   `json:"executable"`
+	AllSuggest                  bool   `json:"all_suggest"`
+	NoBatchAuthorized           bool   `json:"no_batch_authorized"`
+	CredentialOnlyWhenConfirmed bool   `json:"credential_only_when_confirmed"`
+	Compliant                   bool   `json:"compliant"`
+}
 
 type SignatureEnvelope struct {
 	PayloadType    string             `json:"payload_type"`
@@ -267,6 +446,205 @@ type BuildContextResponse struct {
 	Error Error       `json:"error"`
 }
 
+type DeprecationInfo struct {
+	Contract      string          `json:"contract"`
+	Phase         RetirementPhase `json:"phase"`
+	DeprecatedIn  string          `json:"deprecated_in"`
+	SunsetVersion string          `json:"sunset_version"`
+	Successor     string          `json:"successor"`
+	Reason        string          `json:"reason"`
+	Migration     string          `json:"migration"`
+	Consumers     []string        `json:"consumers"`
+}
+
+type RetirementReport struct {
+	Entries    []DeprecationInfo `json:"entries"`
+	Compliant  bool              `json:"compliant"`
+	Violations []string          `json:"violations"`
+}
+
+type LicenseSpec struct {
+	Kind           LicenseKind `json:"kind"`
+	SpdxExpression string      `json:"spdx_expression"`
+	CommercialSku  string      `json:"commercial_sku"`
+	SeatLimit      int64       `json:"seat_limit"`
+	TrialEndsAt    string      `json:"trial_ends_at"`
+}
+
+type LicenseCheckRequest struct {
+	License    LicenseSpec       `json:"license"`
+	Stage      LicenseCheckStage `json:"stage"`
+	DeviceHash string            `json:"device_hash"`
+}
+
+type LicenseCheckResponse struct {
+	Allowed     bool   `json:"allowed"`
+	Reason      string `json:"reason"`
+	GraceEndsAt string `json:"grace_ends_at"`
+}
+
+type MeteringEvent struct {
+	PluginId   string `json:"plugin_id"`
+	Version    string `json:"version"`
+	Feature    string `json:"feature"`
+	Count      uint64 `json:"count"`
+	Period     string `json:"period"`
+	DeviceHash string `json:"device_hash"`
+}
+
+type MeteringBatch struct {
+	Events       []MeteringEvent `json:"events"`
+	BatchId      string          `json:"batch_id"`
+	AggregatedAt string          `json:"aggregated_at"`
+}
+
+type SettlementStatementRequest struct {
+	PluginId string `json:"plugin_id"`
+	Period   string `json:"period"`
+	Cursor   string `json:"cursor"`
+}
+
+type SettlementLine struct {
+	Feature     string `json:"feature"`
+	Units       uint64 `json:"units"`
+	AmountMinor string `json:"amount_minor"`
+	Currency    string `json:"currency"`
+}
+
+type SettlementStatement struct {
+	PluginId    string           `json:"plugin_id"`
+	Period      string           `json:"period"`
+	Lines       []SettlementLine `json:"lines"`
+	TotalMinor  string           `json:"total_minor"`
+	Currency    string           `json:"currency"`
+	ExternalRef string           `json:"external_ref"`
+}
+
+type SettlementRequest struct {
+	PluginId       string `json:"plugin_id"`
+	Period         string `json:"period"`
+	IdempotencyKey string `json:"idempotency_key"`
+}
+
+type SettlementResponse struct {
+	Status      SettlementStatus `json:"status"`
+	ExternalRef string           `json:"external_ref"`
+	SettledAt   string           `json:"settled_at"`
+}
+
+type RegionRoute struct {
+	RegionCode       string       `json:"region_code"`
+	SettlementEntity string       `json:"settlement_entity"`
+	DeliveryMode     DeliveryMode `json:"delivery_mode"`
+}
+
+type TaxProfile struct {
+	RegionCode string  `json:"region_code"`
+	TaxId      string  `json:"tax_id"`
+	TaxRate    float64 `json:"tax_rate"`
+	TaxKind    string  `json:"tax_kind"`
+}
+
+type InvoiceRef struct {
+	InvoiceId   string   `json:"invoice_id"`
+	Currency    Currency `json:"currency"`
+	IssuedAt    string   `json:"issued_at"`
+	DocumentUrl string   `json:"document_url"`
+}
+
+type SettlementRequestV11 struct {
+	Base    SettlementRequest `json:"base"`
+	Route   RegionRoute       `json:"route"`
+	Tax     TaxProfile        `json:"tax"`
+	Invoice InvoiceRef        `json:"invoice"`
+}
+
+type RegionComplianceCheck struct {
+	RegionCode string      `json:"region_code"`
+	Route      RegionRoute `json:"route"`
+	Tax        TaxProfile  `json:"tax"`
+	Consistent bool        `json:"consistent"`
+}
+
+type SettlementStatementRequestV1 struct {
+	PluginId string `json:"plugin_id"`
+	Period   string `json:"period"`
+	Cursor   string `json:"cursor"`
+	Sandbox  bool   `json:"sandbox"`
+}
+
+type SettlementStatementResponseV1 struct {
+	Settlement  SettlementStatementRequestV1 `json:"settlement"`
+	Status      SettlementStatus             `json:"status"`
+	Lines       []SettlementLine             `json:"lines"`
+	TotalMinor  string                       `json:"total_minor"`
+	Currency    string                       `json:"currency"`
+	ExternalRef string                       `json:"external_ref"`
+	Mismatch    string                       `json:"mismatch"`
+}
+
+type SettlementRequestV1 struct {
+	Base           SettlementRequest `json:"base"`
+	Route          RegionRoute       `json:"route"`
+	Tax            TaxProfile        `json:"tax"`
+	Invoice        InvoiceRef        `json:"invoice"`
+	Sandbox        bool              `json:"sandbox"`
+	IdempotencyKey string            `json:"idempotency_key"`
+}
+
+type SettlementRefundRequest struct {
+	Base          SettlementRequest `json:"base"`
+	DisputeReason string            `json:"dispute_reason"`
+	ExternalRef   string            `json:"external_ref"`
+}
+
+type SettlementRefundResponse struct {
+	Status             SettlementStatus `json:"status"`
+	ExternalRef        string           `json:"external_ref"`
+	SettledAt          string           `json:"settled_at"`
+	ResolvedByExternal bool             `json:"resolved_by_external"`
+}
+
+type ReconcileRequest struct {
+	PluginId    string `json:"plugin_id"`
+	Period      string `json:"period"`
+	ExternalRef string `json:"external_ref"`
+	Sandbox     bool   `json:"sandbox"`
+}
+
+type ReconcileResponse struct {
+	Consistent         bool   `json:"consistent"`
+	MismatchedFeatures string `json:"mismatched_features"`
+	Reason             string `json:"reason"`
+}
+
+type EmbeddedAbiHeader struct {
+	AbiVersion         uint32 `json:"abi_version"`
+	MinAbiVersion      uint32 `json:"min_abi_version"`
+	TargetTriple       string `json:"target_triple"`
+	CapabilityRevision string `json:"capability_revision"`
+}
+
+type EmbeddedExport struct {
+	Symbol     string `json:"symbol"`
+	Capability string `json:"capability"`
+	Signature  string `json:"signature"`
+	Pure       bool   `json:"pure"`
+}
+
+type EmbeddedMemoryContract struct {
+	Ownership        string `json:"ownership"`
+	Encoding         string `json:"encoding"`
+	MaxRequestBytes  uint32 `json:"max_request_bytes"`
+	MaxResponseBytes uint32 `json:"max_response_bytes"`
+}
+
+type EmbeddedAbiDescriptor struct {
+	Header  EmbeddedAbiHeader      `json:"header"`
+	Exports []EmbeddedExport       `json:"exports"`
+	Memory  EmbeddedMemoryContract `json:"memory"`
+}
+
 type Column struct {
 	Name         string `json:"name"`
 	Type         string `json:"type"`
@@ -344,6 +722,28 @@ type Risk struct {
 	Summary       string   `json:"summary"`
 	Reasons       []string `json:"reasons"`
 	UnboundedScan bool     `json:"unboundedScan"`
+}
+
+type SemanticColumn struct {
+	Schema          string           `json:"schema"`
+	Table           string           `json:"table"`
+	Column          string           `json:"column"`
+	Sensitivity     SensitivityLevel `json:"sensitivity"`
+	MaskingPolicyId string           `json:"masking_policy_id"`
+}
+
+type SemanticProfile struct {
+	ProfileId string           `json:"profile_id"`
+	Version   int32            `json:"version"`
+	Columns   []SemanticColumn `json:"columns"`
+	Source    string           `json:"source"`
+}
+
+type SemanticMaskingCheck struct {
+	ProfileId       string           `json:"profile_id"`
+	MaskingPolicyId string           `json:"masking_policy_id"`
+	Sensitivity     SensitivityLevel `json:"sensitivity"`
+	Consistent      bool             `json:"consistent"`
 }
 
 type ConnectionSpec struct {

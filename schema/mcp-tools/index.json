@@ -14,7 +14,10 @@
     { "name": "job.list", "description": "List kernel jobs (Oracle/DM8); unsupported engines return NOT_SUPPORTED, not an empty list.", "input": "job.list.schema.json", "requiresConfirm": false },
     { "name": "job.status", "description": "Inspect one kernel job's state (read-only).", "input": "job.status.schema.json", "requiresConfirm": false },
     { "name": "job.result", "description": "Read a job's last run result (read-only).", "input": "job.result.schema.json", "requiresConfirm": false },
-    { "name": "db.stats", "description": "Read aggregated runtime telemetry by driver / session / query.", "input": "db.stats.schema.json", "requiresConfirm": false }
+    { "name": "db.stats", "description": "Read aggregated runtime telemetry by driver / session / query.", "input": "db.stats.schema.json", "requiresConfirm": false },
+    { "name": "db.advice.query", "description": "Produce query/query-advice suggestions from semantic profile + schema metadata + sqlrisk history (never auto-executes).", "input": "db.advice.query.schema.json", "requiresConfirm": false },
+    { "name": "db.advice.mask", "description": "Produce masking suggestions that reference the kernel masking policy (never embeds or self-creates masking rules).", "input": "db.advice.mask.schema.json", "requiresConfirm": false },
+    { "name": "db.advice.index", "description": "Produce index suggestions; advice is always suggest-only, execution requires an explicit sqlrisk gate.", "input": "db.advice.index.schema.json", "requiresConfirm": false }
   ],
   "output": { "type": "object" }
 }

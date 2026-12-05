@@ -1,0 +1,238 @@
+// L0 contract: v5 #2 economic 契约（license / metering / settlement 形状）。
+//
+// 隐私红线（v5 §四 #2 / #6 / 宪法）：
+//   - metering 事件流只含计数与匿名设备哈希，绝不含查询文本；
+//   - settlement 本体在外部服务，工作区只实现契约客户端；
+//   - license 起步仅 per-seat/site/OEM/trial 四类（扩类走 spec PR）。
+syntax = "proto3";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/spec;spec";
+
+enum LicenseKind {
+  LICENSE_KIND_UNSPECIFIED = 0;
+  LICENSE_KIND_PER_SEAT = 1;
+  LICENSE_KIND_SITE = 2;
+  LICENSE_KIND_OEM = 3;
+  LICENSE_KIND_TRIAL = 4;
+}
+
+// SPDX 表达式（开源组件）+ 商业许可枚举（商业组件）二选一。
+message LicenseSpec {
+  LicenseKind kind = 1;
+  string spdx_expression = 2;        // 例：Apache-2.0 OR MIT；商业许可时为空
+  string commercial_sku = 3;         // 商业许可 SKU；SPDX 时为空
+  int64 seat_limit = 4;              // per-seat 有效；0 表示不限
+  string trial_ends_at = 5;          // RFC3339；trial 有效
+}
+
+// 两级校验：安装期 + 运行期 grace。
+enum LicenseCheckStage {
+  LICENSE_CHECK_STAGE_UNSPECIFIED = 0;
+  LICENSE_CHECK_STAGE_INSTALL = 1;
+  LICENSE_CHECK_STAGE_RUNTIME = 2;
+  LICENSE_CHECK_STAGE_GRACE = 3;
+}
+
+message LicenseCheckRequest {
+  LicenseSpec license = 1;
+  LicenseCheckStage stage = 2;
+  string device_hash = 3;            // 单向匿名化（见 MeteringEvent）
+}
+
+message LicenseCheckResponse {
+  bool allowed = 1;
+  string reason = 2;
+  string grace_ends_at = 3;          // grace 期结束时间，空表示无 grace
+}
+
+// metering 事件：本地聚合、opt-in、不含查询文本。
+// 隐私断言：本 message 中没有任何字段可承载 SQL / 查询文本 / 参数值。
+message MeteringEvent {
+  string plugin_id = 1;
+  string version = 2;
+  string feature = 3;
+  uint64 count = 4;
+  string period = 5;                 // 例：2026-12（本地聚合窗口）
+  string device_hash = 6;            // 单向匿名化：哈希输入不得含查询上下文
+}
+
+// 批量上报信封（opt-in；离线聚合、断点续传）。
+message MeteringBatch {
+  repeated MeteringEvent events = 1;
+  string batch_id = 2;
+  string aggregated_at = 3;          // RFC3339
+}
+
+// settlement 契约客户端形状：对账单查询 / 结算请求。
+// 责任边界：税务/发票/争议在外部服务方，工作区仅发起请求与展示对账结果。
+message SettlementStatementRequest {
+  string plugin_id = 1;
+  string period = 2;
+  string cursor = 3;                 // 分页游标
+}
+
+message SettlementLine {
+  string feature = 1;
+  uint64 units = 2;
+  string amount_minor = 3;           // 最小货币单位整数字符串（避免浮点）
+  string currency = 4;               // ISO-4217
+}
+
+message SettlementStatement {
+  string plugin_id = 1;
+  string period = 2;
+  repeated SettlementLine lines = 3;
+  string total_minor = 4;
+  string currency = 5;
+  string external_ref = 6;           // 外部服务对账单号
+}
+
+message SettlementRequest {
+  string plugin_id = 1;
+  string period = 2;
+  string idempotency_key = 3;        // 防重复结算
+}
+
+enum SettlementStatus {
+  SETTLEMENT_STATUS_UNSPECIFIED = 0;
+  SETTLEMENT_STATUS_PENDING = 1;
+  SETTLEMENT_STATUS_SETTLED = 2;
+  SETTLEMENT_STATUS_DISPUTED = 3;
+}
+
+message SettlementResponse {
+  SettlementStatus status = 1;
+  string external_ref = 2;
+  string settled_at = 3;
+}
+
+// ---------------------------------------------------------------------------
+// v6 #3: economic v1.1 region 扩展（张力 5：市场地域墙）。
+//
+// 只备字段，结算本体仍在外部服务；不 bump 插件协议（economic 是独立 schema，
+// 走 spec PR）。真实跨区域结算与合规主体仍在外部（v6 §八）。
+// ---------------------------------------------------------------------------
+
+// 多币种枚举（ISO-4217 常用集；扩展走 spec PR）。
+enum Currency {
+  CURRENCY_UNSPECIFIED = 0;
+  CURRENCY_CNY = 1;
+  CURRENCY_USD = 2;
+  CURRENCY_EUR = 3;
+  CURRENCY_JPY = 4;
+  CURRENCY_GBP = 5;
+}
+
+// 区域路由：结算请求按此路由到对应税务主体。
+message RegionRoute {
+  string region_code = 1;            // ISO-3166-1 alpha-2，例：CN / US / DE
+  string settlement_entity = 2;      // 结算主体 ID（外部服务定义）
+  DeliveryMode delivery_mode = 3;    // 发票交付方式
+}
+
+enum DeliveryMode {
+  DELIVERY_MODE_UNSPECIFIED = 0;
+  DELIVERY_MODE_ELECTRONIC = 1;      // 电子发票
+  DELIVERY_MODE_PAPER = 2;           // 纸质
+  DELIVERY_MODE_NONE = 3;            // 无需发票（部分小额场景）
+}
+
+// 税率与发票引用（展示用；计算与开票在外部服务）。
+message TaxProfile {
+  string region_code = 1;
+  string tax_id = 2;                 // 纳税人识别号（展示/引用，不落密钥）
+  double tax_rate = 3;               // 0..1，例：0.13
+  string tax_kind = 4;               // 例：VAT / GST / sales_tax
+}
+
+// 发票引用形状（只引用，不内嵌发票内容）。
+message InvoiceRef {
+  string invoice_id = 1;
+  Currency currency = 2;
+  string issued_at = 3;              // RFC3339
+  string document_url = 4;           // 外部服务提供的发票地址
+}
+
+// v1.1 结算请求扩展：在 v1.0 SettlementRequest 之上携带区域信息。
+message SettlementRequestV11 {
+  SettlementRequest base = 1;
+  RegionRoute route = 2;
+  TaxProfile tax = 3;
+  InvoiceRef invoice = 4;
+}
+
+// 区域 conformance 用例：验证区域字段完整性。
+message RegionComplianceCheck {
+  string region_code = 1;
+  RegionRoute route = 2;
+  TaxProfile tax = 3;
+  bool consistent = 4;               // conformance 期望值
+}
+
+// ---------------------------------------------------------------------------
+// v7 #3: settlement v1 契约（对账查询 / 结算请求 / 退款争议形状 + 责任边界声明）。
+//
+// 责任边界（契约文档）：税务/发票/争议责任在外部服务方，工作区仅契约客户端，
+// 不做真钱结算（v5 #12 沙箱结论不变，v7 为对接外部服务做准备）。
+// ---------------------------------------------------------------------------
+
+// 对账单查询请求（settlement v1）。
+message SettlementStatementRequestV1 {
+  string plugin_id = 1;
+  string period = 2;
+  string cursor = 3;                 // 分页游标
+  bool sandbox = 4;                  // v7 #8：沙箱演练（生产切真实端点后置 false）
+}
+
+// 对账响应。
+message SettlementStatementResponseV1 {
+  SettlementStatementRequestV1 settlement = 1;
+  SettlementStatus status = 2;
+  repeated SettlementLine lines = 3;
+  string total_minor = 4;
+  string currency = 5;
+  string external_ref = 6;           // 外部服务对账单号
+  string mismatch = 7;               // 对账不一致标记（本地聚合 vs 外部对账单 diff）
+}
+
+// 结算请求（settlement v1）。
+message SettlementRequestV1 {
+  SettlementRequest base = 1;        // v1.0 基础请求（plugin/period/idempotency）
+  RegionRoute route = 2;            // v1.1 region 扩展
+  TaxProfile tax = 3;
+  InvoiceRef invoice = 4;
+  bool sandbox = 5;                  // v7 #8：沙箱/真实切换开关
+  string idempotency_key = 6;        // 防重复结算
+}
+
+// 退款/争议请求（settlement v1，责任边界声明）。
+message SettlementRefundRequest {
+  SettlementRequest base = 1;        // 引用原结算请求（对账到退款）
+  string dispute_reason = 2;         // 争议原因（外部服务判定）
+  string external_ref = 3;           // 外部对账单号
+}
+
+// 退款/争议响应。
+message SettlementRefundResponse {
+  SettlementStatus status = 1;
+  string external_ref = 2;
+  string settled_at = 3;
+  bool resolved_by_external = 4;     // 责任边界：是否由外部服务方裁定
+}
+
+// 对账一致性校验请求（v7 #8）。
+message ReconcileRequest {
+  string plugin_id = 1;
+  string period = 2;
+  string external_ref = 3;           // 外部服务对账单号
+  bool sandbox = 4;
+}
+
+// 对账一致性校验响应（本地聚合 vs 外部对账单 diff 告警）。
+message ReconcileResponse {
+  bool consistent = 1;
+  string mismatched_features = 2;    // 不一致的 feature 列表
+  string reason = 3;                 // 不一致原因（沙箱演练预期可不一致）
+}

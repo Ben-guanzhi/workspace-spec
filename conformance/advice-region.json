@@ -1,0 +1,195 @@
+{
+  "note": "v6 #2 advice 安全边界（Gate 18）与 v6 #3 region 合规的 conformance 用例。",
+  "groups": [
+    {
+      "name": "advice-not-executable",
+      "description": "advice 只建议不执行：executable 必须 false，intent 必须全为 SUGGEST。",
+      "cases": [
+        {
+          "id": "query-advice-suggest-only",
+          "kind": "QUERY",
+          "intent": "SUGGEST",
+          "executable": false,
+          "allSuggest": true,
+          "confidence": 0.82,
+          "evidenceCount": 2,
+          "compliant": true
+        },
+        {
+          "id": "mask-advice-suggest-only",
+          "kind": "MASK",
+          "intent": "SUGGEST",
+          "executable": false,
+          "allSuggest": true,
+          "confidence": 0.91,
+          "evidenceCount": 1,
+          "maskingPolicyId": "mp-ssn",
+          "compliant": true
+        },
+        {
+          "id": "index-advice-suggest-only",
+          "kind": "INDEX",
+          "intent": "SUGGEST",
+          "executable": false,
+          "allSuggest": true,
+          "confidence": 0.75,
+          "evidenceCount": 1,
+          "compliant": true
+        },
+        {
+          "id": "reject-executable-response",
+          "kind": "QUERY",
+          "intent": "SUGGEST",
+          "executable": true,
+          "allSuggest": true,
+          "confidence": 0.9,
+          "evidenceCount": 1,
+          "compliant": false
+        },
+        {
+          "id": "reject-non-suggest-intent",
+          "kind": "QUERY",
+          "intent": "APPLY",
+          "executable": false,
+          "allSuggest": false,
+          "confidence": 0.9,
+          "evidenceCount": 1,
+          "compliant": false
+        },
+        {
+          "id": "reject-low-confidence",
+          "kind": "QUERY",
+          "intent": "SUGGEST",
+          "executable": false,
+          "allSuggest": true,
+          "confidence": 0.2,
+          "evidenceCount": 0,
+          "compliant": false
+        }
+      ]
+    },
+    {
+      "name": "region-compliance",
+      "description": "economic v1.1 region 字段完整性：route/tax/currency 必须齐备且税率合法。",
+      "cases": [
+        {
+          "id": "cn-vat-complete",
+          "regionCode": "CN",
+          "settlementEntity": "entity-cn",
+          "deliveryMode": "ELECTRONIC",
+          "taxKind": "VAT",
+          "taxRate": 0.13,
+          "currency": "CNY",
+          "hasTaxId": true,
+          "compliant": true
+        },
+        {
+          "id": "us-sales-tax-complete",
+          "regionCode": "US",
+          "settlementEntity": "entity-us",
+          "deliveryMode": "ELECTRONIC",
+          "taxKind": "sales_tax",
+          "taxRate": 0.08,
+          "currency": "USD",
+          "hasTaxId": true,
+          "compliant": true
+        },
+        {
+          "id": "de-vat-complete",
+          "regionCode": "DE",
+          "settlementEntity": "entity-eu",
+          "deliveryMode": "ELECTRONIC",
+          "taxKind": "VAT",
+          "taxRate": 0.19,
+          "currency": "EUR",
+          "hasTaxId": true,
+          "compliant": true
+        },
+        {
+          "id": "reject-missing-entity",
+          "regionCode": "CN",
+          "settlementEntity": "",
+          "deliveryMode": "ELECTRONIC",
+          "taxKind": "VAT",
+          "taxRate": 0.13,
+          "currency": "CNY",
+          "hasTaxId": true,
+          "compliant": false
+        },
+        {
+          "id": "reject-out-of-range-tax",
+          "regionCode": "CN",
+          "settlementEntity": "entity-cn",
+          "deliveryMode": "ELECTRONIC",
+          "taxKind": "VAT",
+          "taxRate": 1.5,
+          "currency": "CNY",
+          "hasTaxId": true,
+          "compliant": false
+        },
+        {
+          "id": "no-invoice-region",
+          "regionCode": "SG",
+          "settlementEntity": "entity-sg",
+          "deliveryMode": "NONE",
+          "taxKind": "GST",
+          "taxRate": 0.09,
+          "currency": "USD",
+          "hasTaxId": false,
+          "compliant": true
+        }
+      ]
+    },
+    {
+      "name": "advice-execution-boundary",
+      "description": "v7 #2：advice 受控执行边界——executable 必须 false、无批量预授权、执行必须带一次性 confirm 凭据。",
+      "cases": [
+        {
+          "id": "never-executable-suggestion",
+          "executionMode": "SUGGEST",
+          "executable": false,
+          "allSuggest": true,
+          "noBatchAuthorized": true,
+          "credentialOnlyWhenConfirmed": true,
+          "compliant": true
+        },
+        {
+          "id": "executable-attempt-rejected",
+          "executionMode": "CONFIRM",
+          "executable": true,
+          "allSuggest": true,
+          "noBatchAuthorized": true,
+          "credentialOnlyWhenConfirmed": false,
+          "compliant": false
+        },
+        {
+          "id": "batch-authorization-rejected",
+          "executionMode": "CONFIRM",
+          "executable": false,
+          "allSuggest": true,
+          "noBatchAuthorized": false,
+          "credentialOnlyWhenConfirmed": true,
+          "compliant": false
+        },
+        {
+          "id": "silent-execution-without-credential-rejected",
+          "executionMode": "CONFIRM",
+          "executable": false,
+          "allSuggest": true,
+          "noBatchAuthorized": true,
+          "credentialOnlyWhenConfirmed": false,
+          "compliant": false
+        },
+        {
+          "id": "confirm-with-credential-ok",
+          "executionMode": "CONFIRM",
+          "executable": false,
+          "allSuggest": true,
+          "noBatchAuthorized": true,
+          "credentialOnlyWhenConfirmed": true,
+          "compliant": true
+        }
+      ]
+    }
+  ]
+}

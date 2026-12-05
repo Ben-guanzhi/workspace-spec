@@ -1,0 +1,48 @@
+// L0 contract: v5 #3 semantic profile 契约（最小集双轨裁定的落地形态）。
+//
+// v4 RFC 裁定（ARCHITECTURE-V4-STATUS §设计要点 8）：全量业务名/同义词进 L0
+// 属过度设计，裁不做；本契约按 v5 #3 双轨设计的「收缩轨」落地——
+// 只含敏感性分级 + 脱敏策略引用。产品 persona 保留业务名/UI 私有面。
+//
+// 宪法红线：semantic 分级不得与内核 masking 规则冲突（v5 #3 验收），
+// 本契约只「引用」策略 ID，不自造脱敏规则；复检由 conformance 完成。
+syntax = "proto3";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/spec;spec";
+
+// 敏感性分级：跨产品共享语义（旗舰线 / web 线 / agent 同一列分级一致）。
+enum SensitivityLevel {
+  SENSITIVITY_LEVEL_UNSPECIFIED = 0;
+  SENSITIVITY_LEVEL_PUBLIC = 1;
+  SENSITIVITY_LEVEL_INTERNAL = 2;
+  SENSITIVITY_LEVEL_CONFIDENTIAL = 3;
+  SENSITIVITY_LEVEL_RESTRICTED = 4;
+}
+
+// 列级语义：只含共享面（分级 + 策略引用），不含业务名/同义词。
+message SemanticColumn {
+  string schema = 1;
+  string table = 2;
+  string column = 3;
+  SensitivityLevel sensitivity = 4;
+  string masking_policy_id = 5;      // 引用内核 masking 策略，不内嵌规则
+}
+
+message SemanticProfile {
+  string profile_id = 1;
+  int32 version = 2;
+  repeated SemanticColumn columns = 3;
+  string source = 4;                 // 来源产品（迁移溯源），例：dbstudio.persona
+}
+
+// masking 复检用例：验证 semantic 分级与内核 masking 策略不冲突。
+// 一致性规则：RESTRICTED/CONFIDENTIAL 必须引用非空 masking_policy_id；
+// PUBLIC/INTERNAL 引用为空或策略为 passthrough 均可。
+message SemanticMaskingCheck {
+  string profile_id = 1;
+  string masking_policy_id = 2;
+  SensitivityLevel sensitivity = 3;
+  bool consistent = 4;               // conformance 期望值
+}

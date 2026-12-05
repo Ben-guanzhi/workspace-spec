@@ -1,0 +1,19 @@
+{
+  "specCommit": "<COMMIT>",
+  "protos": [
+    "proto/advice.proto",
+    "proto/attestation.proto",
+    "proto/capability.proto",
+    "proto/catalog.proto",
+    "proto/context.proto",
+    "proto/deprecation.proto",
+    "proto/economic.proto",
+    "proto/embedded.proto",
+    "proto/grid.proto",
+    "proto/mcp.proto",
+    "proto/risk.proto",
+    "proto/semantic.proto",
+    "proto/session.proto"
+  ],
+  "plugin": "protoc-gen-prost"
+}

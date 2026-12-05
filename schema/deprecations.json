@@ -1,0 +1,17 @@
+{
+  "$schema": "./deprecations.schema.json",
+  "note": "契约退役注册表（v6 #1）。每个条目对应一份契约/评估产物的生命周期。\n规则：deprecated → 至少一个周期警告 → sunset 版本到达即由 Gate 19 拦截，\n必须移除或续期（续期需 PR 说明）。退役 ≠ 销毁，历史从 git 可恢复。",
+  "version": "v6.0",
+  "entries": [
+    {
+      "contract": "workspace-spec/docs/wasm-plugin-host-assessment.md#evaluation",
+      "phase": "RETIREMENT_PHASE_RETIRED",
+      "deprecatedIn": "v5.0",
+      "sunsetVersion": "v6.0",
+      "successor": "",
+      "reason": "v5 #9 评估裁定「不做 wasm 插件宿主」；浏览器内需求已由 v5 #4 wasm 内核实满足。按 v6 §一 遗留吸收，本评估线正式归档关闭。",
+      "migration": "需要浏览器内纯计算扩展时，走 wasm 内核能力扩展而非插件宿主；若出现经证实的浏览器插件场景，走 RFC 重开评估。",
+      "consumers": []
+    }
+  ]
+}

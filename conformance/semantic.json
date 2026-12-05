@@ -1,0 +1,15 @@
+{
+  "groups": [
+    {
+      "name": "semantic-masking-consistency",
+      "cases": [
+        { "id": "restricted-with-policy", "sensitivity": "RESTRICTED", "maskingPolicyId": "mask-email", "consistent": true },
+        { "id": "confidential-with-policy", "sensitivity": "CONFIDENTIAL", "maskingPolicyId": "mask-card", "consistent": true },
+        { "id": "restricted-without-policy", "sensitivity": "RESTRICTED", "maskingPolicyId": "", "consistent": false },
+        { "id": "confidential-without-policy", "sensitivity": "CONFIDENTIAL", "maskingPolicyId": "", "consistent": false },
+        { "id": "public-no-policy-ok", "sensitivity": "PUBLIC", "maskingPolicyId": "", "consistent": true },
+        { "id": "internal-passthrough-ok", "sensitivity": "INTERNAL", "maskingPolicyId": "passthrough", "consistent": true }
+      ]
+    }
+  ]
+}

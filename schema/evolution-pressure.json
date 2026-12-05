@@ -1,0 +1,19 @@
+{
+  "$schema": "./evolution-pressure.schema.json",
+  "note": "v8 #2 压力证据 schema：记录公共面演进压力事件（某 API 被绕过 / 某组合隐性耦合 / 某场景契约不够用）。不设计 dbcore 2.0，只建证据管道。每个事件带场景与代价描述，供 v9 凭证据裁定。",
+  "version": "v8.0",
+  "schema": {
+    "pressureEvent": {
+      "event_id": "字符串，唯一标识",
+      "occurred_at": "RFC3339 时间",
+      "layer": "L0/L1/L2/L3/L4/L5/横切，记录压力发生的层级",
+      "capability": "涉及的公共 API 或场景，空 = 非 API 场景（组合/隐性耦合）",
+      "category": "enum: bypass / coupling / insufficient-contract / scenario-gap",
+      "scenario": "触发压力的具体场景描述",
+      "cost": "压力带来的代价描述（时间/维护/风险）",
+      "evidence_ref": "关联证据（telemetry 事件 / 反馈 / ADR）的引用路径，无则为空",
+      "status": "enum: pending / measured / recorded",
+      "first_seen_at": "RFC3339，该事件首次发现时间"
+    }
+  }
+}

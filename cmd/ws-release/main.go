@@ -102,12 +102,12 @@ func defaultRef(value, fallback string) string {
 func parseArgs(args []string) (options, error) {
 	var o options
 	if len(args) == 0 {
-		return o, &releaseError{Code: "usage", Hint: "expected diff, plan, regen, propagate, gate, doctor, tag, report or train"}
+		return o, &releaseError{Code: "usage", Hint: "expected diff, plan, regen, propagate, gate, doctor, tag, report, train or embedded"}
 	}
 	o.root = "."
 	command := args[0]
 	switch command {
-	case "diff", "plan", "regen", "propagate", "gate", "doctor", "tag", "report", "train":
+	case "diff", "plan", "regen", "propagate", "gate", "doctor", "tag", "report", "train", "embedded", "retire":
 	default:
 		return o, &releaseError{Code: "usage", Hint: "unknown command " + command}
 	}
@@ -117,33 +117,33 @@ func parseArgs(args []string) (options, error) {
 		name := strings.TrimLeft(args[i], "-")
 		value := ""
 		hasValue := false
-		if before, after, ok := strings.Cut(args[i], "="); ok {
-			name, value, hasValue = strings.TrimLeft(before, "-"), after, true
-		}
-		nextValue := func() (string, error) {
-			if hasValue {
-				return value, nil
-			}
-			if i+1 >= len(args) {
-				return "", &releaseError{Code: "usage", Hint: "--" + name + " requires a value"}
-			}
-			i++
-			return args[i], nil
-		}
-		switch name {
-		case "from":
-			v, err := nextValue()
-			if err != nil {
-				return o, err
-			}
-			o.from = v
-		case "to":
-			v, err := nextValue()
-			if err != nil {
-				return o, err
-			}
-			o.to = v
-		case "bump":
+        if before, after, ok := strings.Cut(args[i], "="); ok {
+            name, value, hasValue = strings.TrimLeft(before, "-"), after, true
+        }
+        nextValue := func() (string, error) {
+            if hasValue {
+                return value, nil
+            }
+            if i+1 >= len(args) {
+                return "", &releaseError{Code: "usage", Hint: "--" + name + " requires a value"}
+            }
+            i++
+            return args[i], nil
+        }
+        switch name {
+        case "from":
+            v, err := nextValue()
+            if err != nil {
+                return o, err
+            }
+            o.from = v
+        case "to":
+            v, err := nextValue()
+            if err != nil {
+                return o, err
+            }
+            o.to = v
+        case "bump":
 			v, err := nextValue()
 			if err != nil {
 				return o, err
@@ -196,7 +196,7 @@ func parseArgs(args []string) (options, error) {
 		case "dry-run":
 			o.dryRun = true
 		case "help", "h":
-			fmt.Printf("usage: ws-release <%s> [--from REF] [--to REF] [--bump patch|minor|major] [--spec TAG] [--bindings TAG] [--root DIR] [--channel stable|beta|nightly] [--audit-out FILE] [--json] [--out FILE] [--apply]\n", strings.Join([]string{"diff", "plan", "regen", "propagate", "gate", "doctor", "tag", "report", "train"}, "|"))
+			fmt.Printf("usage: ws-release <%s> [--from REF] [--to REF] [--bump patch|minor|major] [--spec TAG] [--bindings TAG] [--root DIR] [--channel stable|beta|nightly] [--audit-out FILE] [--json] [--out FILE] [--apply]\n", strings.Join([]string{"diff", "plan", "regen", "propagate", "gate", "doctor", "tag", "report", "train", "embedded"}, "|"))
 			os.Exit(0)
 		default:
 			return o, &releaseError{Code: "usage", Hint: "unknown option --" + name}
@@ -258,6 +258,10 @@ func run(o options) (any, error) {
 		return runReport(o)
 	case "train":
 		return runTrain(o)
+	case "embedded":
+		return runEmbedded(o)
+	case "retire":
+		return runRetire(o)
 	}
 	return nil, &releaseError{Code: "usage", Hint: "unsupported command"}
 }
@@ -272,6 +276,8 @@ func renderText(command string, value any) string {
 		return renderDoctor(value.(doctorResult))
 	case "gate":
 		return renderGate(value.(gateResult))
+	case "embedded":
+		return renderEmbedded(value.(embeddedReport))
 	default:
 		// The remaining commands produce structured mutation results. JSON is a
 		// clearer default than inventing a second presentation format.

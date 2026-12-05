@@ -9,6 +9,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # v5 #15 依赖健康度：每周一次审计报告（门禁在每次 PR 的 jobs 中亦运行）。
+  schedule:
+    - cron: '13 2 * * 1'   # 每周一 10:13 Asia/Shanghai
 
 permissions:
   contents: read
@@ -69,9 +72,14 @@ jobs:
         working-directory: workspace-spec/conformance/go
         run: go test -count=1 -run TestWriteTSRoundTripFixture ./...
 
-      - name: "Gate 3b — round-trip: kernel JSON vs generated shapes"
+      - name: "Gate 3b — round-trip: kernel JSON vs generated shapes (TS + Rust)"
         working-directory: workspace-spec
-        run: node scripts/roundtrip-ts.mjs conformance/fixtures/roundtrip.json
+        shell: bash
+        run: |
+          # v6 #6 门禁合并：TS round-trip 与 Rust semantic round-trip 是同一
+          # 不变式（内核 JSON vs 生成产物形状）的两种语言验证，合并为一步。
+          node scripts/roundtrip-ts.mjs conformance/fixtures/roundtrip.json
+          (cd gen/rust && cargo test --all-targets)
 
       - name: Gate 4a — TS bindings type-check (strict)
         working-directory: workspace-spec/gen/ts
@@ -81,15 +89,23 @@ jobs:
         working-directory: workspace-spec/conformance/go
         run: go test -count=1 ./...
 
+      # v5 Gate 15：依赖健康度（本地 replace 红线 + 许可冲突 + 供应链观察项）。
+      # 报告在 weekly schedule 上产出，PR 上只跑 check。
+      - name: "Gate 15 — dependency health audit"
+        working-directory: workspace-spec
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            node scripts/dependency-audit.mjs --check --out reports/dependency-health.json
+          else
+            node scripts/dependency-audit.mjs --check
+          fi
+
       - name: Gate 4c — Rust bindings compile (toolchain the dev box lacks)
         working-directory: workspace-spec/gen/rust
         run: |
           cargo check --all-targets
           cargo clippy --all-targets -- -D warnings
-
-      - name: "Gate 4d — Rust semantic round-trip (shared fixture)"
-        working-directory: workspace-spec/gen/rust
-        run: cargo test --all-targets
 
       - name: "Gate 6 — MCP catalog is generated from index.json"
         working-directory: workspace-spec
@@ -100,7 +116,7 @@ jobs:
             const go = fs.readFileSync("gen/go/spec/mcp_tools.go", "utf8");
             const ts = fs.readFileSync("gen/ts/mcp-tools.ts", "utf8");
             const rs = fs.readFileSync("gen/rust/src/mcp_tools.rs", "utf8");
-            if (idx.tools.length !== 9) throw new Error(`expected 9 tools, got ${idx.tools.length}`);
+            if (idx.tools.length !== 17) throw new Error(`expected 17 tools (incl. v6 #8 advice family), got ${idx.tools.length}`);
             for (const t of idx.tools) {
               for (const [lang, body] of [["go", go], ["ts", ts], ["rust", rs]]) {
                 if (!body.includes(JSON.stringify(t.name))) throw new Error(`${t.name} missing from ${lang}`);

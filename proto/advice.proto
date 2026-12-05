@@ -1,0 +1,148 @@
+// L0 contract: v6 #2 advice 建议契约。
+//
+// 张力（v6 §二 3）：语义数据只被用来做风险判断，业务级查询建议 / 脱敏策略
+// 推荐是更高价值的消费，且「只建议不执行」的安全边界从未定义。
+//
+// 宪法红线（钉死在契约层，Gate 18 断言）：
+//   - Advice 只输出建议，**不含任何自动执行语义**；执行仍必须显式经 sqlrisk 门禁；
+//   - advice 的 mask 建议不得自造脱敏规则，只能引用内核 masking 策略 + semantic 分级；
+//   - 每条建议必须带置信度 + 依据字段列表（依据可审计），否则不得输出。
+syntax = "proto3";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/spec;spec";
+
+// 建议类别。
+enum AdviceKind {
+  ADVICE_KIND_UNSPECIFIED = 0;
+  ADVICE_KIND_QUERY = 1;     // 查询建议（改写/补索引/加过滤）
+  ADVICE_KIND_MASK = 2;      // 脱敏建议（引用 masking 策略）
+  ADVICE_KIND_INDEX = 3;     // 索引建议
+}
+
+// 建议动作的「意图」——刻意不含 Execute/Apply 等可执行动词。
+// 契约层从枚举上排除自动执行：任何执行都必须由调用方走 sqlrisk 门禁后自行执行。
+enum AdviceIntent {
+  ADVICE_INTENT_UNSPECIFIED = 0;
+  ADVICE_INTENT_SUGGEST = 1;  // 仅建议（唯一合法意图）
+}
+
+// 依据：建议必须能追溯到具体输入字段，供审计与评测。
+message AdviceEvidence {
+  string source = 1;   // 依据来源，例：semantic.profile / sqlrisk.history / schema.meta
+  string field = 2;    // 具体字段/列，例：schema=crm table=customers column=ssn
+  string detail = 3;   // 人读依据说明
+}
+
+// 单条建议。
+message Advice {
+  string advice_id = 1;
+  AdviceKind kind = 2;
+  AdviceIntent intent = 3;       // 必须为 SUGGEST
+  string summary = 4;            // 一句话建议
+  string rationale = 5;          // 为什么（人读）
+  double confidence = 6;         // 0..1；低于阈值不得输出（Gate 18）
+  repeated AdviceEvidence evidence = 7;
+  string expires_at = 8;         // 有效期（ISO8601）；过期建议不得展示
+  // 引用的脱敏策略（mask 建议必填；引用而非内嵌规则）。
+  string masking_policy_id = 9;
+  // 建议涉及的 SQL 文本（可选，供人查看）。**不是可执行指令**——
+  // 契约只承载文本，执行门禁不读它。
+  string suggested_sql = 10;
+}
+
+// 一次建议请求。
+message AdviceRequest {
+  string session_id = 1;
+  repeated AdviceKind kinds = 2;   // 请求哪些类别；空 = 全部
+  string sql = 3;                   // 待评估语句（可空）
+  string profile_id = 4;            // semantic profile 引用
+  int32 max_results = 5;
+}
+
+// 一次建议响应。
+message AdviceResponse {
+  repeated Advice advices = 1;
+  // 契约级断言字段：响应永不可执行。Gate 18 断言此值为 false。
+  bool executable = 2;
+  string note = 3;
+}
+
+// Gate 18 断言用例：证明 advice 不可执行。
+// executable 必须为 false；intent 必须全为 SUGGEST；否则合规失败。
+message AdviceSafetyCheck {
+  string check_id = 1;
+  bool executable = 2;      // 期望 false
+  bool all_suggest = 3;     // 期望 true
+  bool compliant = 4;       // conformance 期望值
+}
+
+// ---------------------------------------------------------------------------
+// v7 #2: advice v1.1 受控执行语义（增加字段，不破坏 v6 语义；默认 suggestion=只建议）。
+//
+// 张力（v7 §二 4）：Gate 18 证明建议质量持续达标后，用户对高质量建议反复
+// 手动复制执行——确认成本成为摩擦点。本 v1.1 把「永远只建议」升级为
+// 「受控执行」：confirm 显式逐条确认后执行，且永远不静默执行、无批量预授权。
+// ---------------------------------------------------------------------------
+
+// 建议执行模式（v7 #2）。suggestion 是默认（当前行为，零破坏）；
+// confirm = 用户显式逐条确认后执行。
+enum ExecutionMode {
+  ADVICE_EXECUTION_SUGGEST = 0;
+  ADVICE_EXECUTION_CONFIRM = 1;
+}
+
+// 一次性确认凭据（confirm 模式下唯一允许执行的安全凭据；无静默执行）。
+message ConfirmCredential {
+  string credential_id = 1;   // 一次性凭据标识（每次 confirm 生成，单次可执行）
+  string issued_at = 2;       // RFC3339 签发时间
+  string expire_at = 3;       // RFC3339 过期时间
+  string source = 4;          // 确认来源（用户/会话），用于审计
+}
+
+// 审计追踪字段（v7 #2）：记录谁/何时/确认了哪条/执行结果。
+message AdviceAudit {
+  string advice_id = 1;
+  string executed_at = 2;     // RFC3339 执行时间
+  string executor = 3;        // 执行来源（用户/脚本），审计必须可追溯
+  bool executed = 4;          // 是否实际执行
+  string result = 5;          // 执行结果（成功/失败原因）
+  bool was_confirm = 6;       // 是否经 confirm（而非静默）
+}
+
+// 单条建议（v1.1 增加 executionMode 关联，v6 字段不变）。
+message Advice {
+  string advice_id = 1;
+  AdviceKind kind = 2;
+  AdviceIntent intent = 3;
+  string summary = 4;
+  string rationale = 5;
+  double confidence = 6;
+  repeated AdviceEvidence evidence = 7;
+  string expires_at = 8;
+  string masking_policy_id = 9;
+  string suggested_sql = 10;
+  // v7 #2：建议的执行模式（建议层面，执行需显式 confirm 凭据）。
+  ExecutionMode execution_mode = 11;
+}
+
+// 一次建议请求（v1.1 增加 executionMode）。
+message AdviceRequest {
+  string session_id = 1;
+  repeated AdviceKind kinds = 2;
+  string sql = 3;
+  string profile_id = 4;
+  ExecutionMode execution_mode = 5; // v7 #2：suggestion（默认）/confirm
+  int32 max_results = 6;
+}
+
+// Gate 22 断言用例：证明 confirm 语义与不可执行边界（v7 #2）。
+message AdviceExecutionCheck {
+  string check_id = 1;
+  bool executable = 2;            // 期望 false（永远不静默执行）
+  bool all_suggest = 3;           // 期望 true（intent 全为 SUGGEST）
+  bool no_batch_authorized = 4;   // 期望 true（无批量预授权）
+  bool credential_only_when_confirmed = 5; // 期望 true（执行必须带一次性确认凭据）
+  bool compliant = 6;             // conformance 期望值
+}

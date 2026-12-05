@@ -1,10 +1,41 @@
-// Code generated from workspace-spec @ 8acf62be490e60ada1b12d4fdcf3b1419b40629b. DO NOT EDIT.
+// Code generated from workspace-spec @ bceff4deeb10d0fd8f2a50ac15849ba2318ad24d. DO NOT EDIT.
 //! Language-neutral contract types shared by every Rust host.
 #![allow(clippy::derivable_impls)]
 use serde::{Deserialize, Serialize};
 
 mod mcp_tools;
 pub use mcp_tools::mcp_tools;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AdviceKind {
+	#[default]
+	#[serde(rename = "ADVICE_KIND_UNSPECIFIED")]
+	AdviceKindUnspecified = 0,
+	#[serde(rename = "ADVICE_KIND_QUERY")]
+	AdviceKindQuery = 1,
+	#[serde(rename = "ADVICE_KIND_MASK")]
+	AdviceKindMask = 2,
+	#[serde(rename = "ADVICE_KIND_INDEX")]
+	AdviceKindIndex = 3,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AdviceIntent {
+	#[default]
+	#[serde(rename = "ADVICE_INTENT_UNSPECIFIED")]
+	AdviceIntentUnspecified = 0,
+	#[serde(rename = "ADVICE_INTENT_SUGGEST")]
+	AdviceIntentSuggest = 1,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ExecutionMode {
+	#[default]
+	#[serde(rename = "ADVICE_EXECUTION_SUGGEST")]
+	AdviceExecutionSuggest = 0,
+	#[serde(rename = "ADVICE_EXECUTION_CONFIRM")]
+	AdviceExecutionConfirm = 1,
+}
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SignatureAlgorithm {
@@ -126,6 +157,124 @@ pub enum TruncationReason {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RetirementPhase {
+	#[default]
+	#[serde(rename = "RETIREMENT_PHASE_UNSPECIFIED")]
+	RetirementPhaseUnspecified = 0,
+	#[serde(rename = "RETIREMENT_PHASE_ACTIVE")]
+	RetirementPhaseActive = 1,
+	#[serde(rename = "RETIREMENT_PHASE_DEPRECATED")]
+	RetirementPhaseDeprecated = 2,
+	#[serde(rename = "RETIREMENT_PHASE_SUNSET")]
+	RetirementPhaseSunset = 3,
+	#[serde(rename = "RETIREMENT_PHASE_RETIRED")]
+	RetirementPhaseRetired = 4,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LicenseKind {
+	#[default]
+	#[serde(rename = "LICENSE_KIND_UNSPECIFIED")]
+	LicenseKindUnspecified = 0,
+	#[serde(rename = "LICENSE_KIND_PER_SEAT")]
+	LicenseKindPerSeat = 1,
+	#[serde(rename = "LICENSE_KIND_SITE")]
+	LicenseKindSite = 2,
+	#[serde(rename = "LICENSE_KIND_OEM")]
+	LicenseKindOem = 3,
+	#[serde(rename = "LICENSE_KIND_TRIAL")]
+	LicenseKindTrial = 4,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LicenseCheckStage {
+	#[default]
+	#[serde(rename = "LICENSE_CHECK_STAGE_UNSPECIFIED")]
+	LicenseCheckStageUnspecified = 0,
+	#[serde(rename = "LICENSE_CHECK_STAGE_INSTALL")]
+	LicenseCheckStageInstall = 1,
+	#[serde(rename = "LICENSE_CHECK_STAGE_RUNTIME")]
+	LicenseCheckStageRuntime = 2,
+	#[serde(rename = "LICENSE_CHECK_STAGE_GRACE")]
+	LicenseCheckStageGrace = 3,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SettlementStatus {
+	#[default]
+	#[serde(rename = "SETTLEMENT_STATUS_UNSPECIFIED")]
+	SettlementStatusUnspecified = 0,
+	#[serde(rename = "SETTLEMENT_STATUS_PENDING")]
+	SettlementStatusPending = 1,
+	#[serde(rename = "SETTLEMENT_STATUS_SETTLED")]
+	SettlementStatusSettled = 2,
+	#[serde(rename = "SETTLEMENT_STATUS_DISPUTED")]
+	SettlementStatusDisputed = 3,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Currency {
+	#[default]
+	#[serde(rename = "CURRENCY_UNSPECIFIED")]
+	CurrencyUnspecified = 0,
+	#[serde(rename = "CURRENCY_CNY")]
+	CurrencyCny = 1,
+	#[serde(rename = "CURRENCY_USD")]
+	CurrencyUsd = 2,
+	#[serde(rename = "CURRENCY_EUR")]
+	CurrencyEur = 3,
+	#[serde(rename = "CURRENCY_JPY")]
+	CurrencyJpy = 4,
+	#[serde(rename = "CURRENCY_GBP")]
+	CurrencyGbp = 5,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum DeliveryMode {
+	#[default]
+	#[serde(rename = "DELIVERY_MODE_UNSPECIFIED")]
+	DeliveryModeUnspecified = 0,
+	#[serde(rename = "DELIVERY_MODE_ELECTRONIC")]
+	DeliveryModeElectronic = 1,
+	#[serde(rename = "DELIVERY_MODE_PAPER")]
+	DeliveryModePaper = 2,
+	#[serde(rename = "DELIVERY_MODE_NONE")]
+	DeliveryModeNone = 3,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EmbeddedTarget {
+	#[default]
+	#[serde(rename = "EMBEDDED_TARGET_UNSPECIFIED")]
+	EmbeddedTargetUnspecified = 0,
+	#[serde(rename = "EMBEDDED_TARGET_IN_TREE")]
+	EmbeddedTargetInTree = 1,
+	#[serde(rename = "EMBEDDED_TARGET_SIDECAR")]
+	EmbeddedTargetSidecar = 2,
+	#[serde(rename = "EMBEDDED_TARGET_CGO")]
+	EmbeddedTargetCgo = 3,
+	#[serde(rename = "EMBEDDED_TARGET_WASM")]
+	EmbeddedTargetWasm = 4,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EmbeddedAbiError {
+	#[default]
+	#[serde(rename = "EMBEDDED_ERR_UNSPECIFIED")]
+	EmbeddedErrUnspecified = 0,
+	#[serde(rename = "EMBEDDED_ERR_ABI_MISMATCH")]
+	EmbeddedErrAbiMismatch = 1,
+	#[serde(rename = "EMBEDDED_ERR_UNKNOWN_SYMBOL")]
+	EmbeddedErrUnknownSymbol = 2,
+	#[serde(rename = "EMBEDDED_ERR_TOO_LARGE")]
+	EmbeddedErrTooLarge = 3,
+	#[serde(rename = "EMBEDDED_ERR_CAPABILITY_NOT_PURE")]
+	EmbeddedErrCapabilityNotPure = 4,
+	#[serde(rename = "EMBEDDED_ERR_INTERNAL")]
+	EmbeddedErrInternal = 5,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum KeyKind {
 	#[default]
 	#[serde(rename = "KEY_KIND_NOT_SEEKABLE")]
@@ -145,6 +294,21 @@ pub enum Level {
 	LevelWrite = 1,
 	#[serde(rename = "LEVEL_DESTRUCTIVE")]
 	LevelDestructive = 2,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SensitivityLevel {
+	#[default]
+	#[serde(rename = "SENSITIVITY_LEVEL_UNSPECIFIED")]
+	SensitivityLevelUnspecified = 0,
+	#[serde(rename = "SENSITIVITY_LEVEL_PUBLIC")]
+	SensitivityLevelPublic = 1,
+	#[serde(rename = "SENSITIVITY_LEVEL_INTERNAL")]
+	SensitivityLevelInternal = 2,
+	#[serde(rename = "SENSITIVITY_LEVEL_CONFIDENTIAL")]
+	SensitivityLevelConfidential = 3,
+	#[serde(rename = "SENSITIVITY_LEVEL_RESTRICTED")]
+	SensitivityLevelRestricted = 4,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -176,6 +340,124 @@ pub enum DatabaseKind {
 	DatabaseKindSqlite = 11,
 	#[serde(rename = "DATABASE_KIND_ORACLEDSN")]
 	DatabaseKindOracledsn = 12,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AdviceEvidence {
+    #[serde(rename = "source")]
+    pub source: String,
+    #[serde(rename = "field")]
+    pub field: String,
+    #[serde(rename = "detail")]
+    pub detail: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Advice {
+    #[serde(rename = "advice_id")]
+    pub advice_id: String,
+    #[serde(rename = "kind")]
+    pub kind: AdviceKind,
+    #[serde(rename = "intent")]
+    pub intent: AdviceIntent,
+    #[serde(rename = "summary")]
+    pub summary: String,
+    #[serde(rename = "rationale")]
+    pub rationale: String,
+    #[serde(rename = "confidence")]
+    pub confidence: f64,
+    #[serde(rename = "evidence")]
+    pub evidence: Vec<AdviceEvidence>,
+    #[serde(rename = "expires_at")]
+    pub expires_at: String,
+    #[serde(rename = "masking_policy_id")]
+    pub masking_policy_id: String,
+    #[serde(rename = "suggested_sql")]
+    pub suggested_sql: String,
+    #[serde(rename = "execution_mode")]
+    pub execution_mode: ExecutionMode,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AdviceRequest {
+    #[serde(rename = "session_id")]
+    pub session_id: String,
+    #[serde(rename = "kinds")]
+    pub kinds: Vec<AdviceKind>,
+    #[serde(rename = "sql")]
+    pub sql: String,
+    #[serde(rename = "profile_id")]
+    pub profile_id: String,
+    #[serde(rename = "execution_mode")]
+    pub execution_mode: ExecutionMode,
+    #[serde(rename = "max_results")]
+    pub max_results: i32,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AdviceResponse {
+    #[serde(rename = "advices")]
+    pub advices: Vec<Advice>,
+    #[serde(rename = "executable")]
+    pub executable: bool,
+    #[serde(rename = "note")]
+    pub note: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AdviceSafetyCheck {
+    #[serde(rename = "check_id")]
+    pub check_id: String,
+    #[serde(rename = "executable")]
+    pub executable: bool,
+    #[serde(rename = "all_suggest")]
+    pub all_suggest: bool,
+    #[serde(rename = "compliant")]
+    pub compliant: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ConfirmCredential {
+    #[serde(rename = "credential_id")]
+    pub credential_id: String,
+    #[serde(rename = "issued_at")]
+    pub issued_at: String,
+    #[serde(rename = "expire_at")]
+    pub expire_at: String,
+    #[serde(rename = "source")]
+    pub source: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AdviceAudit {
+    #[serde(rename = "advice_id")]
+    pub advice_id: String,
+    #[serde(rename = "executed_at")]
+    pub executed_at: String,
+    #[serde(rename = "executor")]
+    pub executor: String,
+    #[serde(rename = "executed")]
+    pub executed: bool,
+    #[serde(rename = "result")]
+    pub result: String,
+    #[serde(rename = "was_confirm")]
+    pub was_confirm: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AdviceExecutionCheck {
+    #[serde(rename = "check_id")]
+    pub check_id: String,
+    #[serde(rename = "executable")]
+    pub executable: bool,
+    #[serde(rename = "all_suggest")]
+    pub all_suggest: bool,
+    #[serde(rename = "no_batch_authorized")]
+    pub no_batch_authorized: bool,
+    #[serde(rename = "credential_only_when_confirmed")]
+    pub credential_only_when_confirmed: bool,
+    #[serde(rename = "compliant")]
+    pub compliant: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -441,6 +723,348 @@ pub struct BuildContextResponse {
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeprecationInfo {
+    #[serde(rename = "contract")]
+    pub contract: String,
+    #[serde(rename = "phase")]
+    pub phase: RetirementPhase,
+    #[serde(rename = "deprecated_in")]
+    pub deprecated_in: String,
+    #[serde(rename = "sunset_version")]
+    pub sunset_version: String,
+    #[serde(rename = "successor")]
+    pub successor: String,
+    #[serde(rename = "reason")]
+    pub reason: String,
+    #[serde(rename = "migration")]
+    pub migration: String,
+    #[serde(rename = "consumers")]
+    pub consumers: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RetirementReport {
+    #[serde(rename = "entries")]
+    pub entries: Vec<DeprecationInfo>,
+    #[serde(rename = "compliant")]
+    pub compliant: bool,
+    #[serde(rename = "violations")]
+    pub violations: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct LicenseSpec {
+    #[serde(rename = "kind")]
+    pub kind: LicenseKind,
+    #[serde(rename = "spdx_expression")]
+    pub spdx_expression: String,
+    #[serde(rename = "commercial_sku")]
+    pub commercial_sku: String,
+    #[serde(rename = "seat_limit")]
+    pub seat_limit: String,
+    #[serde(rename = "trial_ends_at")]
+    pub trial_ends_at: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct LicenseCheckRequest {
+    #[serde(rename = "license")]
+    pub license: LicenseSpec,
+    #[serde(rename = "stage")]
+    pub stage: LicenseCheckStage,
+    #[serde(rename = "device_hash")]
+    pub device_hash: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct LicenseCheckResponse {
+    #[serde(rename = "allowed")]
+    pub allowed: bool,
+    #[serde(rename = "reason")]
+    pub reason: String,
+    #[serde(rename = "grace_ends_at")]
+    pub grace_ends_at: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MeteringEvent {
+    #[serde(rename = "plugin_id")]
+    pub plugin_id: String,
+    #[serde(rename = "version")]
+    pub version: String,
+    #[serde(rename = "feature")]
+    pub feature: String,
+    #[serde(rename = "count")]
+    pub count: String,
+    #[serde(rename = "period")]
+    pub period: String,
+    #[serde(rename = "device_hash")]
+    pub device_hash: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MeteringBatch {
+    #[serde(rename = "events")]
+    pub events: Vec<MeteringEvent>,
+    #[serde(rename = "batch_id")]
+    pub batch_id: String,
+    #[serde(rename = "aggregated_at")]
+    pub aggregated_at: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SettlementStatementRequest {
+    #[serde(rename = "plugin_id")]
+    pub plugin_id: String,
+    #[serde(rename = "period")]
+    pub period: String,
+    #[serde(rename = "cursor")]
+    pub cursor: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SettlementLine {
+    #[serde(rename = "feature")]
+    pub feature: String,
+    #[serde(rename = "units")]
+    pub units: String,
+    #[serde(rename = "amount_minor")]
+    pub amount_minor: String,
+    #[serde(rename = "currency")]
+    pub currency: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SettlementStatement {
+    #[serde(rename = "plugin_id")]
+    pub plugin_id: String,
+    #[serde(rename = "period")]
+    pub period: String,
+    #[serde(rename = "lines")]
+    pub lines: Vec<SettlementLine>,
+    #[serde(rename = "total_minor")]
+    pub total_minor: String,
+    #[serde(rename = "currency")]
+    pub currency: String,
+    #[serde(rename = "external_ref")]
+    pub external_ref: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SettlementRequest {
+    #[serde(rename = "plugin_id")]
+    pub plugin_id: String,
+    #[serde(rename = "period")]
+    pub period: String,
+    #[serde(rename = "idempotency_key")]
+    pub idempotency_key: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SettlementResponse {
+    #[serde(rename = "status")]
+    pub status: SettlementStatus,
+    #[serde(rename = "external_ref")]
+    pub external_ref: String,
+    #[serde(rename = "settled_at")]
+    pub settled_at: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RegionRoute {
+    #[serde(rename = "region_code")]
+    pub region_code: String,
+    #[serde(rename = "settlement_entity")]
+    pub settlement_entity: String,
+    #[serde(rename = "delivery_mode")]
+    pub delivery_mode: DeliveryMode,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TaxProfile {
+    #[serde(rename = "region_code")]
+    pub region_code: String,
+    #[serde(rename = "tax_id")]
+    pub tax_id: String,
+    #[serde(rename = "tax_rate")]
+    pub tax_rate: f64,
+    #[serde(rename = "tax_kind")]
+    pub tax_kind: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceRef {
+    #[serde(rename = "invoice_id")]
+    pub invoice_id: String,
+    #[serde(rename = "currency")]
+    pub currency: Currency,
+    #[serde(rename = "issued_at")]
+    pub issued_at: String,
+    #[serde(rename = "document_url")]
+    pub document_url: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SettlementRequestV11 {
+    #[serde(rename = "base")]
+    pub base: SettlementRequest,
+    #[serde(rename = "route")]
+    pub route: RegionRoute,
+    #[serde(rename = "tax")]
+    pub tax: TaxProfile,
+    #[serde(rename = "invoice")]
+    pub invoice: InvoiceRef,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RegionComplianceCheck {
+    #[serde(rename = "region_code")]
+    pub region_code: String,
+    #[serde(rename = "route")]
+    pub route: RegionRoute,
+    #[serde(rename = "tax")]
+    pub tax: TaxProfile,
+    #[serde(rename = "consistent")]
+    pub consistent: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SettlementStatementRequestV1 {
+    #[serde(rename = "plugin_id")]
+    pub plugin_id: String,
+    #[serde(rename = "period")]
+    pub period: String,
+    #[serde(rename = "cursor")]
+    pub cursor: String,
+    #[serde(rename = "sandbox")]
+    pub sandbox: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SettlementStatementResponseV1 {
+    #[serde(rename = "settlement")]
+    pub settlement: SettlementStatementRequestV1,
+    #[serde(rename = "status")]
+    pub status: SettlementStatus,
+    #[serde(rename = "lines")]
+    pub lines: Vec<SettlementLine>,
+    #[serde(rename = "total_minor")]
+    pub total_minor: String,
+    #[serde(rename = "currency")]
+    pub currency: String,
+    #[serde(rename = "external_ref")]
+    pub external_ref: String,
+    #[serde(rename = "mismatch")]
+    pub mismatch: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SettlementRequestV1 {
+    #[serde(rename = "base")]
+    pub base: SettlementRequest,
+    #[serde(rename = "route")]
+    pub route: RegionRoute,
+    #[serde(rename = "tax")]
+    pub tax: TaxProfile,
+    #[serde(rename = "invoice")]
+    pub invoice: InvoiceRef,
+    #[serde(rename = "sandbox")]
+    pub sandbox: bool,
+    #[serde(rename = "idempotency_key")]
+    pub idempotency_key: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SettlementRefundRequest {
+    #[serde(rename = "base")]
+    pub base: SettlementRequest,
+    #[serde(rename = "dispute_reason")]
+    pub dispute_reason: String,
+    #[serde(rename = "external_ref")]
+    pub external_ref: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SettlementRefundResponse {
+    #[serde(rename = "status")]
+    pub status: SettlementStatus,
+    #[serde(rename = "external_ref")]
+    pub external_ref: String,
+    #[serde(rename = "settled_at")]
+    pub settled_at: String,
+    #[serde(rename = "resolved_by_external")]
+    pub resolved_by_external: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ReconcileRequest {
+    #[serde(rename = "plugin_id")]
+    pub plugin_id: String,
+    #[serde(rename = "period")]
+    pub period: String,
+    #[serde(rename = "external_ref")]
+    pub external_ref: String,
+    #[serde(rename = "sandbox")]
+    pub sandbox: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ReconcileResponse {
+    #[serde(rename = "consistent")]
+    pub consistent: bool,
+    #[serde(rename = "mismatched_features")]
+    pub mismatched_features: String,
+    #[serde(rename = "reason")]
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EmbeddedAbiHeader {
+    #[serde(rename = "abi_version")]
+    pub abi_version: u32,
+    #[serde(rename = "min_abi_version")]
+    pub min_abi_version: u32,
+    #[serde(rename = "target_triple")]
+    pub target_triple: String,
+    #[serde(rename = "capability_revision")]
+    pub capability_revision: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EmbeddedExport {
+    #[serde(rename = "symbol")]
+    pub symbol: String,
+    #[serde(rename = "capability")]
+    pub capability: String,
+    #[serde(rename = "signature")]
+    pub signature: String,
+    #[serde(rename = "pure")]
+    pub pure: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EmbeddedMemoryContract {
+    #[serde(rename = "ownership")]
+    pub ownership: String,
+    #[serde(rename = "encoding")]
+    pub encoding: String,
+    #[serde(rename = "max_request_bytes")]
+    pub max_request_bytes: u32,
+    #[serde(rename = "max_response_bytes")]
+    pub max_response_bytes: u32,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EmbeddedAbiDescriptor {
+    #[serde(rename = "header")]
+    pub header: EmbeddedAbiHeader,
+    #[serde(rename = "exports")]
+    pub exports: Vec<EmbeddedExport>,
+    #[serde(rename = "memory")]
+    pub memory: EmbeddedMemoryContract,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Column {
     #[serde(rename = "name")]
     pub name: String,
@@ -583,6 +1207,44 @@ pub struct Risk {
     pub reasons: Vec<String>,
     #[serde(rename = "unboundedScan")]
     pub unbounded_scan: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SemanticColumn {
+    #[serde(rename = "schema")]
+    pub schema: String,
+    #[serde(rename = "table")]
+    pub table: String,
+    #[serde(rename = "column")]
+    pub column: String,
+    #[serde(rename = "sensitivity")]
+    pub sensitivity: SensitivityLevel,
+    #[serde(rename = "masking_policy_id")]
+    pub masking_policy_id: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SemanticProfile {
+    #[serde(rename = "profile_id")]
+    pub profile_id: String,
+    #[serde(rename = "version")]
+    pub version: i32,
+    #[serde(rename = "columns")]
+    pub columns: Vec<SemanticColumn>,
+    #[serde(rename = "source")]
+    pub source: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SemanticMaskingCheck {
+    #[serde(rename = "profile_id")]
+    pub profile_id: String,
+    #[serde(rename = "masking_policy_id")]
+    pub masking_policy_id: String,
+    #[serde(rename = "sensitivity")]
+    pub sensitivity: SensitivityLevel,
+    #[serde(rename = "consistent")]
+    pub consistent: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

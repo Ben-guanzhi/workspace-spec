@@ -8,6 +8,18 @@
     "check": "node scripts/check-conformance.mjs",
     "sync": "node scripts/check-spec-sync.mjs",
     "roundtrip": "node scripts/roundtrip-ts.mjs conformance/fixtures/roundtrip.json",
-    "verify": "npm run gen && npm run sync && npm run roundtrip && node scripts/check-conformance.mjs"
+    "dep-audit": "node scripts/dependency-audit.mjs --check",
+    "dep-audit:report": "node scripts/dependency-audit.mjs --check --out reports/dependency-health.json",
+    "lifecycle": "node scripts/check-contract-lifecycle.mjs",
+    "lifecycle:scan": "node scripts/check-contract-lifecycle.mjs --scan",
+    "test:lifecycle": "node scripts/test-lifecycle-gate.mjs",
+    "gate-audit": "node scripts/gate-orchestration.mjs",
+    "gate-audit:report": "node scripts/gate-orchestration.mjs --out reports/gate-health.json",
+    "purity": "node scripts/purity-audit.mjs --check",
+    "governance": "node scripts/check-governance.mjs",
+    "truth-doc": "node scripts/generate-truth-doc.mjs",
+    "truth-doc:check": "node scripts/generate-truth-doc.mjs --check",
+    "evolution-criteria": "node scripts/check-evolution-criteria.mjs",
+    "verify": "npm run gen && npm run sync && npm run roundtrip && node scripts/check-conformance.mjs && npm run dep-audit && npm run lifecycle && npm run test:lifecycle && npm run gate-audit && npm run purity && npm run governance && node scripts/generate-truth-doc.mjs --check && node scripts/check-evolution-criteria.mjs"
   }
 }

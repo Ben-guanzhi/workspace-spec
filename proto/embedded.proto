@@ -1,0 +1,65 @@
+// L0 contract: v5 #1 embedded ABI contract.
+// dbcore 纯能力面（sqlformat/sqlrisk/masking/datagen/schemadiff/fuzzy/keyset）
+// 的「被链接」形态导出面定义：cgo（c-shared/c-archive）与 wasm32（GOOS=js）。
+//
+// 宪法红线：
+//   - 本契约只定义 ABI 握手/内存约定/函数签名清单，不改变内核能力面本身；
+//   - 驱动 IO 面不进 ABI（wasm 仅覆盖纯计算能力）；
+//   - 内核「被链接」而非「知道被链接」——内核代码零改动，只加构建面。
+syntax = "proto3";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/spec;spec";
+
+// 交付形态：与 v4 sidecar、树内共同构成成本光谱。
+enum EmbeddedTarget {
+  EMBEDDED_TARGET_UNSPECIFIED = 0;
+  EMBEDDED_TARGET_IN_TREE = 1;       // 树内进程内调用（基线）
+  EMBEDDED_TARGET_SIDECAR = 2;       // v4 进程外能力出口
+  EMBEDDED_TARGET_CGO = 3;           // 同进程链接库（c-shared/c-archive）
+  EMBEDDED_TARGET_WASM = 4;          // 浏览器内 wasm32（GOOS=js）
+}
+
+// ABI 版本握手：宿主与库必须就主版本一致，否则拒绝链接。
+// 版本协商失败返回 EMBEDDED_ERR_ABI_MISMATCH，不静默降级。
+message EmbeddedAbiHeader {
+  uint32 abi_version = 1;            // 主版本号，破坏性变更才 +1
+  uint32 min_abi_version = 2;        // 库可接受的最小主版本
+  string target_triple = 3;          // 例：x86_64-linux-gnu / wasm32-unknown-unknown
+  string capability_revision = 4;    // 能力面 conformance fixture 内容 digest
+}
+
+// 导出函数清单：每项含 ABI 签名字符串与所属能力。
+// 签名字符串是契约的一部分；三形态行为对拍 rig（v5 #5）按此清单逐项核对。
+message EmbeddedExport {
+  string symbol = 1;                 // C/wasm 导出符号名，例：dbcore_sqlrisk_check
+  string capability = 2;             // sqlformat/sqlrisk/masking/datagen/schemadiff/fuzzy/keyset
+  string signature = 3;              // 规范化签名，例：(ptr,len)->ptr（详见 embedded-abi.md）
+  bool pure = 4;                     // true=纯计算无 IO（可进 wasm）
+}
+
+// 内存约定：宿主与库之间传递的字节缓冲所有权规则。
+// 红线：调用方分配/释放；库不得持有跨调用指针；返回缓冲由调用方释放。
+message EmbeddedMemoryContract {
+  string ownership = 1;              // caller-alloc | caller-free（固定值，防漂移）
+  string encoding = 2;               // UTF-8 JSON（与 conformance fixture 同构）
+  uint32 max_request_bytes = 3;      // 超限时返回 EMBEDDED_ERR_TOO_LARGE，不截断
+  uint32 max_response_bytes = 4;
+}
+
+message EmbeddedAbiDescriptor {
+  EmbeddedAbiHeader header = 1;
+  repeated EmbeddedExport exports = 2;
+  EmbeddedMemoryContract memory = 3;
+}
+
+// 错误码：与 capability.proto 的 Error.Code 语义对齐，不重复定义内核错误。
+enum EmbeddedAbiError {
+  EMBEDDED_ERR_UNSPECIFIED = 0;
+  EMBEDDED_ERR_ABI_MISMATCH = 1;
+  EMBEDDED_ERR_UNKNOWN_SYMBOL = 2;
+  EMBEDDED_ERR_TOO_LARGE = 3;
+  EMBEDDED_ERR_CAPABILITY_NOT_PURE = 4;  // 试图把 IO 能力打进 wasm
+  EMBEDDED_ERR_INTERNAL = 5;
+}

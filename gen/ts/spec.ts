@@ -1,4 +1,21 @@
-// Code generated from workspace-spec @ 8acf62be490e60ada1b12d4fdcf3b1419b40629b. DO NOT EDIT.
+// Code generated from workspace-spec @ bceff4deeb10d0fd8f2a50ac15849ba2318ad24d. DO NOT EDIT.
+
+export enum AdviceKind {
+	AdviceKindUnspecified = 0,
+	AdviceKindQuery = 1,
+	AdviceKindMask = 2,
+	AdviceKindIndex = 3,
+}
+
+export enum AdviceIntent {
+	AdviceIntentUnspecified = 0,
+	AdviceIntentSuggest = 1,
+}
+
+export enum ExecutionMode {
+	AdviceExecutionSuggest = 0,
+	AdviceExecutionConfirm = 1,
+}
 
 export enum SignatureAlgorithm {
 	SignatureAlgorithmUnspecified = 0,
@@ -63,6 +80,69 @@ export enum TruncationReason {
 	TruncationReasonForeignKeys = 4,
 }
 
+export enum RetirementPhase {
+	RetirementPhaseUnspecified = 0,
+	RetirementPhaseActive = 1,
+	RetirementPhaseDeprecated = 2,
+	RetirementPhaseSunset = 3,
+	RetirementPhaseRetired = 4,
+}
+
+export enum LicenseKind {
+	LicenseKindUnspecified = 0,
+	LicenseKindPerSeat = 1,
+	LicenseKindSite = 2,
+	LicenseKindOem = 3,
+	LicenseKindTrial = 4,
+}
+
+export enum LicenseCheckStage {
+	LicenseCheckStageUnspecified = 0,
+	LicenseCheckStageInstall = 1,
+	LicenseCheckStageRuntime = 2,
+	LicenseCheckStageGrace = 3,
+}
+
+export enum SettlementStatus {
+	SettlementStatusUnspecified = 0,
+	SettlementStatusPending = 1,
+	SettlementStatusSettled = 2,
+	SettlementStatusDisputed = 3,
+}
+
+export enum Currency {
+	CurrencyUnspecified = 0,
+	CurrencyCny = 1,
+	CurrencyUsd = 2,
+	CurrencyEur = 3,
+	CurrencyJpy = 4,
+	CurrencyGbp = 5,
+}
+
+export enum DeliveryMode {
+	DeliveryModeUnspecified = 0,
+	DeliveryModeElectronic = 1,
+	DeliveryModePaper = 2,
+	DeliveryModeNone = 3,
+}
+
+export enum EmbeddedTarget {
+	EmbeddedTargetUnspecified = 0,
+	EmbeddedTargetInTree = 1,
+	EmbeddedTargetSidecar = 2,
+	EmbeddedTargetCgo = 3,
+	EmbeddedTargetWasm = 4,
+}
+
+export enum EmbeddedAbiError {
+	EmbeddedErrUnspecified = 0,
+	EmbeddedErrAbiMismatch = 1,
+	EmbeddedErrUnknownSymbol = 2,
+	EmbeddedErrTooLarge = 3,
+	EmbeddedErrCapabilityNotPure = 4,
+	EmbeddedErrInternal = 5,
+}
+
 export enum KeyKind {
 	KeyKindNotSeekable = 0,
 	KeyKindInteger = 1,
@@ -73,6 +153,14 @@ export enum Level {
 	LevelRead = 0,
 	LevelWrite = 1,
 	LevelDestructive = 2,
+}
+
+export enum SensitivityLevel {
+	SensitivityLevelUnspecified = 0,
+	SensitivityLevelPublic = 1,
+	SensitivityLevelInternal = 2,
+	SensitivityLevelConfidential = 3,
+	SensitivityLevelRestricted = 4,
 }
 
 export enum DatabaseKind {
@@ -89,6 +177,73 @@ export enum DatabaseKind {
 	DatabaseKindRedis = 10,
 	DatabaseKindSqlite = 11,
 	DatabaseKindOracledsn = 12,
+}
+
+export interface AdviceEvidence {
+	source?: string;
+	field?: string;
+	detail?: string;
+}
+
+export interface Advice {
+	adviceId?: string;
+	kind?: AdviceKind;
+	intent?: AdviceIntent;
+	summary?: string;
+	rationale?: string;
+	confidence?: number;
+	evidence: Array<AdviceEvidence>;
+	expiresAt?: string;
+	maskingPolicyId?: string;
+	suggestedSql?: string;
+	executionMode?: ExecutionMode;
+}
+
+export interface AdviceRequest {
+	sessionId?: string;
+	kinds: Array<AdviceKind>;
+	sql?: string;
+	profileId?: string;
+	executionMode?: ExecutionMode;
+	maxResults?: number;
+}
+
+export interface AdviceResponse {
+	advices: Array<Advice>;
+	executable?: boolean;
+	note?: string;
+}
+
+export interface AdviceSafetyCheck {
+	checkId?: string;
+	executable?: boolean;
+	allSuggest?: boolean;
+	compliant?: boolean;
+}
+
+export interface ConfirmCredential {
+	credentialId?: string;
+	issuedAt?: string;
+	expireAt?: string;
+	source?: string;
+}
+
+export interface AdviceAudit {
+	adviceId?: string;
+	executedAt?: string;
+	executor?: string;
+	executed?: boolean;
+	result?: string;
+	wasConfirm?: boolean;
+}
+
+export interface AdviceExecutionCheck {
+	checkId?: string;
+	executable?: boolean;
+	allSuggest?: boolean;
+	noBatchAuthorized?: boolean;
+	credentialOnlyWhenConfirmed?: boolean;
+	compliant?: boolean;
 }
 
 export interface SignatureEnvelope {
@@ -246,6 +401,205 @@ export interface BuildContextResponse {
 	error?: Error;
 }
 
+export interface DeprecationInfo {
+	contract?: string;
+	phase?: RetirementPhase;
+	deprecatedIn?: string;
+	sunsetVersion?: string;
+	successor?: string;
+	reason?: string;
+	migration?: string;
+	consumers: Array<string>;
+}
+
+export interface RetirementReport {
+	entries: Array<DeprecationInfo>;
+	compliant?: boolean;
+	violations: Array<string>;
+}
+
+export interface LicenseSpec {
+	kind?: LicenseKind;
+	spdxExpression?: string;
+	commercialSku?: string;
+	seatLimit?: string;
+	trialEndsAt?: string;
+}
+
+export interface LicenseCheckRequest {
+	license?: LicenseSpec;
+	stage?: LicenseCheckStage;
+	deviceHash?: string;
+}
+
+export interface LicenseCheckResponse {
+	allowed?: boolean;
+	reason?: string;
+	graceEndsAt?: string;
+}
+
+export interface MeteringEvent {
+	pluginId?: string;
+	version?: string;
+	feature?: string;
+	count?: string;
+	period?: string;
+	deviceHash?: string;
+}
+
+export interface MeteringBatch {
+	events: Array<MeteringEvent>;
+	batchId?: string;
+	aggregatedAt?: string;
+}
+
+export interface SettlementStatementRequest {
+	pluginId?: string;
+	period?: string;
+	cursor?: string;
+}
+
+export interface SettlementLine {
+	feature?: string;
+	units?: string;
+	amountMinor?: string;
+	currency?: string;
+}
+
+export interface SettlementStatement {
+	pluginId?: string;
+	period?: string;
+	lines: Array<SettlementLine>;
+	totalMinor?: string;
+	currency?: string;
+	externalRef?: string;
+}
+
+export interface SettlementRequest {
+	pluginId?: string;
+	period?: string;
+	idempotencyKey?: string;
+}
+
+export interface SettlementResponse {
+	status?: SettlementStatus;
+	externalRef?: string;
+	settledAt?: string;
+}
+
+export interface RegionRoute {
+	regionCode?: string;
+	settlementEntity?: string;
+	deliveryMode?: DeliveryMode;
+}
+
+export interface TaxProfile {
+	regionCode?: string;
+	taxId?: string;
+	taxRate?: number;
+	taxKind?: string;
+}
+
+export interface InvoiceRef {
+	invoiceId?: string;
+	currency?: Currency;
+	issuedAt?: string;
+	documentUrl?: string;
+}
+
+export interface SettlementRequestV11 {
+	base?: SettlementRequest;
+	route?: RegionRoute;
+	tax?: TaxProfile;
+	invoice?: InvoiceRef;
+}
+
+export interface RegionComplianceCheck {
+	regionCode?: string;
+	route?: RegionRoute;
+	tax?: TaxProfile;
+	consistent?: boolean;
+}
+
+export interface SettlementStatementRequestV1 {
+	pluginId?: string;
+	period?: string;
+	cursor?: string;
+	sandbox?: boolean;
+}
+
+export interface SettlementStatementResponseV1 {
+	settlement?: SettlementStatementRequestV1;
+	status?: SettlementStatus;
+	lines: Array<SettlementLine>;
+	totalMinor?: string;
+	currency?: string;
+	externalRef?: string;
+	mismatch?: string;
+}
+
+export interface SettlementRequestV1 {
+	base?: SettlementRequest;
+	route?: RegionRoute;
+	tax?: TaxProfile;
+	invoice?: InvoiceRef;
+	sandbox?: boolean;
+	idempotencyKey?: string;
+}
+
+export interface SettlementRefundRequest {
+	base?: SettlementRequest;
+	disputeReason?: string;
+	externalRef?: string;
+}
+
+export interface SettlementRefundResponse {
+	status?: SettlementStatus;
+	externalRef?: string;
+	settledAt?: string;
+	resolvedByExternal?: boolean;
+}
+
+export interface ReconcileRequest {
+	pluginId?: string;
+	period?: string;
+	externalRef?: string;
+	sandbox?: boolean;
+}
+
+export interface ReconcileResponse {
+	consistent?: boolean;
+	mismatchedFeatures?: string;
+	reason?: string;
+}
+
+export interface EmbeddedAbiHeader {
+	abiVersion?: number;
+	minAbiVersion?: number;
+	targetTriple?: string;
+	capabilityRevision?: string;
+}
+
+export interface EmbeddedExport {
+	symbol?: string;
+	capability?: string;
+	signature?: string;
+	pure?: boolean;
+}
+
+export interface EmbeddedMemoryContract {
+	ownership?: string;
+	encoding?: string;
+	maxRequestBytes?: number;
+	maxResponseBytes?: number;
+}
+
+export interface EmbeddedAbiDescriptor {
+	header?: EmbeddedAbiHeader;
+	exports: Array<EmbeddedExport>;
+	memory?: EmbeddedMemoryContract;
+}
+
 export interface Column {
 	name?: string;
 	type?: string;
@@ -323,6 +677,28 @@ export interface Risk {
 	summary?: string;
 	reasons: Array<string>;
 	unboundedScan?: boolean;
+}
+
+export interface SemanticColumn {
+	schema?: string;
+	table?: string;
+	column?: string;
+	sensitivity?: SensitivityLevel;
+	maskingPolicyId?: string;
+}
+
+export interface SemanticProfile {
+	profileId?: string;
+	version?: number;
+	columns: Array<SemanticColumn>;
+	source?: string;
+}
+
+export interface SemanticMaskingCheck {
+	profileId?: string;
+	maskingPolicyId?: string;
+	sensitivity?: SensitivityLevel;
+	consistent?: boolean;
 }
 
 export interface ConnectionSpec {

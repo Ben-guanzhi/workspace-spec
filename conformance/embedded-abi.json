@@ -1,0 +1,25 @@
+{
+  "groups": [
+    {
+      "name": "embedded-abi-handshake",
+      "cases": [
+        { "id": "abi-version-match", "hostAbi": 1, "libAbi": 1, "libMinAbi": 1, "expected": "ok" },
+        { "id": "abi-host-too-new", "hostAbi": 2, "libAbi": 1, "libMinAbi": 1, "expected": "EMBEDDED_ERR_ABI_MISMATCH" },
+        { "id": "abi-lib-too-new", "hostAbi": 1, "libAbi": 2, "libMinAbi": 2, "expected": "EMBEDDED_ERR_ABI_MISMATCH" },
+        { "id": "wasm-io-capability-rejected", "target": "wasm", "capability": "driver", "expected": "EMBEDDED_ERR_CAPABILITY_NOT_PURE" }
+      ]
+    },
+    {
+      "name": "embedded-abi-exports",
+      "cases": [
+        { "id": "export-sqlformat", "symbol": "dbcore_sqlformat", "capability": "sqlformat", "pure": true },
+        { "id": "export-sqlrisk", "symbol": "dbcore_sqlrisk_check", "capability": "sqlrisk", "pure": true },
+        { "id": "export-masking", "symbol": "dbcore_mask", "capability": "masking", "pure": true },
+        { "id": "export-datagen", "symbol": "dbcore_datagen", "capability": "datagen", "pure": true },
+        { "id": "export-schemadiff", "symbol": "dbcore_schemadiff", "capability": "schemadiff", "pure": true },
+        { "id": "export-fuzzy", "symbol": "dbcore_fuzzy", "capability": "fuzzy", "pure": true },
+        { "id": "export-keyset", "symbol": "dbcore_keyset", "capability": "keyset", "pure": true }
+      ]
+    }
+  ]
+}

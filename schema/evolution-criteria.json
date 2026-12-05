@@ -1,0 +1,100 @@
+{
+  "note": "v9 #1 双判据契约（先于数据解封锁定，解封后不可修改）。时间戳本身就是证据：判据必须先于数据存在，否则 ADR-005 会退化为直觉对决。本文件一经 locked=true 即不可修改（Gate 26 校验 mtime 与 locked_at 的先后）。",
+  "version": "v9.0",
+  "criteriaId": "evolution-criteria-v1",
+  "locked": true,
+  "lockedAt": "2026-12-05T16:50:00+08:00",
+  "dataUnsealedAt": null,
+  "thresholdReviewIndependence": "阈值评审独立于数据持有者（治理分离原则，v9 风险 1）",
+  "dbcore20Criteria": {
+    "description": "dbcore 2.0 立项判据：四轴硬阈值，全部满足才满足立项条件（任一项不满足即不立项）。",
+    "axes": [
+      {
+        "id": "bypass-rate",
+        "name": "公共面绕过率",
+        "definition": "被绕过调用次数 / 公共面总调用次数",
+        "threshold": 0.15,
+        "comparator": ">=",
+        "unit": "ratio",
+        "dataSource": "dbcore/pressure 采集器（category=bypass）+ v6 telemetry 形态维度"
+      },
+      {
+        "id": "bypass-reports",
+        "name": "独立绕过报告数",
+        "definition": "来自不同消费方（非同一产品线）的独立绕过报告数量",
+        "threshold": 3,
+        "comparator": ">=",
+        "unit": "count",
+        "dataSource": "schema/evolution-pressure.json 中 category=bypass 且 layer=L1 的独立事件"
+      },
+      {
+        "id": "quantified-cost",
+        "name": "量化代价",
+        "definition": "绕过带来的可量化代价合计（维护人日/季度）",
+        "threshold": 10,
+        "comparator": ">=",
+        "unit": "person-days/quarter",
+        "dataSource": "压力事件的 cost 字段人工量化（须可审计）"
+      },
+      {
+        "id": "migration-willingness",
+        "name": "消费方迁移意愿调查",
+        "definition": "愿意迁移到新主版本的消费方比例",
+        "threshold": 0.5,
+        "comparator": ">=",
+        "unit": "ratio",
+        "dataSource": "消费方调查（须列出参与方名单）"
+      }
+    ],
+    "verdictRule": "四轴全部满足 → 立项；任一不满足 → 不立项（1.0 承诺 +1 年，设下一决策点）"
+  },
+  "graduationCriteria": {
+    "description": "系列毕业判据：四条件全部满足才可宣布毕业（v9 #3/#13）。",
+    "conditions": [
+      {
+        "id": "no-structural-tension",
+        "name": "连续两代零实质结构张力",
+        "definition": "连续两个演进代际未出现需要结构性改动（新层/新形态/新协议）的张力",
+        "dataSource": "各代状态文档的张力章节 + 压力证据季度报告"
+      },
+      {
+        "id": "bus-factor",
+        "name": "巴士因子达标",
+        "definition": "单点知识项数降至基线以下；WHY 簿覆盖全部重大决策；≥2 名外部贡献者落地真实变更",
+        "dataSource": "WHY-DECISIONS.md 覆盖度 + dbcore git 外部变更记录"
+      },
+      {
+        "id": "community-landing",
+        "name": "社区真实落地变更数",
+        "definition": "外部贡献者落地的真实变更（非文档非注释）累计数",
+        "threshold": 2,
+        "comparator": ">=",
+        "unit": "count",
+        "dataSource": "repos 变更记录（须列出 PR/变更清单）"
+      },
+      {
+        "id": "market-self-sustaining",
+        "name": "市场自持指标",
+        "definition": "收入稳定性 / 上架质量 / 争议解决三指标连续 ≥2 季度达标",
+        "threshold": 2,
+        "comparator": ">=",
+        "unit": "quarters",
+        "dataSource": "市场 3.5/4.0 收入面板与争议流程数据（仅沙箱时不达标）"
+      }
+    ],
+    "verdictRule": "四条件全部满足 → 宣布毕业（v9 为末代）；任一不满足 → 按 v10 授权范围启动（范围已预先钉死）"
+  },
+  "v10MandateIfNotGraduated": {
+    "description": "若判据不满足，v10 的授权范围在本代预先钉死——只允许补齐未满足的毕业条件，禁止新增任何能力。",
+    "allowed": [
+      "补齐未满足的毕业条件（社区落地/巴士因子/市场自持/张力清零）",
+      "维持既有契约与门禁",
+      "按 RFC 快轨吸收外部变更"
+    ],
+    "forbidden": [
+      "新增任何契约/协议/形态/工具族/产品线",
+      "为延续而造功能",
+      "扩充代际文档结构（不得再找六个张力+十五项改动）"
+    ]
+  }
+}
