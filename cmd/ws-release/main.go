@@ -28,6 +28,8 @@ type options struct {
 	push       bool
 	apply      bool
 	dryRun     bool
+	channel    string // release channel: stable | beta | nightly (empty = legacy/stable default)
+	auditOut   string // audit log path; empty = default reports/release-audit.jsonl
 }
 
 type releaseError struct {
@@ -171,6 +173,18 @@ func parseArgs(args []string) (options, error) {
 				return o, err
 			}
 			o.out = v
+		case "channel":
+			v, err := nextValue()
+			if err != nil {
+				return o, err
+			}
+			o.channel = v
+		case "audit-out":
+			v, err := nextValue()
+			if err != nil {
+				return o, err
+			}
+			o.auditOut = v
 		case "json":
 			o.json = true
 		case "allow-dirty":
@@ -182,7 +196,7 @@ func parseArgs(args []string) (options, error) {
 		case "dry-run":
 			o.dryRun = true
 		case "help", "h":
-			fmt.Printf("usage: ws-release <%s> [--from REF] [--to REF] [--bump patch|minor|major] [--spec TAG] [--bindings TAG] [--root DIR] [--json] [--out FILE] [--apply]\n", strings.Join([]string{"diff", "plan", "regen", "propagate", "gate", "doctor", "tag", "report", "train"}, "|"))
+			fmt.Printf("usage: ws-release <%s> [--from REF] [--to REF] [--bump patch|minor|major] [--spec TAG] [--bindings TAG] [--root DIR] [--channel stable|beta|nightly] [--audit-out FILE] [--json] [--out FILE] [--apply]\n", strings.Join([]string{"diff", "plan", "regen", "propagate", "gate", "doctor", "tag", "report", "train"}, "|"))
 			os.Exit(0)
 		default:
 			return o, &releaseError{Code: "usage", Hint: "unknown option --" + name}
@@ -190,6 +204,10 @@ func parseArgs(args []string) (options, error) {
 	}
 	if o.bump != "" && o.bump != "patch" && o.bump != "minor" && o.bump != "major" {
 		return o, &releaseError{Code: "semver", Hint: "--bump must be patch, minor or major"}
+	}
+	// 通道校验：空值视为旧行为（stable 默认），拒绝任何非法值。
+	if !validChannel(o.channel) {
+		return o, &releaseError{Code: "channel", Hint: "--channel must be stable, beta or nightly"}
 	}
 	if o.spec != "" {
 		if err := validateVersion(o.spec); err != nil {

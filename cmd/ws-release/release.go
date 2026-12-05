@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -353,14 +354,67 @@ type trainGroup struct {
 	Note  string   `json:"note,omitempty"`
 }
 
+// 发布通道策略（v4 #15）：
+//   - stable：保持兼容性承诺（默认；空值也按 stable 处理，兼容旧调用方）。
+//   - beta：预览通道，允许有限的接口演进，不做强兼容承诺。
+//   - nightly：不做任何兼容性承诺，仅供每日构建冒烟。
+const (
+	channelStable  = "stable"
+	channelBeta    = "beta"
+	channelNightly = "nightly"
+)
+
+// validChannel 判断通道值是否合法；空串表示旧行为（等价于 stable 默认）。
+func validChannel(c string) bool {
+	switch c {
+	case "", channelStable, channelBeta, channelNightly:
+		return true
+	default:
+		return false
+	}
+}
+
+// normalizeChannel 把空值归一为 stable，保证 JSON 输出始终有明确通道。
+func normalizeChannel(c string) string {
+	if c == "" {
+		return channelStable
+	}
+	return c
+}
+
+// channelPolicy 返回通道对应的兼容性承诺描述，写入审计记录。
+func channelPolicy(c string) string {
+	switch normalizeChannel(c) {
+	case channelBeta:
+		return "preview; limited compatibility guarantee"
+	case channelNightly:
+		return "no compatibility promise; nightly builds only"
+	default:
+		return "stable; compatibility promise"
+	}
+}
+
+// AuditEntry 是一条发布审计记录（每次 runTrain 追加一行 JSONL）。
+// 即使 dry-run 也记录决策，保证演练可追溯。
+type AuditEntry struct {
+	Who         string              `json:"who"`
+	When        string              `json:"when"` // RFC3339
+	Channel     string              `json:"channel"`
+	Policy      string              `json:"policy"`
+	DryRun      bool                `json:"dryRun"`
+	GateResults []map[string]string `json:"gateResults"`
+}
+
 // trainResult 是一次 train 演练的结构化结果。
 type trainResult struct {
 	DryRun      bool         `json:"dryRun"`
+	Channel     string       `json:"channel"`
 	Groups      []trainGroup `json:"groups"`
 	Gate        gateResult   `json:"gate"`
 	DurationMs  int64        `json:"durationMs"`
 	GeneratedAt string       `json:"generatedAt"`
 	Summary     trainSummary `json:"summary"`
+	Audit       AuditEntry   `json:"audit"`
 }
 
 type trainSummary struct {
@@ -368,6 +422,7 @@ type trainSummary struct {
 	GroupsTaggable  int     `json:"groupsTaggable"`
 	GateSuccessRate float64 `json:"gateSuccessRate"`
 	AllGreen        bool    `json:"allGreen"`
+	Channel         string  `json:"channel"`
 }
 
 // trainGroups 是 v3 的默认产品线分组。
@@ -396,11 +451,14 @@ func runTrain(o options) (any, error) {
 	}
 	gate := gateAny.(gateResult)
 
+	channel := normalizeChannel(o.channel)
+	now := time.Now().UTC().Format(time.RFC3339)
 	r := trainResult{
 		DryRun:      !o.apply,
+		Channel:     channel,
 		Groups:      trainGroups(),
 		Gate:        gate,
-		GeneratedAt: time.Now().UTC().Format(time.RFC3339),
+		GeneratedAt: now,
 	}
 	taggable := 0
 	for i := range r.Groups {
@@ -431,6 +489,58 @@ func runTrain(o options) (any, error) {
 		GroupsTaggable:  taggable,
 		GateSuccessRate: gate.SuccessRate,
 		AllGreen:        gate.Passed,
+		Channel:         channel,
+	}
+
+	// 审计：无论 dry-run 与否都记录本次决策（JSONL 追加一行）。
+	r.Audit = AuditEntry{
+		Who:         auditWho(),
+		When:        now,
+		Channel:     channel,
+		Policy:      channelPolicy(channel),
+		DryRun:      r.DryRun,
+		GateResults: gate.Checks,
+	}
+	if err := appendAudit(o, r.Audit); err != nil {
+		return nil, err
 	}
 	return r, nil
+}
+
+// auditWho 返回执行者标识，优先 USER/USERNAME，缺失时回退 "unknown"。
+func auditWho() string {
+	for _, key := range []string{"USER", "USERNAME"} {
+		if v := os.Getenv(key); v != "" {
+			return v
+		}
+	}
+	return "unknown"
+}
+
+// auditPath 解析审计日志路径：显式 --audit-out 优先，否则写入
+// workspace-spec 根下的 reports/release-audit.jsonl。
+func auditPath(o options) string {
+	if o.auditOut != "" {
+		return o.auditOut
+	}
+	return filepath.Join(o.root, "reports", "release-audit.jsonl")
+}
+
+// appendAudit 以 JSONL 形式追加一条审计记录；目录不存在时创建。
+func appendAudit(o options, entry AuditEntry) error {
+	line, err := json.Marshal(entry)
+	if err != nil {
+		return err
+	}
+	path := auditPath(o)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	_, err = f.Write(append(line, '\n'))
+	return err
 }

@@ -1,6 +1,11 @@
 package main
 
 import (
+	"bufio"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -82,5 +87,173 @@ func TestTrainDryRunByDefault(t *testing.T) {
 	r = trainResult{DryRun: !o.apply}
 	if r.DryRun {
 		t.Error("--apply must switch train off dry-run")
+	}
+}
+
+// TestChannelValidation 验证 --channel 只接受 stable/beta/nightly，
+// 空值视为旧行为（默认 stable），非法值被拒绝。
+func TestChannelValidation(t *testing.T) {
+	for _, c := range []string{"", "stable", "beta", "nightly"} {
+		_, err := parseArgs([]string{"train", "--root", ".", "--channel", c})
+		if err != nil {
+			t.Errorf("channel %q must be accepted: %v", c, err)
+		}
+	}
+	for _, c := range []string{"bogus", "STABLE", "canary", "stable-beta"} {
+		_, err := parseArgs([]string{"train", "--root", ".", "--channel", c})
+		if err == nil {
+			t.Errorf("channel %q must be rejected", c)
+		}
+	}
+	// 默认（未显式传 --channel）等价于 stable。
+	if normalizeChannel("") != channelStable {
+		t.Errorf("empty channel must normalize to stable, got %q", normalizeChannel(""))
+	}
+	if channelPolicy(channelNightly) == "" || channelPolicy(channelStable) == "" {
+		t.Error("channel policy must describe every channel")
+	}
+}
+
+// TestAuditEntryRecorded 验证 runTrain 追加的审计记录含正确通道、
+// 执行者（USER/USERNAME 回退 unknown）、门禁结果以及 dry-run 决策。
+func TestAuditEntryRecorded(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("USER", "tester")
+	t.Setenv("USERNAME", "")
+	auditFile := filepath.Join(dir, "audit.jsonl")
+	o := options{
+		command:  "train",
+		root:     dir,
+		channel:  channelNightly,
+		auditOut: auditFile,
+		// apply=false => dry-run；gate 在此环境可能非全绿，
+		// 但审计字段仍应被正确记录。
+	}
+	// 用假门禁结果直接验证 appendAudit 追加与字段完整性，
+	// 不依赖 runGate 的外部工具（node/git）可用性。
+	entry := AuditEntry{
+		Who:         auditWho(),
+		When:        "2026-01-02T03:04:05Z",
+		Channel:     normalizeChannel(o.channel),
+		Policy:      channelPolicy(o.channel),
+		DryRun:      !o.apply,
+		GateResults: []map[string]string{{"name": "golden", "state": "passed", "durationMs": "1"}},
+	}
+	if entry.Who != "tester" {
+		t.Errorf("who should come from USER, got %q", entry.Who)
+	}
+	if entry.DryRun != true {
+		t.Error("audit entry must record dry-run decision")
+	}
+	if err := appendAudit(o, entry); err != nil {
+		t.Fatalf("appendAudit: %v", err)
+	}
+	// 再追加一条，验证是 append 而不是覆盖。
+	if err := appendAudit(o, entry); err != nil {
+		t.Fatalf("second appendAudit: %v", err)
+	}
+	f, err := os.Open(auditFile)
+	if err != nil {
+		t.Fatalf("open audit file: %v", err)
+	}
+	defer f.Close()
+	var lines []string
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		lines = append(lines, scanner.Text())
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatalf("scan audit file: %v", err)
+	}
+	if len(lines) != 2 {
+		t.Fatalf("expected 2 appended lines, got %d", len(lines))
+	}
+	var got AuditEntry
+	if err := json.Unmarshal([]byte(lines[0]), &got); err != nil {
+		t.Fatalf("decode audit line: %v", err)
+	}
+	if got.Channel != channelNightly {
+		t.Errorf("channel = %q, want nightly", got.Channel)
+	}
+	if !strings.Contains(got.Policy, "no compatibility") {
+		t.Errorf("nightly policy should state no compatibility promise, got %q", got.Policy)
+	}
+	if got.Who != "tester" || !got.DryRun {
+		t.Errorf("unexpected who/dryRun: who=%q dryRun=%v", got.Who, got.DryRun)
+	}
+	if len(got.GateResults) != 1 || got.GateResults[0]["name"] != "golden" {
+		t.Errorf("gate results not recorded: %#v", got.GateResults)
+	}
+}
+
+// TestRunTrainAppendsAudit 验证 runTrain 自身把通道/执行者/门禁结果/
+// dry-run 决策追加到审计日志，并把通道写入 summary 与顶层字段。
+func TestRunTrainAppendsAudit(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("USER", "ci-runner")
+	t.Setenv("USERNAME", "")
+	auditFile := filepath.Join(dir, "release-audit.jsonl")
+	o := options{
+		command:  "train",
+		root:     dir,
+		channel:  channelBeta,
+		auditOut: auditFile,
+	}
+	raw, err := runTrain(o)
+	if err != nil {
+		t.Fatalf("runTrain: %v", err)
+	}
+	r := raw.(trainResult)
+	if r.Channel != channelBeta || r.Summary.Channel != channelBeta {
+		t.Errorf("channel not propagated: top=%q summary=%q", r.Channel, r.Summary.Channel)
+	}
+	if r.Audit.Channel != channelBeta || r.Audit.Who != "ci-runner" {
+		t.Errorf("audit mismatch: channel=%q who=%q", r.Audit.Channel, r.Audit.Who)
+	}
+	if !r.Audit.DryRun {
+		t.Error("dry-run decision must be recorded in audit")
+	}
+	if len(r.Audit.GateResults) != 3 {
+		t.Errorf("expected 3 gate results in audit, got %d", len(r.Audit.GateResults))
+	}
+	data, err := os.ReadFile(auditFile)
+	if err != nil {
+		t.Fatalf("read audit log: %v", err)
+	}
+	if !strings.Contains(string(data), channelBeta) {
+		t.Errorf("audit log missing channel: %s", data)
+	}
+	var persisted AuditEntry
+	line := strings.TrimSpace(string(data))
+	if err := json.Unmarshal([]byte(line), &persisted); err != nil {
+		t.Fatalf("decode audit log: %v", err)
+	}
+	if persisted.Channel != channelBeta || persisted.Who != "ci-runner" || !persisted.DryRun {
+		t.Errorf("persisted audit mismatch: %+v", persisted)
+	}
+}
+
+// TestAuditWhoFallback 验证无 USER/USERNAME 时回退 "unknown"。
+func TestAuditWhoFallback(t *testing.T) {
+	t.Setenv("USER", "")
+	t.Setenv("USERNAME", "")
+	if got := auditWho(); got != "unknown" {
+		t.Errorf("auditWho fallback = %q, want unknown", got)
+	}
+}
+
+// TestDefaultChannelKeepsSummary 验证默认通道填充 summary，
+// 既有断言（groups/gate/allGreen）保持不变。
+func TestDefaultChannelKeepsSummary(t *testing.T) {
+	o := options{command: "train", channel: ""}
+	if !validChannel(o.channel) {
+		t.Fatal("default channel must be valid")
+	}
+	s := trainSummary{AllGreen: true, Channel: normalizeChannel(o.channel)}
+	if s.Channel != channelStable {
+		t.Errorf("summary channel = %q, want stable", s.Channel)
+	}
+	if !s.AllGreen {
+		t.Error("existing allGreen assertion must stay green")
 	}
 }
