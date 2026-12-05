@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ abaea3c5763f6d39987b76f60651471994c5091e. DO NOT EDIT.
+// Code generated from workspace-spec @ f5c57bde90dc5345f832f2597bf2272fe35ae9ad. DO NOT EDIT.
 
 export enum AdviceKind {
 	AdviceKindUnspecified = 0,
@@ -180,6 +180,8 @@ export enum EntrypointType {
 	EntrypointTypeEditorIntelligence = 10,
 	EntrypointTypeAiToolProvider = 11,
 	EntrypointTypeUiSkin = 12,
+	EntrypointTypePolicyEnforcer = 13,
+	EntrypointTypeLogSink = 14,
 }
 
 export enum Permission {

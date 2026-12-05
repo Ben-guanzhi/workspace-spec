@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ abaea3c5763f6d39987b76f60651471994c5091e. DO NOT EDIT.
+// Code generated from workspace-spec @ f5c57bde90dc5345f832f2597bf2272fe35ae9ad. DO NOT EDIT.
 //! Language-neutral contract types shared by every Rust host.
 #![allow(clippy::derivable_impls)]
 use serde::{Deserialize, Serialize};
@@ -346,6 +346,10 @@ pub enum EntrypointType {
 	EntrypointTypeAiToolProvider = 11,
 	#[serde(rename = "ENTRYPOINT_TYPE_UI_SKIN")]
 	EntrypointTypeUiSkin = 12,
+	#[serde(rename = "ENTRYPOINT_TYPE_POLICY_ENFORCER")]
+	EntrypointTypePolicyEnforcer = 13,
+	#[serde(rename = "ENTRYPOINT_TYPE_LOG_SINK")]
+	EntrypointTypeLogSink = 14,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]

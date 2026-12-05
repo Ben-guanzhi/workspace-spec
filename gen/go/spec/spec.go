@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ abaea3c5763f6d39987b76f60651471994c5091e. DO NOT EDIT.
+// Code generated from workspace-spec @ f5c57bde90dc5345f832f2597bf2272fe35ae9ad. DO NOT EDIT.
 package spec
 
 import "strconv"
@@ -414,6 +414,8 @@ const (
 	ENTRYPOINT_TYPE_EDITOR_INTELLIGENCE     = 10
 	ENTRYPOINT_TYPE_AI_TOOL_PROVIDER        = 11
 	ENTRYPOINT_TYPE_UI_SKIN                 = 12
+	ENTRYPOINT_TYPE_POLICY_ENFORCER         = 13
+	ENTRYPOINT_TYPE_LOG_SINK                = 14
 )
 
 // EntrypointType_name maps an enum value to its contract name.
@@ -431,6 +433,8 @@ var EntrypointType_name = map[int32]string{
 	10: "ENTRYPOINT_TYPE_EDITOR_INTELLIGENCE",
 	11: "ENTRYPOINT_TYPE_AI_TOOL_PROVIDER",
 	12: "ENTRYPOINT_TYPE_UI_SKIN",
+	13: "ENTRYPOINT_TYPE_POLICY_ENFORCER",
+	14: "ENTRYPOINT_TYPE_LOG_SINK",
 }
 
 type Permission int32
@@ -895,6 +899,8 @@ var EntrypointType_wire_name = map[EntrypointType]string{
 	ENTRYPOINT_TYPE_EDITOR_INTELLIGENCE:     "editor-intelligence",
 	ENTRYPOINT_TYPE_AI_TOOL_PROVIDER:        "ai-tool-provider",
 	ENTRYPOINT_TYPE_UI_SKIN:                 "ui-skin",
+	ENTRYPOINT_TYPE_POLICY_ENFORCER:         "policy-enforcer",
+	ENTRYPOINT_TYPE_LOG_SINK:                "log-sink",
 }
 
 // EntrypointType_value maps a wire literal to its enum value.
@@ -911,6 +917,8 @@ var EntrypointType_value = map[string]EntrypointType{
 	"editor-intelligence":     ENTRYPOINT_TYPE_EDITOR_INTELLIGENCE,
 	"ai-tool-provider":        ENTRYPOINT_TYPE_AI_TOOL_PROVIDER,
 	"ui-skin":                 ENTRYPOINT_TYPE_UI_SKIN,
+	"policy-enforcer":         ENTRYPOINT_TYPE_POLICY_ENFORCER,
+	"log-sink":                ENTRYPOINT_TYPE_LOG_SINK,
 }
 
 // Permission_wire_name maps an enum value to its wire literal.
