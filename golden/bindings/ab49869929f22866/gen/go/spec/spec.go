@@ -1,6 +1,8 @@
 // Code generated from workspace-spec @ <COMMIT>. DO NOT EDIT.
 package spec
 
+import "strconv"
+
 type AdviceKind int32
 
 const (
@@ -10,6 +12,14 @@ const (
 	ADVICE_KIND_INDEX       = 3
 )
 
+// AdviceKind_name maps an enum value to its contract name.
+var AdviceKind_name = map[int32]string{
+	0: "ADVICE_KIND_UNSPECIFIED",
+	1: "ADVICE_KIND_QUERY",
+	2: "ADVICE_KIND_MASK",
+	3: "ADVICE_KIND_INDEX",
+}
+
 type AdviceIntent int32
 
 const (
@@ -17,12 +27,24 @@ const (
 	ADVICE_INTENT_SUGGEST     = 1
 )
 
+// AdviceIntent_name maps an enum value to its contract name.
+var AdviceIntent_name = map[int32]string{
+	0: "ADVICE_INTENT_UNSPECIFIED",
+	1: "ADVICE_INTENT_SUGGEST",
+}
+
 type ExecutionMode int32
 
 const (
 	ADVICE_EXECUTION_SUGGEST = 0
 	ADVICE_EXECUTION_CONFIRM = 1
 )
+
+// ExecutionMode_name maps an enum value to its contract name.
+var ExecutionMode_name = map[int32]string{
+	0: "ADVICE_EXECUTION_SUGGEST",
+	1: "ADVICE_EXECUTION_CONFIRM",
+}
 
 type SignatureAlgorithm int32
 
@@ -33,6 +55,14 @@ const (
 	SIGNATURE_ALGORITHM_IN_TOTO_DSSE      = 3
 )
 
+// SignatureAlgorithm_name maps an enum value to its contract name.
+var SignatureAlgorithm_name = map[int32]string{
+	0: "SIGNATURE_ALGORITHM_UNSPECIFIED",
+	1: "SIGNATURE_ALGORITHM_COSIGN_ECDSA_P256",
+	2: "SIGNATURE_ALGORITHM_COSIGN_RSA_PSS",
+	3: "SIGNATURE_ALGORITHM_IN_TOTO_DSSE",
+}
+
 type VerificationStatus int32
 
 const (
@@ -42,6 +72,15 @@ const (
 	VERIFICATION_STATUS_INVALID     = 3
 	VERIFICATION_STATUS_UNVERIFIED  = 4
 )
+
+// VerificationStatus_name maps an enum value to its contract name.
+var VerificationStatus_name = map[int32]string{
+	0: "VERIFICATION_STATUS_UNSPECIFIED",
+	1: "VERIFICATION_STATUS_VERIFIED",
+	2: "VERIFICATION_STATUS_UNSIGNED",
+	3: "VERIFICATION_STATUS_INVALID",
+	4: "VERIFICATION_STATUS_UNVERIFIED",
+}
 
 type Capability int32
 
@@ -58,6 +97,20 @@ const (
 	CAPABILITY_DATA_GEN       = 9
 )
 
+// Capability_name maps an enum value to its contract name.
+var Capability_name = map[int32]string{
+	0: "CAPABILITY_UNSPECIFIED",
+	1: "CAPABILITY_PACKAGE_READER",
+	2: "CAPABILITY_JOB_READER",
+	3: "CAPABILITY_SYNONYM_READER",
+	4: "CAPABILITY_KEYSET_PAGING",
+	5: "CAPABILITY_SCHEMA_DIFF",
+	6: "CAPABILITY_SQL_FORMAT",
+	7: "CAPABILITY_SQL_RISK",
+	8: "CAPABILITY_MASKING",
+	9: "CAPABILITY_DATA_GEN",
+}
+
 type Code int32
 
 const (
@@ -68,6 +121,16 @@ const (
 	CODE_RISK_REJECTED    = 4
 	CODE_INTERNAL         = 5
 )
+
+// Code_name maps an enum value to its contract name.
+var Code_name = map[int32]string{
+	0: "CODE_UNSPECIFIED",
+	1: "CODE_NOT_SUPPORTED",
+	2: "CODE_INVALID_ARGUMENT",
+	3: "CODE_CONNECTION",
+	4: "CODE_RISK_REJECTED",
+	5: "CODE_INTERNAL",
+}
 
 type NodeType int32
 
@@ -82,6 +145,18 @@ const (
 	NODE_TYPE_PROCEDURE   = 7
 )
 
+// NodeType_name maps an enum value to its contract name.
+var NodeType_name = map[int32]string{
+	0: "NODE_TYPE_UNSPECIFIED",
+	1: "NODE_TYPE_DATABASE",
+	2: "NODE_TYPE_SCHEMA",
+	3: "NODE_TYPE_TABLE",
+	4: "NODE_TYPE_VIEW",
+	5: "NODE_TYPE_COLUMN",
+	6: "NODE_TYPE_INDEX",
+	7: "NODE_TYPE_PROCEDURE",
+}
+
 type TablePriority int32
 
 const (
@@ -90,6 +165,14 @@ const (
 	TABLE_PRIORITY_NORMAL      = 2
 	TABLE_PRIORITY_AUXILIARY   = 3
 )
+
+// TablePriority_name maps an enum value to its contract name.
+var TablePriority_name = map[int32]string{
+	0: "TABLE_PRIORITY_UNSPECIFIED",
+	1: "TABLE_PRIORITY_CORE",
+	2: "TABLE_PRIORITY_NORMAL",
+	3: "TABLE_PRIORITY_AUXILIARY",
+}
 
 type TruncationReason int32
 
@@ -101,6 +184,15 @@ const (
 	TRUNCATION_REASON_FOREIGN_KEYS = 4
 )
 
+// TruncationReason_name maps an enum value to its contract name.
+var TruncationReason_name = map[int32]string{
+	0: "TRUNCATION_REASON_UNSPECIFIED",
+	1: "TRUNCATION_REASON_TABLES",
+	2: "TRUNCATION_REASON_COLUMNS",
+	3: "TRUNCATION_REASON_COMMENTS",
+	4: "TRUNCATION_REASON_FOREIGN_KEYS",
+}
+
 type RetirementPhase int32
 
 const (
@@ -110,6 +202,15 @@ const (
 	RETIREMENT_PHASE_SUNSET      = 3
 	RETIREMENT_PHASE_RETIRED     = 4
 )
+
+// RetirementPhase_name maps an enum value to its contract name.
+var RetirementPhase_name = map[int32]string{
+	0: "RETIREMENT_PHASE_UNSPECIFIED",
+	1: "RETIREMENT_PHASE_ACTIVE",
+	2: "RETIREMENT_PHASE_DEPRECATED",
+	3: "RETIREMENT_PHASE_SUNSET",
+	4: "RETIREMENT_PHASE_RETIRED",
+}
 
 type LicenseKind int32
 
@@ -121,6 +222,15 @@ const (
 	LICENSE_KIND_TRIAL       = 4
 )
 
+// LicenseKind_name maps an enum value to its contract name.
+var LicenseKind_name = map[int32]string{
+	0: "LICENSE_KIND_UNSPECIFIED",
+	1: "LICENSE_KIND_PER_SEAT",
+	2: "LICENSE_KIND_SITE",
+	3: "LICENSE_KIND_OEM",
+	4: "LICENSE_KIND_TRIAL",
+}
+
 type LicenseCheckStage int32
 
 const (
@@ -130,6 +240,14 @@ const (
 	LICENSE_CHECK_STAGE_GRACE       = 3
 )
 
+// LicenseCheckStage_name maps an enum value to its contract name.
+var LicenseCheckStage_name = map[int32]string{
+	0: "LICENSE_CHECK_STAGE_UNSPECIFIED",
+	1: "LICENSE_CHECK_STAGE_INSTALL",
+	2: "LICENSE_CHECK_STAGE_RUNTIME",
+	3: "LICENSE_CHECK_STAGE_GRACE",
+}
+
 type SettlementStatus int32
 
 const (
@@ -138,6 +256,14 @@ const (
 	SETTLEMENT_STATUS_SETTLED     = 2
 	SETTLEMENT_STATUS_DISPUTED    = 3
 )
+
+// SettlementStatus_name maps an enum value to its contract name.
+var SettlementStatus_name = map[int32]string{
+	0: "SETTLEMENT_STATUS_UNSPECIFIED",
+	1: "SETTLEMENT_STATUS_PENDING",
+	2: "SETTLEMENT_STATUS_SETTLED",
+	3: "SETTLEMENT_STATUS_DISPUTED",
+}
 
 type Currency int32
 
@@ -150,6 +276,16 @@ const (
 	CURRENCY_GBP         = 5
 )
 
+// Currency_name maps an enum value to its contract name.
+var Currency_name = map[int32]string{
+	0: "CURRENCY_UNSPECIFIED",
+	1: "CURRENCY_CNY",
+	2: "CURRENCY_USD",
+	3: "CURRENCY_EUR",
+	4: "CURRENCY_JPY",
+	5: "CURRENCY_GBP",
+}
+
 type DeliveryMode int32
 
 const (
@@ -158,6 +294,14 @@ const (
 	DELIVERY_MODE_PAPER       = 2
 	DELIVERY_MODE_NONE        = 3
 )
+
+// DeliveryMode_name maps an enum value to its contract name.
+var DeliveryMode_name = map[int32]string{
+	0: "DELIVERY_MODE_UNSPECIFIED",
+	1: "DELIVERY_MODE_ELECTRONIC",
+	2: "DELIVERY_MODE_PAPER",
+	3: "DELIVERY_MODE_NONE",
+}
 
 type EmbeddedTarget int32
 
@@ -168,6 +312,15 @@ const (
 	EMBEDDED_TARGET_CGO         = 3
 	EMBEDDED_TARGET_WASM        = 4
 )
+
+// EmbeddedTarget_name maps an enum value to its contract name.
+var EmbeddedTarget_name = map[int32]string{
+	0: "EMBEDDED_TARGET_UNSPECIFIED",
+	1: "EMBEDDED_TARGET_IN_TREE",
+	2: "EMBEDDED_TARGET_SIDECAR",
+	3: "EMBEDDED_TARGET_CGO",
+	4: "EMBEDDED_TARGET_WASM",
+}
 
 type EmbeddedAbiError int32
 
@@ -180,6 +333,16 @@ const (
 	EMBEDDED_ERR_INTERNAL            = 5
 )
 
+// EmbeddedAbiError_name maps an enum value to its contract name.
+var EmbeddedAbiError_name = map[int32]string{
+	0: "EMBEDDED_ERR_UNSPECIFIED",
+	1: "EMBEDDED_ERR_ABI_MISMATCH",
+	2: "EMBEDDED_ERR_UNKNOWN_SYMBOL",
+	3: "EMBEDDED_ERR_TOO_LARGE",
+	4: "EMBEDDED_ERR_CAPABILITY_NOT_PURE",
+	5: "EMBEDDED_ERR_INTERNAL",
+}
+
 type ExtensionKind int32
 
 const (
@@ -189,6 +352,14 @@ const (
 	EXTENSION_KIND_TOOL        = 3
 )
 
+// ExtensionKind_name maps an enum value to its contract name.
+var ExtensionKind_name = map[int32]string{
+	0: "EXTENSION_KIND_UNSPECIFIED",
+	1: "EXTENSION_KIND_EXTENSION",
+	2: "EXTENSION_KIND_PLUGIN",
+	3: "EXTENSION_KIND_TOOL",
+}
+
 type ExtensionRuntime int32
 
 const (
@@ -197,6 +368,14 @@ const (
 	EXTENSION_RUNTIME_WASM        = 2
 	EXTENSION_RUNTIME_PROCESS     = 3
 )
+
+// ExtensionRuntime_name maps an enum value to its contract name.
+var ExtensionRuntime_name = map[int32]string{
+	0: "EXTENSION_RUNTIME_UNSPECIFIED",
+	1: "EXTENSION_RUNTIME_INPROC",
+	2: "EXTENSION_RUNTIME_WASM",
+	3: "EXTENSION_RUNTIME_PROCESS",
+}
 
 type ExtensionProtocol int32
 
@@ -208,6 +387,16 @@ const (
 	EXTENSION_PROTOCOL_LSP         = 4
 	EXTENSION_PROTOCOL_HTTP_JSON   = 5
 )
+
+// ExtensionProtocol_name maps an enum value to its contract name.
+var ExtensionProtocol_name = map[int32]string{
+	0: "EXTENSION_PROTOCOL_UNSPECIFIED",
+	1: "EXTENSION_PROTOCOL_PLUGIN_V2",
+	2: "EXTENSION_PROTOCOL_PLUGIN_V3",
+	3: "EXTENSION_PROTOCOL_MCP",
+	4: "EXTENSION_PROTOCOL_LSP",
+	5: "EXTENSION_PROTOCOL_HTTP_JSON",
+}
 
 type EntrypointType int32
 
@@ -227,6 +416,23 @@ const (
 	ENTRYPOINT_TYPE_UI_SKIN                 = 12
 )
 
+// EntrypointType_name maps an enum value to its contract name.
+var EntrypointType_name = map[int32]string{
+	0:  "ENTRYPOINT_TYPE_UNSPECIFIED",
+	1:  "ENTRYPOINT_TYPE_DIALECT_PROVIDER",
+	2:  "ENTRYPOINT_TYPE_CATALOG_OBJECT_PROVIDER",
+	3:  "ENTRYPOINT_TYPE_CONNECTION_OPENER",
+	4:  "ENTRYPOINT_TYPE_GRID_RENDERER",
+	5:  "ENTRYPOINT_TYPE_CELL_EDITOR",
+	6:  "ENTRYPOINT_TYPE_RESULT_TRANSFORMER",
+	7:  "ENTRYPOINT_TYPE_IMPORTER",
+	8:  "ENTRYPOINT_TYPE_EXPORTER",
+	9:  "ENTRYPOINT_TYPE_SQL_ACTION",
+	10: "ENTRYPOINT_TYPE_EDITOR_INTELLIGENCE",
+	11: "ENTRYPOINT_TYPE_AI_TOOL_PROVIDER",
+	12: "ENTRYPOINT_TYPE_UI_SKIN",
+}
+
 type Permission int32
 
 const (
@@ -242,6 +448,20 @@ const (
 	PERMISSION_UI_NOTIFY      = 9
 )
 
+// Permission_name maps an enum value to its contract name.
+var Permission_name = map[int32]string{
+	0: "PERMISSION_UNSPECIFIED",
+	1: "PERMISSION_NET_DB",
+	2: "PERMISSION_NET_MCP",
+	3: "PERMISSION_NET_GENERAL",
+	4: "PERMISSION_FS_READ_CONFIG",
+	5: "PERMISSION_FS_WRITE_DATA",
+	6: "PERMISSION_PROCESS_SPAWN",
+	7: "PERMISSION_ENV_READ",
+	8: "PERMISSION_UI_CLIPBOARD",
+	9: "PERMISSION_UI_NOTIFY",
+}
+
 type DataPolicy int32
 
 const (
@@ -251,6 +471,14 @@ const (
 	DATA_POLICY_NO_USER_DATA         = 3
 )
 
+// DataPolicy_name maps an enum value to its contract name.
+var DataPolicy_name = map[int32]string{
+	0: "DATA_POLICY_UNSPECIFIED",
+	1: "DATA_POLICY_EXPORT_THEN_PRESERVE",
+	2: "DATA_POLICY_EXPORT_THEN_DELETE",
+	3: "DATA_POLICY_NO_USER_DATA",
+}
+
 type KeyKind int32
 
 const (
@@ -259,6 +487,13 @@ const (
 	KEY_KIND_TEXT         = 2
 )
 
+// KeyKind_name maps an enum value to its contract name.
+var KeyKind_name = map[int32]string{
+	0: "KEY_KIND_NOT_SEEKABLE",
+	1: "KEY_KIND_INTEGER",
+	2: "KEY_KIND_TEXT",
+}
+
 type Level int32
 
 const (
@@ -266,6 +501,13 @@ const (
 	LEVEL_WRITE       = 1
 	LEVEL_DESTRUCTIVE = 2
 )
+
+// Level_name maps an enum value to its contract name.
+var Level_name = map[int32]string{
+	0: "LEVEL_READ",
+	1: "LEVEL_WRITE",
+	2: "LEVEL_DESTRUCTIVE",
+}
 
 type SensitivityLevel int32
 
@@ -276,6 +518,15 @@ const (
 	SENSITIVITY_LEVEL_CONFIDENTIAL = 3
 	SENSITIVITY_LEVEL_RESTRICTED   = 4
 )
+
+// SensitivityLevel_name maps an enum value to its contract name.
+var SensitivityLevel_name = map[int32]string{
+	0: "SENSITIVITY_LEVEL_UNSPECIFIED",
+	1: "SENSITIVITY_LEVEL_PUBLIC",
+	2: "SENSITIVITY_LEVEL_INTERNAL",
+	3: "SENSITIVITY_LEVEL_CONFIDENTIAL",
+	4: "SENSITIVITY_LEVEL_RESTRICTED",
+}
 
 type DatabaseKind int32
 
@@ -294,6 +545,247 @@ const (
 	DATABASE_KIND_SQLITE      = 11
 	DATABASE_KIND_ORACLEDSN   = 12
 )
+
+// DatabaseKind_name maps an enum value to its contract name.
+var DatabaseKind_name = map[int32]string{
+	0:  "DATABASE_KIND_UNSPECIFIED",
+	1:  "DATABASE_KIND_MYSQL",
+	2:  "DATABASE_KIND_POSTGRES",
+	3:  "DATABASE_KIND_MSSQL",
+	4:  "DATABASE_KIND_ORACLE",
+	5:  "DATABASE_KIND_DM",
+	6:  "DATABASE_KIND_MONGO",
+	7:  "DATABASE_KIND_CLICKHOUSE",
+	8:  "DATABASE_KIND_DUCKDB",
+	9:  "DATABASE_KIND_TRINO",
+	10: "DATABASE_KIND_REDIS",
+	11: "DATABASE_KIND_SQLITE",
+	12: "DATABASE_KIND_ORACLEDSN",
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v AdviceKind) String() string {
+	if n, ok := AdviceKind_name[int32(v)]; ok {
+		return n
+	}
+	return "AdviceKind(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v AdviceIntent) String() string {
+	if n, ok := AdviceIntent_name[int32(v)]; ok {
+		return n
+	}
+	return "AdviceIntent(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v ExecutionMode) String() string {
+	if n, ok := ExecutionMode_name[int32(v)]; ok {
+		return n
+	}
+	return "ExecutionMode(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v SignatureAlgorithm) String() string {
+	if n, ok := SignatureAlgorithm_name[int32(v)]; ok {
+		return n
+	}
+	return "SignatureAlgorithm(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v VerificationStatus) String() string {
+	if n, ok := VerificationStatus_name[int32(v)]; ok {
+		return n
+	}
+	return "VerificationStatus(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v Capability) String() string {
+	if n, ok := Capability_name[int32(v)]; ok {
+		return n
+	}
+	return "Capability(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v Code) String() string {
+	if n, ok := Code_name[int32(v)]; ok {
+		return n
+	}
+	return "Code(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v NodeType) String() string {
+	if n, ok := NodeType_name[int32(v)]; ok {
+		return n
+	}
+	return "NodeType(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v TablePriority) String() string {
+	if n, ok := TablePriority_name[int32(v)]; ok {
+		return n
+	}
+	return "TablePriority(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v TruncationReason) String() string {
+	if n, ok := TruncationReason_name[int32(v)]; ok {
+		return n
+	}
+	return "TruncationReason(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v RetirementPhase) String() string {
+	if n, ok := RetirementPhase_name[int32(v)]; ok {
+		return n
+	}
+	return "RetirementPhase(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v LicenseKind) String() string {
+	if n, ok := LicenseKind_name[int32(v)]; ok {
+		return n
+	}
+	return "LicenseKind(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v LicenseCheckStage) String() string {
+	if n, ok := LicenseCheckStage_name[int32(v)]; ok {
+		return n
+	}
+	return "LicenseCheckStage(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v SettlementStatus) String() string {
+	if n, ok := SettlementStatus_name[int32(v)]; ok {
+		return n
+	}
+	return "SettlementStatus(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v Currency) String() string {
+	if n, ok := Currency_name[int32(v)]; ok {
+		return n
+	}
+	return "Currency(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v DeliveryMode) String() string {
+	if n, ok := DeliveryMode_name[int32(v)]; ok {
+		return n
+	}
+	return "DeliveryMode(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v EmbeddedTarget) String() string {
+	if n, ok := EmbeddedTarget_name[int32(v)]; ok {
+		return n
+	}
+	return "EmbeddedTarget(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v EmbeddedAbiError) String() string {
+	if n, ok := EmbeddedAbiError_name[int32(v)]; ok {
+		return n
+	}
+	return "EmbeddedAbiError(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v ExtensionKind) String() string {
+	if n, ok := ExtensionKind_name[int32(v)]; ok {
+		return n
+	}
+	return "ExtensionKind(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v ExtensionRuntime) String() string {
+	if n, ok := ExtensionRuntime_name[int32(v)]; ok {
+		return n
+	}
+	return "ExtensionRuntime(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v ExtensionProtocol) String() string {
+	if n, ok := ExtensionProtocol_name[int32(v)]; ok {
+		return n
+	}
+	return "ExtensionProtocol(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v EntrypointType) String() string {
+	if n, ok := EntrypointType_name[int32(v)]; ok {
+		return n
+	}
+	return "EntrypointType(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v Permission) String() string {
+	if n, ok := Permission_name[int32(v)]; ok {
+		return n
+	}
+	return "Permission(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v DataPolicy) String() string {
+	if n, ok := DataPolicy_name[int32(v)]; ok {
+		return n
+	}
+	return "DataPolicy(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v KeyKind) String() string {
+	if n, ok := KeyKind_name[int32(v)]; ok {
+		return n
+	}
+	return "KeyKind(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v Level) String() string {
+	if n, ok := Level_name[int32(v)]; ok {
+		return n
+	}
+	return "Level(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v SensitivityLevel) String() string {
+	if n, ok := SensitivityLevel_name[int32(v)]; ok {
+		return n
+	}
+	return "SensitivityLevel(" + strconv.Itoa(int(v)) + ")"
+}
+
+// String returns the contract name of the value, or "Name(n)" when unknown.
+func (v DatabaseKind) String() string {
+	if n, ok := DatabaseKind_name[int32(v)]; ok {
+		return n
+	}
+	return "DatabaseKind(" + strconv.Itoa(int(v)) + ")"
+}
 
 type AdviceEvidence struct {
 	Source string `json:"source"`

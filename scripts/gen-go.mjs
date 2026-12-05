@@ -89,10 +89,29 @@ const lines = [
   `// Code generated from workspace-spec @ ${commit}. DO NOT EDIT.`,
   'package spec',
   '',
+  'import "strconv"',
+  '',
 ];
+// Enum name tables and String methods: a consumer that meets an enum as a
+// wire literal ("net:db") needs the value<->name mapping at runtime.
+const stringers = [];
 for (const [name, vals] of Object.entries(all.enums)) {
   lines.push(`type ${name} int32`, 'const (', ...vals, ')', '');
+  const names = vals.map((v) => v.trim().match(/^(\w+) = (\d+)$/)).filter(Boolean);
+  lines.push(`// ${name}_name maps an enum value to its contract name.`, `var ${name}_name = map[int32]string{`);
+  for (const [, nm, n] of names) lines.push(`\t${n}: ${JSON.stringify(nm)},`);
+  lines.push('}', '');
+  stringers.push(
+    `// String returns the contract name of the value, or "Name(n)" when unknown.`,
+    `func (v ${name}) String() string {`,
+    `\tif n, ok := ${name}_name[int32(v)]; ok {`,
+    '\t\treturn n',
+    '\t}',
+    `\treturn ${JSON.stringify(name + '(')} + strconv.Itoa(int(v)) + ")"`,
+    '}', '',
+  );
 }
+lines.push(...stringers);
 for (const [name, fields] of Object.entries(all.messages)) {
   lines.push(`type ${name} struct {`);
   for (const f of fields) {
