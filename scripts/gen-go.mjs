@@ -102,9 +102,27 @@ for (const [name, fields] of Object.entries(all.messages)) {
   lines.push('}', '');
 }
 writeFileSync(join(OUT, 'spec.go'), lines.join('\n'));
+// The JSON Schema documents travel with the Go bindings so a consumer (the
+// manifest loader in host-sdk) validates against the contract itself instead
+// of a copy it would have to keep in sync.
+const SCHEMA = join(ROOT, 'schema');
+const schemaFiles = readdirSync(SCHEMA).filter((f) => f.endsWith('.json')).sort();
+const schemaLines = [
+  `// Code generated from workspace-spec @ ${commit}. DO NOT EDIT.`,
+  'package spec',
+  '',
+  '// EmbeddedSchemas holds the JSON Schema documents of workspace-spec/schema,',
+  '// keyed by file name.',
+  'var EmbeddedSchemas = map[string]string{',
+];
+for (const f of schemaFiles) {
+  schemaLines.push(`\t${JSON.stringify(f)}: ${JSON.stringify(readFileSync(join(SCHEMA, f), 'utf8'))},`);
+}
+schemaLines.push('}', '', '// EmbeddedSchema returns one embedded schema document, or "" when there is none.', 'func EmbeddedSchema(name string) string { return EmbeddedSchemas[name] }', '');
+writeFileSync(join(OUT, 'schemas.go'), schemaLines.join('\n'));
 writeFileSync(join(OUT, 'go.mod'), `module github.com/Ben-guanzhi/workspace-spec/gen/go/spec\n\ngo 1.26.0\n`);
 // Keep generated Go canonical so `gofmt -l` is clean in CI.
 try {
-  execFileSync('gofmt', ['-w', join(OUT, 'spec.go')], { stdio: 'ignore' });
+  execFileSync('gofmt', ['-w', join(OUT, 'spec.go'), join(OUT, 'schemas.go')], { stdio: 'ignore' });
 } catch { /* gofmt not on PATH: generated code is still valid Go */ }
 console.log(`[gen-go] spec.go @ ${commit.slice(0, 8)}: ${Object.keys(all.messages).length} messages, ${Object.keys(all.enums).length} enums`);

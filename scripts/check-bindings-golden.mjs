@@ -49,7 +49,7 @@ function normalize(path, text) {
 }
 
 const generated = [
-  'gen/go/spec/spec.go', 'gen/go/spec/go.mod',
+  'gen/go/spec/spec.go', 'gen/go/spec/go.mod', 'gen/go/spec/schemas.go',
   'gen/rust/src/lib.rs', 'gen/rust/Cargo.toml',
   'gen/ts/spec.ts', 'gen/ts/package.json', 'gen/ts/tsconfig.json',
   'gen/go/spec/mcp_tools.go', 'gen/ts/mcp-tools.ts', 'gen/rust/src/mcp_tools.rs',
