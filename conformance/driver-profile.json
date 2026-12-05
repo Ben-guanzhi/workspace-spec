@@ -1,0 +1,104 @@
+{
+  "note": "驱动插件 profile v2 conformance 用例（DRIVER-PROFILE-v2.md §四，Gate 11）。语言中立：Go/Rust runner 读同一份文件，判定必须与 PROTOCOL-v2.md / DRIVER-PFILE-v2.md 条文一致。Profile 是 v2 定义域收窄，不替代 29 条完整 v2 用例（Gate 7）。",
+  "groups": [
+    {
+      "id": "profile-method-set",
+      "description": "最小方法集（connect/execute/streamExecute/probe/close），扩面走 spec PR",
+      "cases": [
+        {
+          "name": "profile-min-methods",
+          "rule": "DRIVER-PROFILE-v2.md §1：五方法最小集全部声明",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "postgres", "profile": {"name": "driver/v1", "methods": ["connect", "execute", "streamExecute", "probe", "close"]}},
+          "expect": "accept"
+        },
+        {
+          "name": "profile-min-subset",
+          "rule": "DRIVER-PROFILE-v2.md §1：只声明 connect/execute/probe/close（无 stream）合法",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "sqlite", "profile": {"name": "driver/v1", "methods": ["connect", "execute", "probe", "close"]}},
+          "expect": "accept"
+        },
+        {
+          "name": "profile-unknown-method-reject",
+          "rule": "DRIVER-PROFILE-v2.md §2.2：未知方法名在 banner 阶段拒绝",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "mysql", "profile": {"name": "driver/v1", "methods": ["connect", "execute", "browse"]}},
+          "expect": "reject"
+        },
+        {
+          "name": "profile-undeclared-method-not-supported",
+          "rule": "DRIVER-PROFILE-v2.md §1：未声明的方法被调用必须返回 ERR_NOT_SUPPORTED，不得返回空结果",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "sqlite", "profile": {"name": "driver/v1", "methods": ["connect", "execute", "probe", "close"]}},
+          "call": "streamExecute",
+          "expect_code": "ERR_NOT_SUPPORTED"
+        }
+      ]
+    },
+    {
+      "id": "profile-compat",
+      "description": "profile 是可选声明；无 profile / 未知 profile 名走完整 v2 路径",
+      "cases": [
+        {
+          "name": "profile-absent-full-v2",
+          "rule": "DRIVER-PROFILE-v2.md §〇：无 profile 字段的插件走完整 v2 协议路径",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "postgres", "name": "full-plugin"},
+          "expect": "accept",
+          "expect_profile": null
+        },
+        {
+          "name": "profile-unknown-name-fallback",
+          "rule": "DRIVER-PROFILE-v2.md §2.1：未知 profile 名按未声明处理，不得拒绝启动",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "postgres", "profile": {"name": "driver/v2-future", "methods": ["connect", "execute"]}},
+          "expect": "accept",
+          "expect_profile": null
+        },
+        {
+          "name": "profile-v1-plugin-unchanged",
+          "rule": "DRIVER-PROFILE-v2.md §〇：v1 插件不加 profile 字段，行为零变化",
+          "banner": {"proto": "dbcore-plugin", "version": 1, "kind": "sqlite", "name": "legacy"},
+          "expect": "accept",
+          "expect_negotiated": 1
+        }
+      ]
+    },
+    {
+      "id": "profile-negotiation",
+      "description": "streaming 仍要求双方都声明（复用 PROTOCOL-v2 §3）",
+      "cases": [
+        {
+          "name": "profile-stream-negotiated",
+          "rule": "DRIVER-PROFILE-v2.md §2.3：profile 声明 streaming 且双方支持 → 协商到 v2",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "postgres", "profile": {"name": "driver/v1", "methods": ["connect", "execute", "streamExecute", "probe", "close"], "supports": {"streaming": true}}},
+          "pong": {"methods": ["connect", "execute", "streamExecute", "probe", "close"], "supports": {"streaming": true}},
+          "expect_negotiated": 2
+        },
+        {
+          "name": "profile-stream-fallback-host-v1",
+          "rule": "DRIVER-PROFILE-v2.md §2.3：宿主只支持 v1 时回退 v1",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "postgres", "profile": {"name": "driver/v1", "methods": ["connect", "execute", "streamExecute", "probe", "close"], "supports": {"streaming": true}}},
+          "pong": {"methods": ["connect", "execute", "streamExecute"], "supports": {"streaming": true}},
+          "host_max_version": 1,
+          "expect_negotiated": 1
+        }
+      ]
+    },
+    {
+      "id": "profile-probe-honesty",
+      "description": "能力探测必须诚实标注；不支持返回 ERR_NOT_SUPPORTED（宪法规则 5）",
+      "cases": [
+        {
+          "name": "profile-probe-supported",
+          "rule": "DRIVER-PROFILE-v2.md §2.4：probe 返回 Capability 列表",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "postgres", "profile": {"name": "driver/v1", "methods": ["connect", "execute", "probe", "close"]}},
+          "probe": {"kind": "postgres"},
+          "expect_result": {"kind": "postgres", "supported": ["CAPABILITY_KEYSET_PAGING", "CAPABILITY_SQL_RISK"]}
+        },
+        {
+          "name": "profile-probe-unsupported",
+          "rule": "DRIVER-PROFILE-v2.md §2.4：不支持的能力返回 ERR_NOT_SUPPORTED，不得空列表",
+          "banner": {"proto": "dbcore-plugin", "version": 2, "kind": "sqlite", "profile": {"name": "driver/v1", "methods": ["connect", "execute", "probe", "close"]}},
+          "probe": {"kind": "sqlite", "capability": "CAPABILITY_PACKAGE_READER"},
+          "expect_code": "ERR_NOT_SUPPORTED"
+        }
+      ]
+    }
+  ]
+}

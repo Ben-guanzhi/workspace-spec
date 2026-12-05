@@ -1,10 +1,38 @@
-// Code generated from workspace-spec @ 863051ae67b8964e315b8e13aafbdc947b41da08. DO NOT EDIT.
+// Code generated from workspace-spec @ 8acf62be490e60ada1b12d4fdcf3b1419b40629b. DO NOT EDIT.
 //! Language-neutral contract types shared by every Rust host.
 #![allow(clippy::derivable_impls)]
 use serde::{Deserialize, Serialize};
 
 mod mcp_tools;
 pub use mcp_tools::mcp_tools;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SignatureAlgorithm {
+	#[default]
+	#[serde(rename = "SIGNATURE_ALGORITHM_UNSPECIFIED")]
+	SignatureAlgorithmUnspecified = 0,
+	#[serde(rename = "SIGNATURE_ALGORITHM_COSIGN_ECDSA_P256")]
+	SignatureAlgorithmCosignEcdsaP256 = 1,
+	#[serde(rename = "SIGNATURE_ALGORITHM_COSIGN_RSA_PSS")]
+	SignatureAlgorithmCosignRsaPss = 2,
+	#[serde(rename = "SIGNATURE_ALGORITHM_IN_TOTO_DSSE")]
+	SignatureAlgorithmInTotoDsse = 3,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum VerificationStatus {
+	#[default]
+	#[serde(rename = "VERIFICATION_STATUS_UNSPECIFIED")]
+	VerificationStatusUnspecified = 0,
+	#[serde(rename = "VERIFICATION_STATUS_VERIFIED")]
+	VerificationStatusVerified = 1,
+	#[serde(rename = "VERIFICATION_STATUS_UNSIGNED")]
+	VerificationStatusUnsigned = 2,
+	#[serde(rename = "VERIFICATION_STATUS_INVALID")]
+	VerificationStatusInvalid = 3,
+	#[serde(rename = "VERIFICATION_STATUS_UNVERIFIED")]
+	VerificationStatusUnverified = 4,
+}
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Capability {
@@ -148,6 +176,64 @@ pub enum DatabaseKind {
 	DatabaseKindSqlite = 11,
 	#[serde(rename = "DATABASE_KIND_ORACLEDSN")]
 	DatabaseKindOracledsn = 12,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SignatureEnvelope {
+    #[serde(rename = "payload_type")]
+    pub payload_type: String,
+    #[serde(rename = "payload")]
+    pub payload: String,
+    #[serde(rename = "signature")]
+    pub signature: String,
+    #[serde(rename = "key_id")]
+    pub key_id: String,
+    #[serde(rename = "algorithm")]
+    pub algorithm: SignatureAlgorithm,
+    #[serde(rename = "artifact_digest")]
+    pub artifact_digest: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SBOMReference {
+    #[serde(rename = "format")]
+    pub format: String,
+    #[serde(rename = "uri")]
+    pub uri: String,
+    #[serde(rename = "digest")]
+    pub digest: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ProvenanceAssertion {
+    #[serde(rename = "builder_id")]
+    pub builder_id: String,
+    #[serde(rename = "source_repository")]
+    pub source_repository: String,
+    #[serde(rename = "source_ref")]
+    pub source_ref: String,
+    #[serde(rename = "build_invocation")]
+    pub build_invocation: String,
+    #[serde(rename = "material_digests")]
+    pub material_digests: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AttestationBundle {
+    #[serde(rename = "artifact_name")]
+    pub artifact_name: String,
+    #[serde(rename = "artifact_version")]
+    pub artifact_version: String,
+    #[serde(rename = "signature")]
+    pub signature: SignatureEnvelope,
+    #[serde(rename = "sbom")]
+    pub sbom: SBOMReference,
+    #[serde(rename = "provenance")]
+    pub provenance: ProvenanceAssertion,
+    #[serde(rename = "directory_digest")]
+    pub directory_digest: String,
+    #[serde(rename = "status")]
+    pub status: VerificationStatus,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

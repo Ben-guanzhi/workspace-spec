@@ -1,0 +1,67 @@
+// L0 contract: supply-chain attestation (architecture v4 #2).
+// Shapes follow cosign / in-toto standards; this repo does NOT invent
+// cryptography. publishgate v2 (L2) produces these; market 2.5 (L5)
+// verifies them at install time. Hash proves bytes, attestation proves
+// origin + builder + signature — both are required.
+syntax = "proto3";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/attestation;attestation";
+
+// Signature algorithm identifiers. Only well-known standards are allowed;
+// a custom scheme is explicitly out of scope (architecture v4 §八).
+enum SignatureAlgorithm {
+  SIGNATURE_ALGORITHM_UNSPECIFIED = 0;
+  SIGNATURE_ALGORITHM_COSIGN_ECDSA_P256 = 1;  // cosign keyless / subkey
+  SIGNATURE_ALGORITHM_COSIGN_RSA_PSS = 2;
+  SIGNATURE_ALGORITHM_IN_TOTO_DSSE = 3;
+}
+
+// Verification outcome. Fail-closed: UNVERIFIED must be treated as reject.
+enum VerificationStatus {
+  VERIFICATION_STATUS_UNSPECIFIED = 0;
+  VERIFICATION_STATUS_VERIFIED = 1;
+  VERIFICATION_STATUS_UNSIGNED = 2;    // legacy plugin inside compatibility window
+  VERIFICATION_STATUS_INVALID = 3;     // bad signature or mismatch -> reject
+  VERIFICATION_STATUS_UNVERIFIED = 4;  // not checked -> reject
+}
+
+// Signature envelope (cosign/in-toto shape). The signature covers the
+// artifact digest AND the attestation payload; presence alone proves nothing.
+message SignatureEnvelope {
+  string payload_type = 1;             // in-toto statement type, e.g. application/vnd.in-toto+json
+  string payload = 2;                  // base64-encoded attestation payload
+  string signature = 3;                // base64-encoded signature over payload
+  string key_id = 4;                   // online subkey id; root key is offline
+  SignatureAlgorithm algorithm = 5;
+  string artifact_digest = 6;          // sha256:<hex> of the artifact bytes
+}
+
+// SBOM reference. The full SBOM is an external document (CycloneDX/SPDX);
+// this field pins its digest so it cannot be swapped.
+message SBOMReference {
+  string format = 1;                   // "cyclonedx-1.5" | "spdx-2.3"
+  string uri = 2;                      // location of the SBOM document
+  string digest = 3;                   // sha256:<hex> of the SBOM document
+}
+
+// Provenance assertion (in-toto statement predicates).
+message ProvenanceAssertion {
+  string builder_id = 1;               // e.g. GitHub Actions run URI
+  string source_repository = 2;
+  string source_ref = 3;               // commit/tag the artifact was built from
+  string build_invocation = 4;         // reproducible build recipe / workflow ref
+  repeated string material_digests = 5; // dependency digests captured at build time
+}
+
+// The bundle publishgate v2 emits and the market verifies.
+message AttestationBundle {
+  string artifact_name = 1;
+  string artifact_version = 2;
+  SignatureEnvelope signature = 3;
+  SBOMReference sbom = 4;
+  ProvenanceAssertion provenance = 5;
+  string directory_digest = 6;         // sha256:<hex>; computed LAST, after all checks
+  VerificationStatus status = 7;
+}

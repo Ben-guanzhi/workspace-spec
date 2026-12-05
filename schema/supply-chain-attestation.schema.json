@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://workspace-spec.local/schema/supply-chain-attestation.schema.json",
+  "title": "AttestationBundle",
+  "description": "Supply-chain trust bundle for a published plugin (architecture v4 #2). Produced by publishgate v2, verified by vivastudio market 2.5. Signature covers artifact digest + attestation payload; directory digest is computed only after all checks pass.",
+  "type": "object",
+  "required": ["artifactName", "artifactVersion", "signature", "sbom", "provenance", "directoryDigest", "status"],
+  "properties": {
+    "artifactName": { "type": "string", "minLength": 1 },
+    "artifactVersion": { "type": "string", "minLength": 1 },
+    "signature": {
+      "type": "object",
+      "description": "cosign / in-toto signature envelope; do not invent cryptography (v4 §八).",
+      "required": ["payloadType", "payload", "signature", "keyId", "algorithm", "artifactDigest"],
+      "properties": {
+        "payloadType": { "type": "string", "enum": ["application/vnd.in-toto+json", "application/vnd.dev.sigstore.bundle+json"] },
+        "payload": { "type": "string", "description": "base64-encoded attestation payload" },
+        "signature": { "type": "string", "description": "base64-encoded signature over payload" },
+        "keyId": { "type": "string", "minLength": 1 },
+        "algorithm": { "type": "string", "enum": ["COSIGN_ECDSA_P256", "COSIGN_RSA_PSS", "IN_TOTO_DSSE"] },
+        "artifactDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      },
+      "additionalProperties": false
+    },
+    "sbom": {
+      "type": "object",
+      "description": "SBOM reference with pinned digest so the document cannot be swapped.",
+      "required": ["format", "uri", "digest"],
+      "properties": {
+        "format": { "type": "string", "enum": ["cyclonedx-1.5", "spdx-2.3"] },
+        "uri": { "type": "string", "minLength": 1 },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "description": "in-toto provenance assertions about who built what from where.",
+      "required": ["builderId", "sourceRepository", "sourceRef", "buildInvocation"],
+      "properties": {
+        "builderId": { "type": "string", "minLength": 1 },
+        "sourceRepository": { "type": "string", "minLength": 1 },
+        "sourceRef": { "type": "string", "minLength": 1 },
+        "buildInvocation": { "type": "string", "minLength": 1 },
+        "materialDigests": { "type": "array", "items": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } }
+      },
+      "additionalProperties": false
+    },
+    "directoryDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "Computed LAST by publishgate v2, after sign/SBOM/provenance all pass." },
+    "status": { "type": "string", "enum": ["VERIFIED", "UNSIGNED", "INVALID", "UNVERIFIED"], "description": "UNSIGNED is only valid inside the one-cycle compatibility window; UNVERIFIED/INVALID always reject." }
+  },
+  "additionalProperties": false
+}

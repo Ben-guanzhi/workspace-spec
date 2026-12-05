@@ -1,5 +1,24 @@
-// Code generated from workspace-spec @ 863051ae67b8964e315b8e13aafbdc947b41da08. DO NOT EDIT.
+// Code generated from workspace-spec @ 8acf62be490e60ada1b12d4fdcf3b1419b40629b. DO NOT EDIT.
 package spec
+
+type SignatureAlgorithm int32
+
+const (
+	SIGNATURE_ALGORITHM_UNSPECIFIED       = 0
+	SIGNATURE_ALGORITHM_COSIGN_ECDSA_P256 = 1
+	SIGNATURE_ALGORITHM_COSIGN_RSA_PSS    = 2
+	SIGNATURE_ALGORITHM_IN_TOTO_DSSE      = 3
+)
+
+type VerificationStatus int32
+
+const (
+	VERIFICATION_STATUS_UNSPECIFIED = 0
+	VERIFICATION_STATUS_VERIFIED    = 1
+	VERIFICATION_STATUS_UNSIGNED    = 2
+	VERIFICATION_STATUS_INVALID     = 3
+	VERIFICATION_STATUS_UNVERIFIED  = 4
+)
 
 type Capability int32
 
@@ -92,6 +111,39 @@ const (
 	DATABASE_KIND_SQLITE      = 11
 	DATABASE_KIND_ORACLEDSN   = 12
 )
+
+type SignatureEnvelope struct {
+	PayloadType    string             `json:"payload_type"`
+	Payload        string             `json:"payload"`
+	Signature      string             `json:"signature"`
+	KeyId          string             `json:"key_id"`
+	Algorithm      SignatureAlgorithm `json:"algorithm"`
+	ArtifactDigest string             `json:"artifact_digest"`
+}
+
+type SBOMReference struct {
+	Format string `json:"format"`
+	Uri    string `json:"uri"`
+	Digest string `json:"digest"`
+}
+
+type ProvenanceAssertion struct {
+	BuilderId        string   `json:"builder_id"`
+	SourceRepository string   `json:"source_repository"`
+	SourceRef        string   `json:"source_ref"`
+	BuildInvocation  string   `json:"build_invocation"`
+	MaterialDigests  []string `json:"material_digests"`
+}
+
+type AttestationBundle struct {
+	ArtifactName    string              `json:"artifact_name"`
+	ArtifactVersion string              `json:"artifact_version"`
+	Signature       SignatureEnvelope   `json:"signature"`
+	Sbom            SBOMReference       `json:"sbom"`
+	Provenance      ProvenanceAssertion `json:"provenance"`
+	DirectoryDigest string              `json:"directory_digest"`
+	Status          VerificationStatus  `json:"status"`
+}
 
 type ProbeCapabilitiesRequest struct {
 	Kind DatabaseKind `json:"kind"`

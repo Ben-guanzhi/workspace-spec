@@ -1,4 +1,19 @@
-// Code generated from workspace-spec @ 863051ae67b8964e315b8e13aafbdc947b41da08. DO NOT EDIT.
+// Code generated from workspace-spec @ 8acf62be490e60ada1b12d4fdcf3b1419b40629b. DO NOT EDIT.
+
+export enum SignatureAlgorithm {
+	SignatureAlgorithmUnspecified = 0,
+	SignatureAlgorithmCosignEcdsaP256 = 1,
+	SignatureAlgorithmCosignRsaPss = 2,
+	SignatureAlgorithmInTotoDsse = 3,
+}
+
+export enum VerificationStatus {
+	VerificationStatusUnspecified = 0,
+	VerificationStatusVerified = 1,
+	VerificationStatusUnsigned = 2,
+	VerificationStatusInvalid = 3,
+	VerificationStatusUnverified = 4,
+}
 
 export enum Capability {
 	CapabilityUnspecified = 0,
@@ -74,6 +89,39 @@ export enum DatabaseKind {
 	DatabaseKindRedis = 10,
 	DatabaseKindSqlite = 11,
 	DatabaseKindOracledsn = 12,
+}
+
+export interface SignatureEnvelope {
+	payloadType?: string;
+	payload?: string;
+	signature?: string;
+	keyId?: string;
+	algorithm?: SignatureAlgorithm;
+	artifactDigest?: string;
+}
+
+export interface SBOMReference {
+	format?: string;
+	uri?: string;
+	digest?: string;
+}
+
+export interface ProvenanceAssertion {
+	builderId?: string;
+	sourceRepository?: string;
+	sourceRef?: string;
+	buildInvocation?: string;
+	materialDigests: Array<string>;
+}
+
+export interface AttestationBundle {
+	artifactName?: string;
+	artifactVersion?: string;
+	signature?: SignatureEnvelope;
+	sbom?: SBOMReference;
+	provenance?: ProvenanceAssertion;
+	directoryDigest?: string;
+	status?: VerificationStatus;
 }
 
 export interface ProbeCapabilitiesRequest {
