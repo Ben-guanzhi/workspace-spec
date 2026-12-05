@@ -1,0 +1,30 @@
+{
+  "apiVersion": "extension/v1alpha1",
+  "kind": "tool",
+  "metadata": {
+    "id": "com.bengz.tool.ai-db-agent",
+    "name": "AI DB Agent",
+    "version": "0.1.0",
+    "vendor": "bengz",
+    "license": "Apache-2.0"
+  },
+  "spec": {
+    "host": ">=3.2.0",
+    "protocol": "mcp",
+    "runtime": "process",
+    "entrypoints": [
+      {
+        "type": "ai-tool-provider",
+        "id": "ai-db-agent",
+        "impl": "process:ai-db-agent/aidbagent-desktop.exe"
+      }
+    ],
+    "permissions": [
+      "net:mcp"
+    ],
+    "uninstall": {
+      "dataPolicy": "no-user-data",
+      "requiresNoActiveConnection": false
+    }
+  }
+}

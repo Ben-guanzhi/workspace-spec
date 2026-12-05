@@ -1,0 +1,137 @@
+// L0 contract: ADR-001 optional-component manifest (extension | plugin | tool).
+//
+// 与 schema/extension-manifest.schema.json 语义等价：字段按 camelCase/snake_case
+// 一一对应（唯一例外见下），枚举字面量按归一化规则一一对应；两份契约由
+// scripts/roundtrip-manifest.mjs 机器对账，任何一侧单独改动都会让门禁变红。
+//
+// 唯一的结构差异（路线图 T1.2 要求 proto 定义 HostConstraint 类型）：
+//   schema  spec.host（string，兼容窗口）      <-> proto spec.host.version_range
+//   schema  spec.protocol（enum 字面量）        <-> proto spec.host.protocol
+//
+// 约束来自 ADR-001：
+//   R7  kind 三分类；runtime=wasm 为保留值——不做 WASM 插件宿主
+//       （v5 #9 裁定，2026-12-05 复议维持），宿主遇到必须拒绝；
+//   R8  权限默认拒绝：未声明的权限即无，运行时申请得到 ErrNotPermitted；
+//   R9  可选件之间只有软依赖：requires[].optional 必须为 true；
+//   R10 卸载：用户数据可导出（data_policy）+ requires_no_active_connection。
+syntax = "proto3";
+
+package workspace.v1;
+
+option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/spec;spec";
+
+// 可选件三分类。
+enum ExtensionKind {
+  EXTENSION_KIND_UNSPECIFIED = 0;
+  EXTENSION_KIND_EXTENSION = 1;  // 随宿主打包，可禁用
+  EXTENSION_KIND_PLUGIN = 2;     // 进程外 sidecar
+  EXTENSION_KIND_TOOL = 3;       // 外部进程，只注册不内置
+}
+
+// 运行形态。WASM 为保留值，宿主必须拒绝。
+enum ExtensionRuntime {
+  EXTENSION_RUNTIME_UNSPECIFIED = 0;
+  EXTENSION_RUNTIME_INPROC = 1;
+  EXTENSION_RUNTIME_WASM = 2;
+  EXTENSION_RUNTIME_PROCESS = 3;
+}
+
+// plugin / tool 的线上协议。值为组件实现的最高版本，协商失败回退到上一版。
+enum ExtensionProtocol {
+  EXTENSION_PROTOCOL_UNSPECIFIED = 0;
+  EXTENSION_PROTOCOL_PLUGIN_V2 = 1;
+  EXTENSION_PROTOCOL_PLUGIN_V3 = 2;
+  EXTENSION_PROTOCOL_MCP = 3;
+  EXTENSION_PROTOCOL_LSP = 4;
+  EXTENSION_PROTOCOL_HTTP_JSON = 5;
+}
+
+// 扩展点（路线图 §4.2）。grid-renderer / cell-editor 与 importer / exporter 可单独寻址。
+enum EntrypointType {
+  ENTRYPOINT_TYPE_UNSPECIFIED = 0;
+  ENTRYPOINT_TYPE_DIALECT_PROVIDER = 1;
+  ENTRYPOINT_TYPE_CATALOG_OBJECT_PROVIDER = 2;
+  ENTRYPOINT_TYPE_CONNECTION_OPENER = 3;
+  ENTRYPOINT_TYPE_GRID_RENDERER = 4;
+  ENTRYPOINT_TYPE_CELL_EDITOR = 5;
+  ENTRYPOINT_TYPE_RESULT_TRANSFORMER = 6;
+  ENTRYPOINT_TYPE_IMPORTER = 7;
+  ENTRYPOINT_TYPE_EXPORTER = 8;
+  ENTRYPOINT_TYPE_SQL_ACTION = 9;
+  ENTRYPOINT_TYPE_EDITOR_INTELLIGENCE = 10;
+  ENTRYPOINT_TYPE_AI_TOOL_PROVIDER = 11;
+  ENTRYPOINT_TYPE_UI_SKIN = 12;
+}
+
+// 权限词表（封闭，路线图 §4.3）。默认拒绝；未声明即无。
+enum Permission {
+  PERMISSION_UNSPECIFIED = 0;
+  PERMISSION_NET_DB = 1;
+  PERMISSION_NET_MCP = 2;
+  PERMISSION_NET_GENERAL = 3;
+  PERMISSION_FS_READ_CONFIG = 4;
+  PERMISSION_FS_WRITE_DATA = 5;
+  PERMISSION_PROCESS_SPAWN = 6;
+  PERMISSION_ENV_READ = 7;
+  PERMISSION_UI_CLIPBOARD = 8;
+  PERMISSION_UI_NOTIFY = 9;
+}
+
+// 卸载时的用户数据处置。
+enum DataPolicy {
+  DATA_POLICY_UNSPECIFIED = 0;
+  DATA_POLICY_EXPORT_THEN_PRESERVE = 1;  // 导出到宿主 catalog 后保留
+  DATA_POLICY_EXPORT_THEN_DELETE = 2;    // 导出到宿主 catalog 后删除
+  DATA_POLICY_NO_USER_DATA = 3;          // 组件不存用户数据
+}
+
+// 宿主兼容窗口 + 协议。
+message HostConstraint {
+  string version_range = 1;            // 比较器 + semver，例：">=3.2.0 <5.0.0"
+  ExtensionProtocol protocol = 2;
+}
+
+// 一个扩展点实现。impl 的前缀必须与 spec.runtime 一致：
+//   inproc:<go 包路径>#<构造符号> | wasm:<模块文件>#<导出名> | process:<包内二进制路径>
+message Entrypoint {
+  EntrypointType type = 1;
+  string id = 2;
+  string impl = 3;
+}
+
+// 软依赖。optional 必须为 true（R9）。
+message ExtensionRequires {
+  string id = 1;
+  string version = 2;                  // 版本窗口，例：">=1.0.0"
+  bool optional = 3;
+}
+
+message UninstallPolicy {
+  DataPolicy data_policy = 1;
+  bool requires_no_active_connection = 2;
+}
+
+message ExtensionMetadata {
+  string id = 1;                       // 反向域名，例：com.bengz.ext.ddl-viewer
+  string name = 2;
+  string version = 3;                  // semver
+  string vendor = 4;
+  string license = 5;                  // SPDX 表达式
+  string description = 6;
+}
+
+message ExtensionSpec {
+  HostConstraint host = 1;
+  ExtensionRuntime runtime = 2;
+  repeated Entrypoint entrypoints = 3;
+  repeated Permission permissions = 4;
+  repeated ExtensionRequires requires = 5;
+  UninstallPolicy uninstall = 6;
+}
+
+message ExtensionManifest {
+  string api_version = 1;              // 当前：extension/v1alpha1
+  ExtensionKind kind = 2;
+  ExtensionMetadata metadata = 3;
+  ExtensionSpec spec = 4;
+}

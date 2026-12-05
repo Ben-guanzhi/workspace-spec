@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, basename } from 'node:path';
+import { listProtos } from './proto-common.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const PROTO = join(ROOT, 'proto');
@@ -79,7 +80,7 @@ function parseProto(text) {
 
 mkdirSync(OUT, { recursive: true });
 const all = { messages: {}, enums: {} };
-for (const file of readdirSync(PROTO).filter((f) => f.endsWith('.proto')).sort()) {
+for (const file of listProtos(PROTO)) {
   const parsed = parseProto(readFileSync(join(PROTO, file), 'utf8'));
   Object.assign(all.messages, parsed.messages);
   Object.assign(all.enums, parsed.enums);

@@ -91,10 +91,23 @@ export function parseProto(text) {
   return out;
 }
 
-// parseAll reads every .proto in dir and merges into one shape.
+// listProtos returns every .proto under dir (including versioned subdirs such
+// as proto/extension/v1/), as sorted forward-slash paths relative to dir.
+// Flat files keep their bare names, so their relative order is unchanged.
+export function listProtos(protoDir, prefix = '') {
+  const out = [];
+  for (const entry of readdirSync(protoDir, { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) out.push(...listProtos(join(protoDir, entry.name), rel));
+    else if (entry.name.endsWith('.proto')) out.push(rel);
+  }
+  return out.sort();
+}
+
+// parseAll reads every .proto in dir (recursively) and merges into one shape.
 export function parseAll(protoDir) {
   const all = { messages: {}, enums: {} };
-  for (const file of readdirSync(protoDir).filter((f) => f.endsWith('.proto')).sort()) {
+  for (const file of listProtos(protoDir)) {
     const parsed = parseProto(readFileSync(join(protoDir, file), 'utf8'));
     Object.assign(all.messages, parsed.messages);
     Object.assign(all.enums, parsed.enums);

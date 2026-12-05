@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ bceff4deeb10d0fd8f2a50ac15849ba2318ad24d. DO NOT EDIT.
+// Code generated from workspace-spec @ b6cca83a3b6e1f2d0a939edcefbdab1506812eef. DO NOT EDIT.
 package spec
 
 type AdviceKind int32
@@ -178,6 +178,77 @@ const (
 	EMBEDDED_ERR_TOO_LARGE           = 3
 	EMBEDDED_ERR_CAPABILITY_NOT_PURE = 4
 	EMBEDDED_ERR_INTERNAL            = 5
+)
+
+type ExtensionKind int32
+
+const (
+	EXTENSION_KIND_UNSPECIFIED = 0
+	EXTENSION_KIND_EXTENSION   = 1
+	EXTENSION_KIND_PLUGIN      = 2
+	EXTENSION_KIND_TOOL        = 3
+)
+
+type ExtensionRuntime int32
+
+const (
+	EXTENSION_RUNTIME_UNSPECIFIED = 0
+	EXTENSION_RUNTIME_INPROC      = 1
+	EXTENSION_RUNTIME_WASM        = 2
+	EXTENSION_RUNTIME_PROCESS     = 3
+)
+
+type ExtensionProtocol int32
+
+const (
+	EXTENSION_PROTOCOL_UNSPECIFIED = 0
+	EXTENSION_PROTOCOL_PLUGIN_V2   = 1
+	EXTENSION_PROTOCOL_PLUGIN_V3   = 2
+	EXTENSION_PROTOCOL_MCP         = 3
+	EXTENSION_PROTOCOL_LSP         = 4
+	EXTENSION_PROTOCOL_HTTP_JSON   = 5
+)
+
+type EntrypointType int32
+
+const (
+	ENTRYPOINT_TYPE_UNSPECIFIED             = 0
+	ENTRYPOINT_TYPE_DIALECT_PROVIDER        = 1
+	ENTRYPOINT_TYPE_CATALOG_OBJECT_PROVIDER = 2
+	ENTRYPOINT_TYPE_CONNECTION_OPENER       = 3
+	ENTRYPOINT_TYPE_GRID_RENDERER           = 4
+	ENTRYPOINT_TYPE_CELL_EDITOR             = 5
+	ENTRYPOINT_TYPE_RESULT_TRANSFORMER      = 6
+	ENTRYPOINT_TYPE_IMPORTER                = 7
+	ENTRYPOINT_TYPE_EXPORTER                = 8
+	ENTRYPOINT_TYPE_SQL_ACTION              = 9
+	ENTRYPOINT_TYPE_EDITOR_INTELLIGENCE     = 10
+	ENTRYPOINT_TYPE_AI_TOOL_PROVIDER        = 11
+	ENTRYPOINT_TYPE_UI_SKIN                 = 12
+)
+
+type Permission int32
+
+const (
+	PERMISSION_UNSPECIFIED    = 0
+	PERMISSION_NET_DB         = 1
+	PERMISSION_NET_MCP        = 2
+	PERMISSION_NET_GENERAL    = 3
+	PERMISSION_FS_READ_CONFIG = 4
+	PERMISSION_FS_WRITE_DATA  = 5
+	PERMISSION_PROCESS_SPAWN  = 6
+	PERMISSION_ENV_READ       = 7
+	PERMISSION_UI_CLIPBOARD   = 8
+	PERMISSION_UI_NOTIFY      = 9
+)
+
+type DataPolicy int32
+
+const (
+	DATA_POLICY_UNSPECIFIED          = 0
+	DATA_POLICY_EXPORT_THEN_PRESERVE = 1
+	DATA_POLICY_EXPORT_THEN_DELETE   = 2
+	DATA_POLICY_NO_USER_DATA         = 3
 )
 
 type KeyKind int32
@@ -643,6 +714,53 @@ type EmbeddedAbiDescriptor struct {
 	Header  EmbeddedAbiHeader      `json:"header"`
 	Exports []EmbeddedExport       `json:"exports"`
 	Memory  EmbeddedMemoryContract `json:"memory"`
+}
+
+type HostConstraint struct {
+	VersionRange string            `json:"version_range"`
+	Protocol     ExtensionProtocol `json:"protocol"`
+}
+
+type Entrypoint struct {
+	Type EntrypointType `json:"type"`
+	Id   string         `json:"id"`
+	Impl string         `json:"impl"`
+}
+
+type ExtensionRequires struct {
+	Id       string `json:"id"`
+	Version  string `json:"version"`
+	Optional bool   `json:"optional"`
+}
+
+type UninstallPolicy struct {
+	DataPolicy                 DataPolicy `json:"data_policy"`
+	RequiresNoActiveConnection bool       `json:"requires_no_active_connection"`
+}
+
+type ExtensionMetadata struct {
+	Id          string `json:"id"`
+	Name        string `json:"name"`
+	Version     string `json:"version"`
+	Vendor      string `json:"vendor"`
+	License     string `json:"license"`
+	Description string `json:"description"`
+}
+
+type ExtensionSpec struct {
+	Host        HostConstraint      `json:"host"`
+	Runtime     ExtensionRuntime    `json:"runtime"`
+	Entrypoints []Entrypoint        `json:"entrypoints"`
+	Permissions []Permission        `json:"permissions"`
+	Requires    []ExtensionRequires `json:"requires"`
+	Uninstall   UninstallPolicy     `json:"uninstall"`
+}
+
+type ExtensionManifest struct {
+	ApiVersion string            `json:"api_version"`
+	Kind       ExtensionKind     `json:"kind"`
+	Metadata   ExtensionMetadata `json:"metadata"`
+	Spec       ExtensionSpec     `json:"spec"`
 }
 
 type Column struct {

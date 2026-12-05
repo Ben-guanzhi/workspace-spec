@@ -68,6 +68,13 @@ jobs:
         shell: bash
         run: node scripts/check-spec-sync.mjs
 
+      # ADR-001 / P1：可选件 manifest 契约完整性（schema 样例 + schema<->proto
+      # 结构对账 + 值 round-trip + schema-runner conformance 用例）。
+      - name: "Gate 2b — extension manifest: schema <-> proto round-trip"
+        working-directory: workspace-spec
+        shell: bash
+        run: node scripts/roundtrip-manifest.mjs
+
       - name: "Gate 3a — fixture from real kernel output"
         working-directory: workspace-spec/conformance/go
         run: go test -count=1 -run TestWriteTSRoundTripFixture ./...

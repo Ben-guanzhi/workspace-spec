@@ -1,0 +1,164 @@
+{
+  "note": "可选件生命周期 conformance 用例（ADR-001 / 路线图 P1 T1.4）。语言中立：每条给出输入与期望判定，判据全部来自 plugin-protocol/PROTOCOL-v3.md 的条文，不得由任一端实现回写。P1 只定义用例；runner 字段标明由谁执行——'schema' 的用例已由 scripts/roundtrip-manifest.mjs 执行，'pending' 的用例等待 P2（host-sdk/extension）、P4（tools 注册中心）、P5（分发链）的 runner 落地。pending 用例在 runner 落地前不计入 Gate 7 的通过数。",
+  "groups": [
+    {
+      "id": "manifest",
+      "description": "安装期 manifest 校验（PROTOCOL-v3 §1）",
+      "cases": [
+        {
+          "name": "manifest-valid",
+          "rule": "§1 manifest 结构合法即可进入后续协商",
+          "input": { "fixture": "schema/fixtures/extension-manifest/valid/ddl-viewer-extension.json" },
+          "expect": "accept",
+          "runner": "schema"
+        },
+        {
+          "name": "manifest-invalid",
+          "rule": "§1 manifest 不符合 schema 时拒绝安装，错误码 ERR_MANIFEST_INVALID",
+          "input": { "fixture": "schema/fixtures/extension-manifest/invalid/missing-entrypoints.json" },
+          "expect": "reject",
+          "code": "ERR_MANIFEST_INVALID",
+          "runner": "schema"
+        },
+        {
+          "name": "permission-out-of-scope",
+          "rule": "§1 / §7 申请了未声明或词表之外的权限：拒绝该调用并写审计日志（含能力名，不含内容）",
+          "input": {
+            "manifest": { "permissions": ["net:db"] },
+            "request": { "permission": "fs:write-data" }
+          },
+          "expect": "reject",
+          "code": "ERR_NOT_PERMITTED",
+          "audit": { "capability": "fs:write-data" },
+          "runner": "pending"
+        },
+        {
+          "name": "dependency-cycle",
+          "rule": "§1 / §7 spec.requires 构成的有向图有环时拒绝安装",
+          "input": {
+            "requires": {
+              "com.bengz.ext.a": ["com.bengz.ext.b"],
+              "com.bengz.ext.b": ["com.bengz.ext.c"],
+              "com.bengz.ext.c": ["com.bengz.ext.a"]
+            }
+          },
+          "expect": "reject",
+          "code": "ERR_DEPENDENCY_CYCLE",
+          "runner": "pending"
+        },
+        {
+          "name": "host-window-out-of-range",
+          "rule": "§1.2 宿主版本不满足 spec.host 的全部比较器时拒绝安装",
+          "input": { "host": ">=3.2.0 <5.0.0", "hostVersion": "5.0.0" },
+          "expect": "reject",
+          "code": "ERR_HOST_INCOMPATIBLE",
+          "runner": "pending"
+        },
+        {
+          "name": "host-window-in-range",
+          "rule": "§1.2 宿主版本满足全部比较器即通过",
+          "input": { "host": ">=3.2.0 <5.0.0", "hostVersion": "3.2.1" },
+          "expect": "accept",
+          "runner": "pending"
+        }
+      ]
+    },
+    {
+      "id": "distribution",
+      "description": "分发链（签名与事务化安装）。签名算法由 supply-chain-attestation.schema.json / publishgate v2 定义，本文件不预设",
+      "cases": [
+        {
+          "name": "signature-verify",
+          "rule": "安装前校验签名与摘要；签名覆盖的字节被改动即拒绝",
+          "input": { "artifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000", "tampered": true },
+          "expect": "reject",
+          "code": "ERR_SIGNATURE_INVALID",
+          "runner": "pending",
+          "owner": "P5"
+        },
+        {
+          "name": "upgrade-rollback",
+          "rule": "升级中途失败时回滚到上一版本，状态与数据一致",
+          "input": { "from": "1.2.0", "to": "1.3.0", "failAt": "install", "stateBefore": "enabled" },
+          "expect": "rollback",
+          "stateAfter": "enabled",
+          "versionAfter": "1.2.0",
+          "runner": "pending",
+          "owner": "P5"
+        }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "description": "生命周期与卸载语义（PROTOCOL-v3 §1.1、§3、§6）",
+      "cases": [
+        {
+          "name": "uninstall-residue",
+          "rule": "§3 / ADR-001 R10 卸载后：零核心引用残留、零孤儿进程、注册表清空",
+          "input": { "component": "com.bengz.ext.ddl-viewer", "action": "uninstall" },
+          "expect": "accept",
+          "residue": { "coreReferences": 0, "orphanProcesses": 0, "registryEntries": 0 },
+          "runner": "pending",
+          "owner": "P2"
+        },
+        {
+          "name": "soft-dependency-missing",
+          "rule": "§1.1 缺失的可选依赖只禁用依赖它的入口点，不阻塞安装",
+          "input": {
+            "requires": [{ "id": "com.bengz.ext.catalog", "version": ">=1.0.0", "optional": true }],
+            "installed": [],
+            "entrypoints": [{ "id": "ddl-viewer", "needs": ["com.bengz.ext.catalog"] }, { "id": "plain-viewer", "needs": [] }]
+          },
+          "expect": "degrade",
+          "state": "enabled",
+          "disabledEntrypoints": ["ddl-viewer"],
+          "runner": "pending",
+          "owner": "P2"
+        },
+        {
+          "name": "data-export",
+          "rule": "§3 dataPolicy 为 export-then-* 时插件把用户数据写到宿主导出位置并回传 exportedRef",
+          "input": { "method": "lifecycle.uninstall", "params": { "dataPolicy": "export-then-delete" } },
+          "expect": "accept",
+          "result": { "ok": true, "exportedRef": "present" },
+          "runner": "pending",
+          "owner": "P2"
+        },
+        {
+          "name": "concurrent-lifecycle",
+          "rule": "§6 同一组件的生命周期迁移串行化；迁移中的新操作被拒绝且不改变状态",
+          "input": { "component": "com.bengz.ext.ddl-viewer", "inFlight": "disable", "concurrent": "uninstall", "stateBefore": "enabled" },
+          "expect": "reject",
+          "code": "ERR_BUSY",
+          "stateAfter": "enabled",
+          "runner": "pending",
+          "owner": "P2"
+        }
+      ]
+    },
+    {
+      "id": "streaming",
+      "description": "中止与背压（PROTOCOL-v3 §4、§5）",
+      "cases": [
+        {
+          "name": "cancel-propagation",
+          "rule": "§4 宿主发 {cancel:{id}} 后插件停止生产并回 ERR_STREAM_ABORTED；宿主保留已收行并标记不完整",
+          "input": { "supports": { "cancel": true }, "inFlight": 7, "receivedRows": 2, "frame": { "cancel": { "id": 7 } } },
+          "expect": "accept",
+          "result": { "rowsKept": 2, "incomplete": true, "code": "ERR_STREAM_ABORTED" },
+          "runner": "pending",
+          "owner": "P2"
+        },
+        {
+          "name": "backpressure-credit",
+          "rule": "§5 声明 supports.backpressure 的插件超发超过 credit + 1024 行即判违规",
+          "input": { "supports": { "backpressure": true }, "credit": 512, "sent": 1537 },
+          "expect": "reject",
+          "code": "ERR_BACKPRESSURE",
+          "runner": "pending",
+          "owner": "P2"
+        }
+      ]
+    }
+  ]
+}

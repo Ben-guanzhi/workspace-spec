@@ -1,5 +1,5 @@
 {
-  "specCommit": "bceff4deeb10d0fd8f2a50ac15849ba2318ad24d",
+  "specCommit": "b6cca83a3b6e1f2d0a939edcefbdab1506812eef",
   "protos": [
     "proto/advice.proto",
     "proto/attestation.proto",
@@ -9,6 +9,7 @@
     "proto/deprecation.proto",
     "proto/economic.proto",
     "proto/embedded.proto",
+    "proto/extension/v1/extension.proto",
     "proto/grid.proto",
     "proto/mcp.proto",
     "proto/risk.proto",
@@ -16,5 +17,5 @@
     "proto/session.proto"
   ],
   "plugin": "protoc-gen-prost",
-  "generatedAt": "2026-12-05T09:25:58.739Z"
+  "generatedAt": "2026-12-05T13:37:36.736Z"
 }

@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://workspace-spec.local/schema/extension-manifest.schema.json",
+  "title": "ExtensionManifest",
+  "description": "ADR-001 optional-component manifest. One contract for three kinds (ADR-001 R7): extension (built in, can be disabled), plugin (out-of-process sidecar), tool (external process, registered only — never embedded). Permissions are deny-by-default: an undeclared permission is not granted (R8/R9). Mirror of proto/extension/v1/extension.proto; the two are checked against each other by scripts/roundtrip-manifest.mjs.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": { "const": "extension/v1alpha1" },
+    "kind": {
+      "enum": ["extension", "plugin", "tool"],
+      "description": "extension = compiled into the host (runtime inproc); plugin = out-of-process sidecar; tool = external process that the host only registers and never embeds (ADR-001 D5)."
+    },
+    "metadata": { "$ref": "#/$defs/metadata" },
+    "spec": { "$ref": "#/$defs/spec" }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "extension" } }, "required": ["kind"] },
+      "then": { "properties": { "spec": { "properties": { "runtime": { "const": "inproc" } } } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "plugin" } }, "required": ["kind"] },
+      "then": { "properties": { "spec": { "properties": { "runtime": { "enum": ["process", "wasm"] } } } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "tool" } }, "required": ["kind"] },
+      "then": {
+        "properties": {
+          "spec": {
+            "required": ["protocol"],
+            "properties": { "runtime": { "const": "process" }, "protocol": { "enum": ["mcp", "lsp", "http-json", "plugin/v2", "plugin/v3"] } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "spec": { "required": ["runtime"], "properties": { "runtime": { "const": "inproc" } } } }, "required": ["spec"] },
+      "then": { "properties": { "spec": { "properties": { "entrypoints": { "items": { "properties": { "impl": { "pattern": "^inproc:[A-Za-z0-9._/-]+#[A-Za-z_][A-Za-z0-9_]*$" } } } } } } } }
+    },
+    {
+      "if": { "properties": { "spec": { "required": ["runtime"], "properties": { "runtime": { "const": "wasm" } } } }, "required": ["spec"] },
+      "then": { "properties": { "spec": { "properties": { "entrypoints": { "items": { "properties": { "impl": { "pattern": "^wasm:[^#\\s]+#[A-Za-z_][A-Za-z0-9_]*$" } } } } } } } }
+    },
+    {
+      "if": { "properties": { "spec": { "required": ["runtime"], "properties": { "runtime": { "const": "process" } } } }, "required": ["spec"] },
+      "then": { "properties": { "spec": { "properties": { "entrypoints": { "items": { "properties": { "impl": { "pattern": "^process:[^#\\s]+$" } } } } } } } }
+    }
+  ],
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
+      "description": "Semantic version (MAJOR.MINOR.PATCH, optional pre-release)."
+    },
+    "versionRange": {
+      "type": "string",
+      "pattern": "^(>=|<=|>|<|=|\\^|~)[0-9]+\\.[0-9]+\\.[0-9]+(( >=| <=| >| <| =| \\^| ~)[0-9]+\\.[0-9]+\\.[0-9]+)*$",
+      "description": "One or more space-separated comparators, e.g. \">=3.2.0 <5.0.0\" (compatibility window)."
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["id", "name", "version", "vendor", "license"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$",
+          "description": "Stable reverse-DNS identifier, e.g. com.bengz.ext.ddl-viewer."
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "$ref": "#/$defs/semver" },
+        "vendor": { "type": "string", "minLength": 1 },
+        "license": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.+-]+( (OR|AND) [A-Za-z0-9.+-]+)*$",
+          "description": "SPDX expression (e.g. Apache-2.0, MIT OR Apache-2.0). Must be on the LICENSES.md allow-list to be distributable."
+        },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "entrypoint": {
+      "type": "object",
+      "required": ["type", "id", "impl"],
+      "properties": {
+        "type": {
+          "enum": [
+            "dialect-provider",
+            "catalog-object-provider",
+            "connection-opener",
+            "grid-renderer",
+            "cell-editor",
+            "result-transformer",
+            "importer",
+            "exporter",
+            "sql-action",
+            "editor-intelligence",
+            "ai-tool-provider",
+            "ui-skin"
+          ],
+          "description": "Extension point this entrypoint plugs into (roadmap §4.2; grid-renderer / cell-editor and importer / exporter are separately addressable)."
+        },
+        "id": { "type": "string", "minLength": 1 },
+        "impl": {
+          "type": "string",
+          "anyOf": [
+            { "pattern": "^inproc:[A-Za-z0-9._/-]+#[A-Za-z_][A-Za-z0-9_]*$", "description": "inproc: <go package path>#<constructor symbol>" },
+            { "pattern": "^wasm:[^#\\s]+#[A-Za-z_][A-Za-z0-9_]*$", "description": "wasm: <module file>#<export>. Reserved: WASM plugin hosts are not built (v5 #9 ruling, reaffirmed 2026-12-05); hosts must reject runtime=wasm." },
+            { "pattern": "^process:[^#\\s]+$", "description": "process: <binary path relative to the package root>" }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "permission": {
+      "enum": [
+        "net:db",
+        "net:mcp",
+        "net:general",
+        "fs:read-config",
+        "fs:write-data",
+        "process:spawn",
+        "env:read",
+        "ui:clipboard",
+        "ui:notify"
+      ],
+      "description": "Closed vocabulary (roadmap §4.3). Deny by default: anything not declared here is not granted; a request for it yields ErrNotPermitted and an audit entry."
+    },
+    "requires": {
+      "type": "object",
+      "required": ["id", "version", "optional"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$" },
+        "version": { "$ref": "#/$defs/versionRange" },
+        "optional": {
+          "const": true,
+          "description": "Only soft dependencies are allowed between optional components (ADR-001 R9). A missing optional dependency degrades the feature; it never blocks install."
+        }
+      },
+      "additionalProperties": false
+    },
+    "uninstall": {
+      "type": "object",
+      "required": ["dataPolicy", "requiresNoActiveConnection"],
+      "properties": {
+        "dataPolicy": {
+          "enum": ["export-then-preserve", "export-then-delete", "no-user-data"],
+          "description": "ADR-001 R10: user data must be exportable. export-then-preserve / export-then-delete hand the data to the host catalog first; no-user-data declares the component stores nothing."
+        },
+        "requiresNoActiveConnection": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "spec": {
+      "type": "object",
+      "required": ["host", "runtime", "entrypoints", "uninstall"],
+      "properties": {
+        "host": { "$ref": "#/$defs/versionRange" },
+        "protocol": {
+          "enum": ["plugin/v2", "plugin/v3", "mcp", "lsp", "http-json"],
+          "description": "Wire protocol for plugin / tool kinds. protocol-version is the highest version the component implements; on failed negotiation the host falls back to the previous version (PROTOCOL-v3.md)."
+        },
+        "runtime": {
+          "enum": ["inproc", "wasm", "process"],
+          "description": "wasm is a reserved value: no WASM plugin host is built (v5 #9 ruling, reaffirmed 2026-12-05), so a host must refuse runtime=wasm."
+        },
+        "entrypoints": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/entrypoint" } },
+        "permissions": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/permission" } },
+        "requires": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/requires" } },
+        "uninstall": { "$ref": "#/$defs/uninstall" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

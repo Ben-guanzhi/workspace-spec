@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { listProtos } from './proto-common.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const PROTO = join(ROOT, 'proto');
@@ -18,7 +19,7 @@ function specCommit() {
   }
 }
 
-const protos = readdirSync(PROTO).filter(f => f.endsWith('.proto'));
+const protos = listProtos(PROTO);
 if (protos.length === 0) throw new Error('no .proto files found');
 
 const commit = specCommit();

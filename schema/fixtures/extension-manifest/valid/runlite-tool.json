@@ -1,0 +1,27 @@
+{
+  "apiVersion": "extension/v1alpha1",
+  "kind": "tool",
+  "metadata": {
+    "id": "com.bengz.tool.runlite",
+    "name": "Runlite",
+    "version": "1.4.2",
+    "vendor": "bengz",
+    "license": "Apache-2.0"
+  },
+  "spec": {
+    "host": ">=3.2.0 <5.0.0",
+    "protocol": "http-json",
+    "runtime": "process",
+    "entrypoints": [
+      {
+        "type": "sql-action",
+        "id": "runlite",
+        "impl": "process:runlite/runlite.exe"
+      }
+    ],
+    "uninstall": {
+      "dataPolicy": "no-user-data",
+      "requiresNoActiveConnection": false
+    }
+  }
+}

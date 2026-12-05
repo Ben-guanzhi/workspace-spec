@@ -1,0 +1,26 @@
+{
+  "apiVersion": "extension/v1alpha1",
+  "kind": "extension",
+  "metadata": {
+    "id": "com.bengz.ext.sample",
+    "name": "Sample",
+    "version": "1.0.0",
+    "vendor": "bengz",
+    "license": "Apache-2.0"
+  },
+  "spec": {
+    "host": "3.2.0..5.0.0",
+    "runtime": "inproc",
+    "entrypoints": [
+      {
+        "type": "exporter",
+        "id": "sample",
+        "impl": "inproc:github.com/Ben-guanzhi/TableProGo/extensions/sample#New"
+      }
+    ],
+    "uninstall": {
+      "dataPolicy": "no-user-data",
+      "requiresNoActiveConnection": true
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "apiVersion": "extension/v1alpha1",
+  "kind": "plugin",
+  "metadata": {
+    "id": "com.bengz.plugin.export",
+    "name": "Export Sidecar",
+    "version": "2.0.0",
+    "vendor": "bengz",
+    "license": "Apache-2.0"
+  },
+  "spec": {
+    "host": ">=3.2.0 <5.0.0",
+    "protocol": "plugin/v3",
+    "runtime": "process",
+    "entrypoints": [
+      {
+        "type": "exporter",
+        "id": "sample",
+        "impl": "process:bin/export-sidecar.exe"
+      }
+    ],
+    "permissions": [
+      "fs:write-data",
+      "net:db"
+    ],
+    "requires": [
+      {
+        "id": "com.bengz.ext.catalog",
+        "version": ">=1.0.0",
+        "optional": true
+      }
+    ],
+    "uninstall": {
+      "dataPolicy": "export-then-delete",
+      "requiresNoActiveConnection": false
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "apiVersion": "extension/v1alpha1",
+  "kind": "tool",
+  "metadata": {
+    "id": "com.bengz.ext.sample",
+    "name": "Sample",
+    "version": "1.0.0",
+    "vendor": "bengz",
+    "license": "Apache-2.0"
+  },
+  "spec": {
+    "host": ">=3.2.0",
+    "runtime": "process",
+    "entrypoints": [
+      {
+        "type": "exporter",
+        "id": "sample",
+        "impl": "process:bin/tool.exe"
+      }
+    ],
+    "uninstall": {
+      "dataPolicy": "no-user-data",
+      "requiresNoActiveConnection": false
+    }
+  }
+}

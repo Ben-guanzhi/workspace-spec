@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ bceff4deeb10d0fd8f2a50ac15849ba2318ad24d. DO NOT EDIT.
+// Code generated from workspace-spec @ b6cca83a3b6e1f2d0a939edcefbdab1506812eef. DO NOT EDIT.
 
 export enum AdviceKind {
 	AdviceKindUnspecified = 0,
@@ -141,6 +141,65 @@ export enum EmbeddedAbiError {
 	EmbeddedErrTooLarge = 3,
 	EmbeddedErrCapabilityNotPure = 4,
 	EmbeddedErrInternal = 5,
+}
+
+export enum ExtensionKind {
+	ExtensionKindUnspecified = 0,
+	ExtensionKindExtension = 1,
+	ExtensionKindPlugin = 2,
+	ExtensionKindTool = 3,
+}
+
+export enum ExtensionRuntime {
+	ExtensionRuntimeUnspecified = 0,
+	ExtensionRuntimeInproc = 1,
+	ExtensionRuntimeWasm = 2,
+	ExtensionRuntimeProcess = 3,
+}
+
+export enum ExtensionProtocol {
+	ExtensionProtocolUnspecified = 0,
+	ExtensionProtocolPluginV2 = 1,
+	ExtensionProtocolPluginV3 = 2,
+	ExtensionProtocolMcp = 3,
+	ExtensionProtocolLsp = 4,
+	ExtensionProtocolHttpJson = 5,
+}
+
+export enum EntrypointType {
+	EntrypointTypeUnspecified = 0,
+	EntrypointTypeDialectProvider = 1,
+	EntrypointTypeCatalogObjectProvider = 2,
+	EntrypointTypeConnectionOpener = 3,
+	EntrypointTypeGridRenderer = 4,
+	EntrypointTypeCellEditor = 5,
+	EntrypointTypeResultTransformer = 6,
+	EntrypointTypeImporter = 7,
+	EntrypointTypeExporter = 8,
+	EntrypointTypeSqlAction = 9,
+	EntrypointTypeEditorIntelligence = 10,
+	EntrypointTypeAiToolProvider = 11,
+	EntrypointTypeUiSkin = 12,
+}
+
+export enum Permission {
+	PermissionUnspecified = 0,
+	PermissionNetDb = 1,
+	PermissionNetMcp = 2,
+	PermissionNetGeneral = 3,
+	PermissionFsReadConfig = 4,
+	PermissionFsWriteData = 5,
+	PermissionProcessSpawn = 6,
+	PermissionEnvRead = 7,
+	PermissionUiClipboard = 8,
+	PermissionUiNotify = 9,
+}
+
+export enum DataPolicy {
+	DataPolicyUnspecified = 0,
+	DataPolicyExportThenPreserve = 1,
+	DataPolicyExportThenDelete = 2,
+	DataPolicyNoUserData = 3,
 }
 
 export enum KeyKind {
@@ -598,6 +657,53 @@ export interface EmbeddedAbiDescriptor {
 	header?: EmbeddedAbiHeader;
 	exports: Array<EmbeddedExport>;
 	memory?: EmbeddedMemoryContract;
+}
+
+export interface HostConstraint {
+	versionRange?: string;
+	protocol?: ExtensionProtocol;
+}
+
+export interface Entrypoint {
+	type?: EntrypointType;
+	id?: string;
+	impl?: string;
+}
+
+export interface ExtensionRequires {
+	id?: string;
+	version?: string;
+	optional?: boolean;
+}
+
+export interface UninstallPolicy {
+	dataPolicy?: DataPolicy;
+	requiresNoActiveConnection?: boolean;
+}
+
+export interface ExtensionMetadata {
+	id?: string;
+	name?: string;
+	version?: string;
+	vendor?: string;
+	license?: string;
+	description?: string;
+}
+
+export interface ExtensionSpec {
+	host?: HostConstraint;
+	runtime?: ExtensionRuntime;
+	entrypoints: Array<Entrypoint>;
+	permissions: Array<Permission>;
+	requires: Array<ExtensionRequires>;
+	uninstall?: UninstallPolicy;
+}
+
+export interface ExtensionManifest {
+	apiVersion?: string;
+	kind?: ExtensionKind;
+	metadata?: ExtensionMetadata;
+	spec?: ExtensionSpec;
 }
 
 export interface Column {

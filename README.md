@@ -52,6 +52,25 @@ proto/*.proto ──protoc──▶ gen/go/     (Go module, versioned require)
 Go 直连 dbcore 与 Rust 绑定读取同一份用例，输出必须逐字节一致。
 CI 矩阵强制执行；任何不一致阻断合并。
 
+## 可选件契约（ADR-001 / P1）
+
+extension / plugin / tool 三类可选件共用一份 manifest 契约，两份定义必须一起改：
+
+| 文件 | 内容 |
+|---|---|
+| `schema/extension-manifest.schema.json` | JSON Schema 2020-12；样例在 `schema/fixtures/extension-manifest/{valid,invalid}/` |
+| `proto/extension/v1/extension.proto` | 与 schema 语义等价的 protobuf（生成器支持 `proto/` 子目录） |
+| `plugin-protocol/PROTOCOL-v3.md` | 协议 v3 草案：加法演进，v1/v2 零改动，协商失败回退 v2 |
+| `conformance/extension-lifecycle.json` | 生命周期用例；`runner` 字段标明由谁执行，`pending` 的在 P2 / P5 落地前不计入通过数 |
+
+`node scripts/roundtrip-manifest.mjs`（`npm run manifest`）是这三者之间的门禁：
+合法样例全过、非法样例全拒、schema 与 proto 的叶子字段和枚举集合一致、
+每个合法样例 schema-JSON → proto-JSON → schema-JSON 逐字节一致。
+
+约束（2026-12-05 复议）：不做 WASM 插件宿主，维持
+`docs/wasm-plugin-host-assessment.md` 的裁定；manifest 的 `runtime=wasm`
+是保留值，宿主必须拒绝。
+
 ## 版本策略
 
 - Tag 格式：`vMAJOR.MINOR.PATCH`；Go 子模块发布另打 `gen/go/spec/vX.Y.Z`。

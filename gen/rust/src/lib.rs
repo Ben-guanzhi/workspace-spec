@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ bceff4deeb10d0fd8f2a50ac15849ba2318ad24d. DO NOT EDIT.
+// Code generated from workspace-spec @ b6cca83a3b6e1f2d0a939edcefbdab1506812eef. DO NOT EDIT.
 //! Language-neutral contract types shared by every Rust host.
 #![allow(clippy::derivable_impls)]
 use serde::{Deserialize, Serialize};
@@ -272,6 +272,118 @@ pub enum EmbeddedAbiError {
 	EmbeddedErrCapabilityNotPure = 4,
 	#[serde(rename = "EMBEDDED_ERR_INTERNAL")]
 	EmbeddedErrInternal = 5,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ExtensionKind {
+	#[default]
+	#[serde(rename = "EXTENSION_KIND_UNSPECIFIED")]
+	ExtensionKindUnspecified = 0,
+	#[serde(rename = "EXTENSION_KIND_EXTENSION")]
+	ExtensionKindExtension = 1,
+	#[serde(rename = "EXTENSION_KIND_PLUGIN")]
+	ExtensionKindPlugin = 2,
+	#[serde(rename = "EXTENSION_KIND_TOOL")]
+	ExtensionKindTool = 3,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ExtensionRuntime {
+	#[default]
+	#[serde(rename = "EXTENSION_RUNTIME_UNSPECIFIED")]
+	ExtensionRuntimeUnspecified = 0,
+	#[serde(rename = "EXTENSION_RUNTIME_INPROC")]
+	ExtensionRuntimeInproc = 1,
+	#[serde(rename = "EXTENSION_RUNTIME_WASM")]
+	ExtensionRuntimeWasm = 2,
+	#[serde(rename = "EXTENSION_RUNTIME_PROCESS")]
+	ExtensionRuntimeProcess = 3,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ExtensionProtocol {
+	#[default]
+	#[serde(rename = "EXTENSION_PROTOCOL_UNSPECIFIED")]
+	ExtensionProtocolUnspecified = 0,
+	#[serde(rename = "EXTENSION_PROTOCOL_PLUGIN_V2")]
+	ExtensionProtocolPluginV2 = 1,
+	#[serde(rename = "EXTENSION_PROTOCOL_PLUGIN_V3")]
+	ExtensionProtocolPluginV3 = 2,
+	#[serde(rename = "EXTENSION_PROTOCOL_MCP")]
+	ExtensionProtocolMcp = 3,
+	#[serde(rename = "EXTENSION_PROTOCOL_LSP")]
+	ExtensionProtocolLsp = 4,
+	#[serde(rename = "EXTENSION_PROTOCOL_HTTP_JSON")]
+	ExtensionProtocolHttpJson = 5,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EntrypointType {
+	#[default]
+	#[serde(rename = "ENTRYPOINT_TYPE_UNSPECIFIED")]
+	EntrypointTypeUnspecified = 0,
+	#[serde(rename = "ENTRYPOINT_TYPE_DIALECT_PROVIDER")]
+	EntrypointTypeDialectProvider = 1,
+	#[serde(rename = "ENTRYPOINT_TYPE_CATALOG_OBJECT_PROVIDER")]
+	EntrypointTypeCatalogObjectProvider = 2,
+	#[serde(rename = "ENTRYPOINT_TYPE_CONNECTION_OPENER")]
+	EntrypointTypeConnectionOpener = 3,
+	#[serde(rename = "ENTRYPOINT_TYPE_GRID_RENDERER")]
+	EntrypointTypeGridRenderer = 4,
+	#[serde(rename = "ENTRYPOINT_TYPE_CELL_EDITOR")]
+	EntrypointTypeCellEditor = 5,
+	#[serde(rename = "ENTRYPOINT_TYPE_RESULT_TRANSFORMER")]
+	EntrypointTypeResultTransformer = 6,
+	#[serde(rename = "ENTRYPOINT_TYPE_IMPORTER")]
+	EntrypointTypeImporter = 7,
+	#[serde(rename = "ENTRYPOINT_TYPE_EXPORTER")]
+	EntrypointTypeExporter = 8,
+	#[serde(rename = "ENTRYPOINT_TYPE_SQL_ACTION")]
+	EntrypointTypeSqlAction = 9,
+	#[serde(rename = "ENTRYPOINT_TYPE_EDITOR_INTELLIGENCE")]
+	EntrypointTypeEditorIntelligence = 10,
+	#[serde(rename = "ENTRYPOINT_TYPE_AI_TOOL_PROVIDER")]
+	EntrypointTypeAiToolProvider = 11,
+	#[serde(rename = "ENTRYPOINT_TYPE_UI_SKIN")]
+	EntrypointTypeUiSkin = 12,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Permission {
+	#[default]
+	#[serde(rename = "PERMISSION_UNSPECIFIED")]
+	PermissionUnspecified = 0,
+	#[serde(rename = "PERMISSION_NET_DB")]
+	PermissionNetDb = 1,
+	#[serde(rename = "PERMISSION_NET_MCP")]
+	PermissionNetMcp = 2,
+	#[serde(rename = "PERMISSION_NET_GENERAL")]
+	PermissionNetGeneral = 3,
+	#[serde(rename = "PERMISSION_FS_READ_CONFIG")]
+	PermissionFsReadConfig = 4,
+	#[serde(rename = "PERMISSION_FS_WRITE_DATA")]
+	PermissionFsWriteData = 5,
+	#[serde(rename = "PERMISSION_PROCESS_SPAWN")]
+	PermissionProcessSpawn = 6,
+	#[serde(rename = "PERMISSION_ENV_READ")]
+	PermissionEnvRead = 7,
+	#[serde(rename = "PERMISSION_UI_CLIPBOARD")]
+	PermissionUiClipboard = 8,
+	#[serde(rename = "PERMISSION_UI_NOTIFY")]
+	PermissionUiNotify = 9,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum DataPolicy {
+	#[default]
+	#[serde(rename = "DATA_POLICY_UNSPECIFIED")]
+	DataPolicyUnspecified = 0,
+	#[serde(rename = "DATA_POLICY_EXPORT_THEN_PRESERVE")]
+	DataPolicyExportThenPreserve = 1,
+	#[serde(rename = "DATA_POLICY_EXPORT_THEN_DELETE")]
+	DataPolicyExportThenDelete = 2,
+	#[serde(rename = "DATA_POLICY_NO_USER_DATA")]
+	DataPolicyNoUserData = 3,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -1062,6 +1174,86 @@ pub struct EmbeddedAbiDescriptor {
     pub exports: Vec<EmbeddedExport>,
     #[serde(rename = "memory")]
     pub memory: EmbeddedMemoryContract,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct HostConstraint {
+    #[serde(rename = "version_range")]
+    pub version_range: String,
+    #[serde(rename = "protocol")]
+    pub protocol: ExtensionProtocol,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Entrypoint {
+    #[serde(rename = "type")]
+    pub r#type: EntrypointType,
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "impl")]
+    pub r#impl: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ExtensionRequires {
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "version")]
+    pub version: String,
+    #[serde(rename = "optional")]
+    pub optional: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UninstallPolicy {
+    #[serde(rename = "data_policy")]
+    pub data_policy: DataPolicy,
+    #[serde(rename = "requires_no_active_connection")]
+    pub requires_no_active_connection: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ExtensionMetadata {
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "name")]
+    pub name: String,
+    #[serde(rename = "version")]
+    pub version: String,
+    #[serde(rename = "vendor")]
+    pub vendor: String,
+    #[serde(rename = "license")]
+    pub license: String,
+    #[serde(rename = "description")]
+    pub description: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ExtensionSpec {
+    #[serde(rename = "host")]
+    pub host: HostConstraint,
+    #[serde(rename = "runtime")]
+    pub runtime: ExtensionRuntime,
+    #[serde(rename = "entrypoints")]
+    pub entrypoints: Vec<Entrypoint>,
+    #[serde(rename = "permissions")]
+    pub permissions: Vec<Permission>,
+    #[serde(rename = "requires")]
+    pub requires: Vec<ExtensionRequires>,
+    #[serde(rename = "uninstall")]
+    pub uninstall: UninstallPolicy,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ExtensionManifest {
+    #[serde(rename = "api_version")]
+    pub api_version: String,
+    #[serde(rename = "kind")]
+    pub kind: ExtensionKind,
+    #[serde(rename = "metadata")]
+    pub metadata: ExtensionMetadata,
+    #[serde(rename = "spec")]
+    pub spec: ExtensionSpec,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

@@ -7,11 +7,11 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOT } from './proto-common.mjs';
+import { ROOT, listProtos } from './proto-common.mjs';
 
 const update = process.argv.includes('--update');
 const protoDir = join(ROOT, 'proto');
-const files = readdirSync(protoDir).filter((f) => f.endsWith('.proto')).sort();
+const files = listProtos(protoDir);
 if (files.length === 0) throw new Error('no .proto files found');
 
 const lf = (s) => s.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
