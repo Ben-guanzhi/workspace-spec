@@ -61,6 +61,8 @@ enum EntrypointType {
   ENTRYPOINT_TYPE_EDITOR_INTELLIGENCE = 10;
   ENTRYPOINT_TYPE_AI_TOOL_PROVIDER = 11;
   ENTRYPOINT_TYPE_UI_SKIN = 12;
+  ENTRYPOINT_TYPE_POLICY_ENFORCER = 13;  // 否决宿主操作：许可证、机器级管理策略、MCP 访问级别
+  ENTRYPOINT_TYPE_LOG_SINK = 14;        // 接管应用日志输出（脱敏、落盘、轮转）
 }
 
 // 权限词表（封闭，路线图 §4.3）。默认拒绝；未声明即无。

@@ -97,7 +97,9 @@
             "sql-action",
             "editor-intelligence",
             "ai-tool-provider",
-            "ui-skin"
+            "ui-skin",
+            "policy-enforcer",
+            "log-sink"
           ],
           "description": "Extension point this entrypoint plugs into (roadmap §4.2; grid-renderer / cell-editor and importer / exporter are separately addressable)."
         },
