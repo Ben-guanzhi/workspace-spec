@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, basename } from 'node:path';
-import { listProtos } from './proto-common.mjs';
+import { listProtos, enumWireLiterals } from './proto-common.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const PROTO = join(ROOT, 'proto');
@@ -94,7 +94,9 @@ const lines = [
 ];
 // Enum name tables and String methods: a consumer that meets an enum as a
 // wire literal ("net:db") needs the value<->name mapping at runtime.
+const wire = enumWireLiterals(PROTO, join(ROOT, 'schema'));
 const stringers = [];
+const wireMaps = [];
 for (const [name, vals] of Object.entries(all.enums)) {
   lines.push(`type ${name} int32`, 'const (', ...vals, ')', '');
   const names = vals.map((v) => v.trim().match(/^(\w+) = (\d+)$/)).filter(Boolean);
@@ -112,6 +114,21 @@ for (const [name, vals] of Object.entries(all.enums)) {
   );
 }
 lines.push(...stringers);
+// Wire literals for the enums a schema enumerates, in both directions, so a
+// loader converts a manifest ("net:db") to the typed value without a hand map.
+for (const [name, lits] of Object.entries(wire)) {
+  const entries = Object.entries(lits);
+  const header = (comment, decl) => [`// ${comment}`, `var ${decl}{`];
+  wireMaps.push(
+    ...header(`${name}_wire_name maps an enum value to its wire literal.`, `${name}_wire_name = map[${name}]string`),
+    ...entries.map(([n, lit]) => `	${n}: ${JSON.stringify(lit)},`),
+    '}', '',
+    ...header(`${name}_value maps a wire literal to its enum value.`, `${name}_value = map[string]${name}`),
+    ...entries.map(([n, lit]) => `	${JSON.stringify(lit)}: ${n},`),
+    '}', '',
+  );
+}
+lines.push(...wireMaps);
 for (const [name, fields] of Object.entries(all.messages)) {
   lines.push(`type ${name} struct {`);
   for (const f of fields) {

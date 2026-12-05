@@ -787,6 +787,172 @@ func (v DatabaseKind) String() string {
 	return "DatabaseKind(" + strconv.Itoa(int(v)) + ")"
 }
 
+// SignatureAlgorithm_wire_name maps an enum value to its wire literal.
+var SignatureAlgorithm_wire_name = map[SignatureAlgorithm]string{
+	SIGNATURE_ALGORITHM_COSIGN_ECDSA_P256: "COSIGN_ECDSA_P256",
+	SIGNATURE_ALGORITHM_COSIGN_RSA_PSS:    "COSIGN_RSA_PSS",
+	SIGNATURE_ALGORITHM_IN_TOTO_DSSE:      "IN_TOTO_DSSE",
+}
+
+// SignatureAlgorithm_value maps a wire literal to its enum value.
+var SignatureAlgorithm_value = map[string]SignatureAlgorithm{
+	"COSIGN_ECDSA_P256": SIGNATURE_ALGORITHM_COSIGN_ECDSA_P256,
+	"COSIGN_RSA_PSS":    SIGNATURE_ALGORITHM_COSIGN_RSA_PSS,
+	"IN_TOTO_DSSE":      SIGNATURE_ALGORITHM_IN_TOTO_DSSE,
+}
+
+// VerificationStatus_wire_name maps an enum value to its wire literal.
+var VerificationStatus_wire_name = map[VerificationStatus]string{
+	VERIFICATION_STATUS_VERIFIED:   "VERIFIED",
+	VERIFICATION_STATUS_UNSIGNED:   "UNSIGNED",
+	VERIFICATION_STATUS_INVALID:    "INVALID",
+	VERIFICATION_STATUS_UNVERIFIED: "UNVERIFIED",
+}
+
+// VerificationStatus_value maps a wire literal to its enum value.
+var VerificationStatus_value = map[string]VerificationStatus{
+	"VERIFIED":   VERIFICATION_STATUS_VERIFIED,
+	"UNSIGNED":   VERIFICATION_STATUS_UNSIGNED,
+	"INVALID":    VERIFICATION_STATUS_INVALID,
+	"UNVERIFIED": VERIFICATION_STATUS_UNVERIFIED,
+}
+
+// Code_wire_name maps an enum value to its wire literal.
+var Code_wire_name = map[Code]string{
+	CODE_NOT_SUPPORTED:    "NOT_SUPPORTED",
+	CODE_INVALID_ARGUMENT: "INVALID_ARGUMENT",
+	CODE_CONNECTION:       "CONNECTION",
+	CODE_RISK_REJECTED:    "RISK_REJECTED",
+	CODE_INTERNAL:         "INTERNAL",
+}
+
+// Code_value maps a wire literal to its enum value.
+var Code_value = map[string]Code{
+	"NOT_SUPPORTED":    CODE_NOT_SUPPORTED,
+	"INVALID_ARGUMENT": CODE_INVALID_ARGUMENT,
+	"CONNECTION":       CODE_CONNECTION,
+	"RISK_REJECTED":    CODE_RISK_REJECTED,
+	"INTERNAL":         CODE_INTERNAL,
+}
+
+// ExtensionKind_wire_name maps an enum value to its wire literal.
+var ExtensionKind_wire_name = map[ExtensionKind]string{
+	EXTENSION_KIND_EXTENSION: "extension",
+	EXTENSION_KIND_PLUGIN:    "plugin",
+	EXTENSION_KIND_TOOL:      "tool",
+}
+
+// ExtensionKind_value maps a wire literal to its enum value.
+var ExtensionKind_value = map[string]ExtensionKind{
+	"extension": EXTENSION_KIND_EXTENSION,
+	"plugin":    EXTENSION_KIND_PLUGIN,
+	"tool":      EXTENSION_KIND_TOOL,
+}
+
+// ExtensionRuntime_wire_name maps an enum value to its wire literal.
+var ExtensionRuntime_wire_name = map[ExtensionRuntime]string{
+	EXTENSION_RUNTIME_INPROC:  "inproc",
+	EXTENSION_RUNTIME_WASM:    "wasm",
+	EXTENSION_RUNTIME_PROCESS: "process",
+}
+
+// ExtensionRuntime_value maps a wire literal to its enum value.
+var ExtensionRuntime_value = map[string]ExtensionRuntime{
+	"inproc":  EXTENSION_RUNTIME_INPROC,
+	"wasm":    EXTENSION_RUNTIME_WASM,
+	"process": EXTENSION_RUNTIME_PROCESS,
+}
+
+// ExtensionProtocol_wire_name maps an enum value to its wire literal.
+var ExtensionProtocol_wire_name = map[ExtensionProtocol]string{
+	EXTENSION_PROTOCOL_PLUGIN_V2: "plugin/v2",
+	EXTENSION_PROTOCOL_PLUGIN_V3: "plugin/v3",
+	EXTENSION_PROTOCOL_MCP:       "mcp",
+	EXTENSION_PROTOCOL_LSP:       "lsp",
+	EXTENSION_PROTOCOL_HTTP_JSON: "http-json",
+}
+
+// ExtensionProtocol_value maps a wire literal to its enum value.
+var ExtensionProtocol_value = map[string]ExtensionProtocol{
+	"plugin/v2": EXTENSION_PROTOCOL_PLUGIN_V2,
+	"plugin/v3": EXTENSION_PROTOCOL_PLUGIN_V3,
+	"mcp":       EXTENSION_PROTOCOL_MCP,
+	"lsp":       EXTENSION_PROTOCOL_LSP,
+	"http-json": EXTENSION_PROTOCOL_HTTP_JSON,
+}
+
+// EntrypointType_wire_name maps an enum value to its wire literal.
+var EntrypointType_wire_name = map[EntrypointType]string{
+	ENTRYPOINT_TYPE_DIALECT_PROVIDER:        "dialect-provider",
+	ENTRYPOINT_TYPE_CATALOG_OBJECT_PROVIDER: "catalog-object-provider",
+	ENTRYPOINT_TYPE_CONNECTION_OPENER:       "connection-opener",
+	ENTRYPOINT_TYPE_GRID_RENDERER:           "grid-renderer",
+	ENTRYPOINT_TYPE_CELL_EDITOR:             "cell-editor",
+	ENTRYPOINT_TYPE_RESULT_TRANSFORMER:      "result-transformer",
+	ENTRYPOINT_TYPE_IMPORTER:                "importer",
+	ENTRYPOINT_TYPE_EXPORTER:                "exporter",
+	ENTRYPOINT_TYPE_SQL_ACTION:              "sql-action",
+	ENTRYPOINT_TYPE_EDITOR_INTELLIGENCE:     "editor-intelligence",
+	ENTRYPOINT_TYPE_AI_TOOL_PROVIDER:        "ai-tool-provider",
+	ENTRYPOINT_TYPE_UI_SKIN:                 "ui-skin",
+}
+
+// EntrypointType_value maps a wire literal to its enum value.
+var EntrypointType_value = map[string]EntrypointType{
+	"dialect-provider":        ENTRYPOINT_TYPE_DIALECT_PROVIDER,
+	"catalog-object-provider": ENTRYPOINT_TYPE_CATALOG_OBJECT_PROVIDER,
+	"connection-opener":       ENTRYPOINT_TYPE_CONNECTION_OPENER,
+	"grid-renderer":           ENTRYPOINT_TYPE_GRID_RENDERER,
+	"cell-editor":             ENTRYPOINT_TYPE_CELL_EDITOR,
+	"result-transformer":      ENTRYPOINT_TYPE_RESULT_TRANSFORMER,
+	"importer":                ENTRYPOINT_TYPE_IMPORTER,
+	"exporter":                ENTRYPOINT_TYPE_EXPORTER,
+	"sql-action":              ENTRYPOINT_TYPE_SQL_ACTION,
+	"editor-intelligence":     ENTRYPOINT_TYPE_EDITOR_INTELLIGENCE,
+	"ai-tool-provider":        ENTRYPOINT_TYPE_AI_TOOL_PROVIDER,
+	"ui-skin":                 ENTRYPOINT_TYPE_UI_SKIN,
+}
+
+// Permission_wire_name maps an enum value to its wire literal.
+var Permission_wire_name = map[Permission]string{
+	PERMISSION_NET_DB:         "net:db",
+	PERMISSION_NET_MCP:        "net:mcp",
+	PERMISSION_NET_GENERAL:    "net:general",
+	PERMISSION_FS_READ_CONFIG: "fs:read-config",
+	PERMISSION_FS_WRITE_DATA:  "fs:write-data",
+	PERMISSION_PROCESS_SPAWN:  "process:spawn",
+	PERMISSION_ENV_READ:       "env:read",
+	PERMISSION_UI_CLIPBOARD:   "ui:clipboard",
+	PERMISSION_UI_NOTIFY:      "ui:notify",
+}
+
+// Permission_value maps a wire literal to its enum value.
+var Permission_value = map[string]Permission{
+	"net:db":         PERMISSION_NET_DB,
+	"net:mcp":        PERMISSION_NET_MCP,
+	"net:general":    PERMISSION_NET_GENERAL,
+	"fs:read-config": PERMISSION_FS_READ_CONFIG,
+	"fs:write-data":  PERMISSION_FS_WRITE_DATA,
+	"process:spawn":  PERMISSION_PROCESS_SPAWN,
+	"env:read":       PERMISSION_ENV_READ,
+	"ui:clipboard":   PERMISSION_UI_CLIPBOARD,
+	"ui:notify":      PERMISSION_UI_NOTIFY,
+}
+
+// DataPolicy_wire_name maps an enum value to its wire literal.
+var DataPolicy_wire_name = map[DataPolicy]string{
+	DATA_POLICY_EXPORT_THEN_PRESERVE: "export-then-preserve",
+	DATA_POLICY_EXPORT_THEN_DELETE:   "export-then-delete",
+	DATA_POLICY_NO_USER_DATA:         "no-user-data",
+}
+
+// DataPolicy_value maps a wire literal to its enum value.
+var DataPolicy_value = map[string]DataPolicy{
+	"export-then-preserve": DATA_POLICY_EXPORT_THEN_PRESERVE,
+	"export-then-delete":   DATA_POLICY_EXPORT_THEN_DELETE,
+	"no-user-data":         DATA_POLICY_NO_USER_DATA,
+}
+
 type AdviceEvidence struct {
 	Source string `json:"source"`
 	Field  string `json:"field"`

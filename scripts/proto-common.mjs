@@ -116,3 +116,38 @@ export function parseAll(protoDir) {
 }
 
 export { camel, jsonName, pascal, scream, ROOT };
+// Proto value name <-> wire literal ("net:db" <-> PERMISSION_NET_DB). Keys are the
+// SCREAMING proto names (the Go constants); out[name][raw] = literal. for every proto
+// enum that a JSON Schema enumerates. The schema is the single source of the
+// literal spelling (same matching rule as roundtrip-manifest.mjs); no pair
+// table is written by hand anywhere.
+export function enumWireLiterals(protoDir = join(ROOT, 'proto'), schemaDir = join(ROOT, 'schema')) {
+  const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  const prefix = (enumName) => enumName.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase() + '_';
+  const schemaEnums = new Map();
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node.enum) && node.enum.every((e) => typeof e === 'string')) {
+      schemaEnums.set(JSON.stringify(node.enum.map(norm).sort()), node.enum);
+      return;
+    }
+    for (const v of Object.values(node)) walk(v);
+  };
+  const visit = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+    if (e.isDirectory()) visit(join(dir, e.name));
+    else if (e.name.endsWith('.json')) walk(JSON.parse(readFileSync(join(dir, e.name), 'utf8')));
+  });
+  visit(schemaDir);
+  const out = {};
+  for (const [name, vals] of Object.entries(parseAll(protoDir).enums)) {
+    const p = prefix(name);
+    // The proto *_UNSPECIFIED = 0 value has no literal: a schema never lists it.
+    const key = JSON.stringify(vals.map((v) => norm(v.raw.slice(p.length))).filter((v) => v !== 'unspecified').sort());
+    const lits = schemaEnums.get(key);
+    if (!lits) continue;
+    const byNorm = new Map(lits.map((lit) => [norm(lit), lit]));
+    const pairs = vals.map((v) => [v.raw, byNorm.get(norm(v.raw.slice(p.length)))]).filter(([, lit]) => lit);
+    if (pairs.length) out[name] = Object.fromEntries(pairs);
+  }
+  return out;
+}
