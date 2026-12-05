@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ b68e0e34a93f70bcd30486a4e61112fb94db83e4. DO NOT EDIT.
+// Code generated from workspace-spec @ 2caf0897532282ea7b5e8b3c68c4b30dccfe73ef. DO NOT EDIT.
 package spec
 
 // EmbeddedSchemas holds the JSON Schema documents of workspace-spec/schema,
