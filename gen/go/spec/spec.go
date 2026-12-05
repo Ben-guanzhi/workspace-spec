@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ ef2ca45ce36bd5e87e787323bbf3582be83f4edc. DO NOT EDIT.
+// Code generated from workspace-spec @ a55ba9fa7545349e0857af65389e51de10bd63df. DO NOT EDIT.
 package spec
 
 import "strconv"

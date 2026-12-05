@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ 2caf0897532282ea7b5e8b3c68c4b30dccfe73ef. DO NOT EDIT.
+// Code generated from workspace-spec @ a55ba9fa7545349e0857af65389e51de10bd63df. DO NOT EDIT.
 //! Language-neutral contract types shared by every Rust host.
 #![allow(clippy::derivable_impls)]
 use serde::{Deserialize, Serialize};
