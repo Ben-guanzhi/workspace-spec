@@ -1,4 +1,87 @@
 {
+  "contexts": [
+    {
+      "estimated_tokens": 128,
+      "schema_fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "tables": [
+        {
+          "columns": [
+            {
+              "comment": "主键",
+              "name": "id",
+              "nullable": false,
+              "primary_key": true,
+              "type_name": "INT4"
+            },
+            {
+              "comment": "登录邮箱",
+              "name": "email",
+              "nullable": false,
+              "primary_key": false,
+              "type_name": "VARCHAR"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "columns": [
+                "org_id"
+              ],
+              "name": "fk_users_org",
+              "ref_columns": [
+                "id"
+              ],
+              "ref_table": "orgs"
+            }
+          ],
+          "name": "users",
+          "priority": "TABLE_PRIORITY_CORE",
+          "schema": "public",
+          "truncated_columns": 0
+        }
+      ],
+      "truncations": []
+    },
+    {
+      "estimated_tokens": 64,
+      "schema_fingerprint": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "tables": [
+        {
+          "columns": [
+            {
+              "comment": "",
+              "name": "id",
+              "nullable": false,
+              "primary_key": true,
+              "type_name": "INT8"
+            }
+          ],
+          "foreign_keys": [],
+          "name": "orders",
+          "priority": "TABLE_PRIORITY_NORMAL",
+          "schema": "public",
+          "truncated_columns": 12
+        }
+      ],
+      "truncations": [
+        {
+          "affected": [
+            "audit_log",
+            "session_trace",
+            "tmp_import_1"
+          ],
+          "detail": "裁掉 8 张表：优先级 AUXILIARY",
+          "reason": "TRUNCATION_REASON_TABLES"
+        },
+        {
+          "affected": [
+            "orders"
+          ],
+          "detail": "orders 裁掉 12 列（预算不足）",
+          "reason": "TRUNCATION_REASON_COLUMNS"
+        }
+      ]
+    }
+  ],
   "pages": [
     {
       "columns": [
@@ -58,89 +141,6 @@
       ],
       "summary": "DELETE 没有 WHERE：整表改写",
       "unboundedScan": false
-    }
-  ],
-  "contexts": [
-    {
-      "tables": [
-        {
-          "name": "users",
-          "schema": "public",
-          "priority": "TABLE_PRIORITY_CORE",
-          "columns": [
-            {
-              "name": "id",
-              "type_name": "INT4",
-              "nullable": false,
-              "primary_key": true,
-              "comment": "主键"
-            },
-            {
-              "name": "email",
-              "type_name": "VARCHAR",
-              "nullable": false,
-              "primary_key": false,
-              "comment": "登录邮箱"
-            }
-          ],
-          "foreign_keys": [
-            {
-              "name": "fk_users_org",
-              "columns": [
-                "org_id"
-              ],
-              "ref_table": "orgs",
-              "ref_columns": [
-                "id"
-              ]
-            }
-          ],
-          "truncated_columns": 0
-        }
-      ],
-      "estimated_tokens": 128,
-      "truncations": [],
-      "schema_fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-    },
-    {
-      "tables": [
-        {
-          "name": "orders",
-          "schema": "public",
-          "priority": "TABLE_PRIORITY_NORMAL",
-          "columns": [
-            {
-              "name": "id",
-              "type_name": "INT8",
-              "nullable": false,
-              "primary_key": true,
-              "comment": ""
-            }
-          ],
-          "foreign_keys": [],
-          "truncated_columns": 12
-        }
-      ],
-      "estimated_tokens": 64,
-      "truncations": [
-        {
-          "reason": "TRUNCATION_REASON_TABLES",
-          "detail": "裁掉 8 张表：优先级 AUXILIARY",
-          "affected": [
-            "audit_log",
-            "session_trace",
-            "tmp_import_1"
-          ]
-        },
-        {
-          "reason": "TRUNCATION_REASON_COLUMNS",
-          "detail": "orders 裁掉 12 列（预算不足）",
-          "affected": [
-            "orders"
-          ]
-        }
-      ],
-      "schema_fingerprint": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
     }
   ]
 }

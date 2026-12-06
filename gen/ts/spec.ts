@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ 7819e39f976d7e49d604e64a5fb1f39ee5a1fecd. DO NOT EDIT.
+// Code generated from workspace-spec @ f12362ff2973542125fad2dad696c2320ffc168d. DO NOT EDIT.
 
 export enum AdviceKind {
 	AdviceKindUnspecified = 0,
