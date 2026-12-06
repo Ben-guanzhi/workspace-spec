@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ 227217547cc6cd4f9f53e437af8f009b03ab5880. DO NOT EDIT.
+// Code generated from workspace-spec @ 7819e39f976d7e49d604e64a5fb1f39ee5a1fecd. DO NOT EDIT.
 
 export enum AdviceKind {
 	AdviceKindUnspecified = 0,
@@ -22,6 +22,7 @@ export enum SignatureAlgorithm {
 	SignatureAlgorithmCosignEcdsaP256 = 1,
 	SignatureAlgorithmCosignRsaPss = 2,
 	SignatureAlgorithmInTotoDsse = 3,
+	SignatureAlgorithmEd25519 = 4,
 }
 
 export enum VerificationStatus {

@@ -10,14 +10,14 @@
     "artifactVersion": { "type": "string", "minLength": 1 },
     "signature": {
       "type": "object",
-      "description": "cosign / in-toto signature envelope; do not invent cryptography (v4 §八).",
+      "description": "cosign / in-toto / Ed25519 signature envelope; do not invent cryptography (v4 §八). Ed25519 是 P5 为离线分发增补的标准算法（校验只需一把公钥）。",
       "required": ["payloadType", "payload", "signature", "keyId", "algorithm", "artifactDigest"],
       "properties": {
         "payloadType": { "type": "string", "enum": ["application/vnd.in-toto+json", "application/vnd.dev.sigstore.bundle+json"] },
         "payload": { "type": "string", "description": "base64-encoded attestation payload" },
         "signature": { "type": "string", "description": "base64-encoded signature over payload" },
         "keyId": { "type": "string", "minLength": 1 },
-        "algorithm": { "type": "string", "enum": ["COSIGN_ECDSA_P256", "COSIGN_RSA_PSS", "IN_TOTO_DSSE"] },
+        "algorithm": { "type": "string", "enum": ["COSIGN_ECDSA_P256", "COSIGN_RSA_PSS", "IN_TOTO_DSSE", "ED25519"] },
         "artifactDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
       },
       "additionalProperties": false

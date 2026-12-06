@@ -11,11 +11,16 @@ option go_package = "github.com/Ben-guanzhi/workspace-spec/gen/go/attestation;at
 
 // Signature algorithm identifiers. Only well-known standards are allowed;
 // a custom scheme is explicitly out of scope (architecture v4 §八).
+//
+// Ed25519（P5 增补）：离线分发只需要一把公钥 —— 校验不需要 cosign 工具链、
+// 在线 transparency log 或 OCI 仓库，是内网离线安装包（T5.4）唯一现实的选择。
+// 它同样是标准算法，不是自造密码学；其余三种保留给已接入 cosign 的发布者。
 enum SignatureAlgorithm {
   SIGNATURE_ALGORITHM_UNSPECIFIED = 0;
   SIGNATURE_ALGORITHM_COSIGN_ECDSA_P256 = 1;  // cosign keyless / subkey
   SIGNATURE_ALGORITHM_COSIGN_RSA_PSS = 2;
   SIGNATURE_ALGORITHM_IN_TOTO_DSSE = 3;
+  SIGNATURE_ALGORITHM_ED25519 = 4;             // 离线/内网分发：公钥即信任根
 }
 
 // Verification outcome. Fail-closed: UNVERIFIED must be treated as reject.

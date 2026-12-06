@@ -1,4 +1,4 @@
-// Code generated from workspace-spec @ 227217547cc6cd4f9f53e437af8f009b03ab5880. DO NOT EDIT.
+// Code generated from workspace-spec @ 7819e39f976d7e49d604e64a5fb1f39ee5a1fecd. DO NOT EDIT.
 package spec
 
 import "strconv"
@@ -53,6 +53,7 @@ const (
 	SIGNATURE_ALGORITHM_COSIGN_ECDSA_P256 = 1
 	SIGNATURE_ALGORITHM_COSIGN_RSA_PSS    = 2
 	SIGNATURE_ALGORITHM_IN_TOTO_DSSE      = 3
+	SIGNATURE_ALGORITHM_ED25519           = 4
 )
 
 // SignatureAlgorithm_name maps an enum value to its contract name.
@@ -61,6 +62,7 @@ var SignatureAlgorithm_name = map[int32]string{
 	1: "SIGNATURE_ALGORITHM_COSIGN_ECDSA_P256",
 	2: "SIGNATURE_ALGORITHM_COSIGN_RSA_PSS",
 	3: "SIGNATURE_ALGORITHM_IN_TOTO_DSSE",
+	4: "SIGNATURE_ALGORITHM_ED25519",
 }
 
 type VerificationStatus int32
@@ -796,6 +798,7 @@ var SignatureAlgorithm_wire_name = map[SignatureAlgorithm]string{
 	SIGNATURE_ALGORITHM_COSIGN_ECDSA_P256: "COSIGN_ECDSA_P256",
 	SIGNATURE_ALGORITHM_COSIGN_RSA_PSS:    "COSIGN_RSA_PSS",
 	SIGNATURE_ALGORITHM_IN_TOTO_DSSE:      "IN_TOTO_DSSE",
+	SIGNATURE_ALGORITHM_ED25519:           "ED25519",
 }
 
 // SignatureAlgorithm_value maps a wire literal to its enum value.
@@ -803,6 +806,7 @@ var SignatureAlgorithm_value = map[string]SignatureAlgorithm{
 	"COSIGN_ECDSA_P256": SIGNATURE_ALGORITHM_COSIGN_ECDSA_P256,
 	"COSIGN_RSA_PSS":    SIGNATURE_ALGORITHM_COSIGN_RSA_PSS,
 	"IN_TOTO_DSSE":      SIGNATURE_ALGORITHM_IN_TOTO_DSSE,
+	"ED25519":           SIGNATURE_ALGORITHM_ED25519,
 }
 
 // VerificationStatus_wire_name maps an enum value to its wire literal.
