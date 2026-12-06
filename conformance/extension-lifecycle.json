@@ -73,7 +73,8 @@
           "input": { "artifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000", "tampered": true },
           "expect": "reject",
           "code": "ERR_SIGNATURE_INVALID",
-          "runner": "pending",
+          "runner": "go",
+          "impl": "conformance/go/distribution_test.go",
           "owner": "P5"
         },
         {
@@ -83,7 +84,8 @@
           "expect": "rollback",
           "stateAfter": "enabled",
           "versionAfter": "1.2.0",
-          "runner": "pending",
+          "runner": "go",
+          "impl": "conformance/go/distribution_test.go",
           "owner": "P5"
         }
       ]
