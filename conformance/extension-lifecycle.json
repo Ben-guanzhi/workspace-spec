@@ -25,6 +25,16 @@
           "runner": "schema"
         },
         {
+          "name": "extension-runtime-wasm-rejected",
+          "rule": "§1 / ADR-002：kind=extension 声明 runtime=wasm 的组件必须被宿主拒绝——WASM 插件宿主不做（v5 #9 裁定，2026-12-05 复议维持），runtime=wasm 是保留值",
+          "input": {
+            "fixture": "schema/fixtures/extension-manifest/invalid/runtime-wasm-reserved.json"
+          },
+          "expect": "reject",
+          "code": "ERR_RUNTIME_RESERVED",
+          "runner": "go"
+        },
+        {
           "name": "permission-out-of-scope",
           "rule": "§1 / §7 申请了未声明或词表之外的权限：拒绝该调用并写审计日志（含能力名，不含内容）",
           "input": {
