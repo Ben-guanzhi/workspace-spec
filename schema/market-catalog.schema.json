@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://workspace-spec.local/schema/market-catalog.schema.json",
+  "title": "MarketCatalog",
+  "description": "Market catalog document (roadmap T5.1). Hosts list optional components for distribution: plugins (out-of-process binaries, verified by SHA-256 + attestation) and extensions (in-process components carried as ExtensionManifests, L0 contract extension-manifest.schema.json). One document, two distribution kinds — the kind field discriminates; an entry that cannot be verified for its kind is not listed at all. Extension entries carry no download URL: an extension is compiled into the host at build time, so the market's job for an extension is validation and display, not fetching. Version history is per-component: entries with the same metadata.id form a history, newest last.",
+  "type": "object",
+  "required": ["apiVersion", "components"],
+  "properties": {
+    "apiVersion": { "const": "market/v1alpha1" },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/component" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
+      "description": "Semantic version (MAJOR.MINOR.PATCH, optional pre-release)."
+    },
+    "component": {
+      "type": "object",
+      "required": ["kind", "metadata"],
+      "properties": {
+        "kind": {
+          "enum": ["plugin", "extension"],
+          "description": "Distribution kind (ADR-001 R7): plugin = out-of-process sidecar binary; extension = in-process, compiled into the host, carried as an ExtensionManifest."
+        },
+        "metadata": {
+          "type": "object",
+          "required": ["id", "name", "version"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$",
+              "description": "Stable reverse-DNS identifier; components sharing an id form a version history."
+            },
+            "name": { "type": "string", "minLength": 1 },
+            "version": { "$ref": "#/$defs/semver" },
+            "vendor": { "type": "string", "minLength": 1 },
+            "license": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9.+-]+( (OR|AND) [A-Za-z0-9.+-]+)*$",
+              "description": "SPDX expression; must be on the LICENSES.md allow-list to be distributable."
+            },
+            "description": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "platform": {
+          "type": "object",
+          "description": "Target platform; empty fields mean any. Only meaningful for plugins — an extension runs where its host runs.",
+          "properties": {
+            "os": { "type": "string" },
+            "arch": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Download URL. REQUIRED for kind=plugin; MUST be absent for kind=extension (an extension is not fetched)."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Download digest. REQUIRED for kind=plugin; MUST be absent for kind=extension."
+        },
+        "args": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "argv passed to a plugin binary; defaults to [metadata.id]."
+        },
+        "attestation": {
+          "$ref": "supply-chain-attestation.schema.json#",
+          "description": "Supply-chain trust bundle (plugins only)."
+        },
+        "manifest": {
+          "type": "object",
+          "description": "The ExtensionManifest (L0 contract extension-manifest.schema.json) carried by kind=extension entries. REQUIRED for kind=extension; MUST be absent for kind=plugin (a plugin's manifest travels with its binary, not the catalog)."
+        },
+        "channel": {
+          "enum": ["stable", "beta"],
+          "description": "Release channel (market 2.0): stable by default; beta is developer-preview only. A channel never waives verification — beta entries are verified exactly like stable."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "plugin" } }, "required": ["kind"] },
+          "then": {
+            "required": ["url", "sha256"],
+            "properties": {
+              "manifest": { "not": {} },
+              "url": { "type": "string", "minLength": 1 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "extension" } }, "required": ["kind"] },
+          "then": {
+            "required": ["manifest"],
+            "properties": {
+              "url": { "not": {} },
+              "sha256": { "not": {} },
+              "manifest": { "type": "object", "minProperties": 1 }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

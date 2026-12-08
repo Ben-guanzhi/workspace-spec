@@ -1,0 +1,10 @@
+{
+  "apiVersion": "market/v1alpha1",
+  "components": [
+    {
+      "kind": "plugin",
+      "metadata": { "id": "com.bengz.plugin.mysql", "name": "MySQL engine", "version": "1.4.2", "vendor": "bengz", "license": "Apache-2.0" },
+      "url": "https://example.com/plugins/viva-sqlplugin-mysql-1.4.2.exe"
+    }
+  ]
+}

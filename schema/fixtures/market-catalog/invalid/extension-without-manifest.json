@@ -1,0 +1,9 @@
+{
+  "apiVersion": "market/v1alpha1",
+  "components": [
+    {
+      "kind": "extension",
+      "metadata": { "id": "com.bengz.ext.ddl-viewer", "name": "DDL Viewer", "version": "1.2.0", "vendor": "bengz", "license": "Apache-2.0" }
+    }
+  ]
+}

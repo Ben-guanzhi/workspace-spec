@@ -1,0 +1,10 @@
+{
+  "apiVersion": "market/v1alpha1",
+  "components": [
+    {
+      "kind": "wasm",
+      "metadata": { "id": "com.bengz.ext.foo", "name": "Foo", "version": "0.1.0", "vendor": "bengz", "license": "MIT" },
+      "manifest": { "apiVersion": "extension/v1alpha1", "kind": "extension" }
+    }
+  ]
+}
